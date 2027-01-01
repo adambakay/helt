@@ -1380,16 +1380,27 @@ export function TrendsDashboard({
         </div>
 
         {/* Activities tracked */}
-        <div className="glass-card rounded-[7px] p-5 sm:rounded-[7px] sm:p-6">
-          <div className="flex items-center gap-2.5">
-            <Flame className="h-4 w-4 text-[#5fa8ff]" strokeWidth={1.7} aria-hidden="true" />
-            <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
-              Activities tracked
-            </h2>
+        <div className="glass-card flex flex-col rounded-[7px] p-5 sm:rounded-[7px] sm:p-6">
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <Flame className="h-4 w-4 text-[#5fa8ff]" strokeWidth={1.7} aria-hidden="true" />
+              <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
+                Activities tracked
+              </h2>
+            </div>
+            {dayActivities.length > 4 && (
+              <span className="text-[11px] tabular-nums text-[var(--ink-muted)]">
+                {dayActivities.length} activities
+              </span>
+            )}
           </div>
 
           {dayActivities.length > 0 && (
-            <div className="mt-4 space-y-2.5">
+            <div
+              className={`mt-4 max-h-[304px] space-y-2.5 overflow-y-auto overscroll-contain ${
+                dayActivities.length > 4 ? "pr-1.5" : ""
+              }`}
+            >
               {dayActivities.map(({ workout: w, strain, profile: actProfile }) => {
                 const isNap = actProfile.id === "nap";
                 const isRecovery = actProfile.isRecoveryModality;
