@@ -2,9 +2,9 @@
 
 **Open-source, self-hostable personal health OS** — vitals, sleep, workouts, nutrition, adaptive N-of-1 analytics, Ageing metrics, and a built-in **MCP server** for LLMs. Every score and model is grounded in **peer-reviewed sports science and clinical research** with 100% transparent, inspectable code. Bring your own wearables, self-host in minutes, and own 100% of your data.
 
-## Peer-Reviewed Science & Open-Source Formulas
+## Peer-Reviewed Science & Adaptive N-of-1 Machine Learning
 
-Helt never hides behind proprietary black-box scores. Every metric and model is implemented directly in open source:
+Every formula in Helt is cited and inspectable in source code — and the longer you use it, the more tailored it becomes. Four longitudinal N-of-1 machine learning models learn your personal patterns and habits directly from your own PostgreSQL history (recovery drivers, fatigue half-life, correlated vital baselines, and real energy expenditure) without sending your data to any third-party cloud:
 
 | Metric / Model | Research Basis | Implementation |
 |---|---|---|
