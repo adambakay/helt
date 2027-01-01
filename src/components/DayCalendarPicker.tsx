@@ -34,11 +34,14 @@ function shiftDate(iso: string, deltaDays: number): string {
   return dt.toISOString().slice(0, 10);
 }
 
-function formatShortDate(iso: string, latestDate: string): string {
+function formatMonthDay(iso: string): string {
   const { m, d } = parseDateParts(iso);
-  const label = `${MONTHS[m].slice(0, 3)} ${d}`;
-  if (iso === latestDate) return `Latest · ${label}`;
-  return label;
+  return `${MONTHS[m].slice(0, 3)} ${d}`;
+}
+
+function formatShortDate(iso: string, latestDate: string): string {
+  const label = formatMonthDay(iso);
+  return iso === latestDate ? `Latest · ${label}` : label;
 }
 
 export interface DayScoreDot {
@@ -113,8 +116,33 @@ export function DayCalendarPicker({
   };
 
   return (
-    <div ref={containerRef} className="relative inline-flex items-center gap-1">
-      <div className="glass-pill-track inline-flex items-center rounded-full p-1">
+    <div ref={containerRef} className="relative inline-flex shrink-0 items-center gap-1">
+      {/* Phone: icon trigger; a past date shows beside it (a dot on the narrowest screens) */}
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-label={`Choose date, showing ${formatShortDate(selectedDate, latestDate)}`}
+        className={`btn-tactile glass-pill-track relative inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full text-[var(--ink-primary)] sm:hidden ${
+          isLatest ? "" : "min-[360px]:px-3"
+        }`}
+      >
+        <Calendar className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.7} />
+        {!isLatest && (
+          <>
+            <span className="hidden whitespace-nowrap text-[11px] font-medium tabular-nums min-[360px]:inline">
+              {formatMonthDay(selectedDate)}
+            </span>
+            <span
+              className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[var(--ink-primary)] min-[360px]:hidden"
+              aria-hidden="true"
+            />
+          </>
+        )}
+      </button>
+
+      <div className="glass-pill-track hidden items-center rounded-full p-1 sm:inline-flex">
         <button
           type="button"
           disabled={isEarliest}
@@ -129,7 +157,8 @@ export function DayCalendarPicker({
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          aria-label="Choose date"
+          aria-haspopup="dialog"
+          aria-label={`Choose date, showing ${formatShortDate(selectedDate, latestDate)}`}
           className="btn-tactile inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium tabular-nums text-[var(--ink-primary)] hover:bg-[var(--bg-surface)]"
         >
           <Calendar className="h-3.5 w-3.5 text-[var(--ink-secondary)]" strokeWidth={1.7} />
@@ -151,7 +180,7 @@ export function DayCalendarPicker({
         <button
           type="button"
           onClick={() => onSelectDate(latestDate)}
-          className="btn-tactile rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+          className="btn-tactile hidden rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] px-2.5 py-1.5 sm:block text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
         >
           Today
         </button>
@@ -161,7 +190,7 @@ export function DayCalendarPicker({
         <div
           role="dialog"
           aria-label="Calendar"
-          className="glass-popover absolute left-0 top-[calc(100%+8px)] z-50 w-[290px] origin-top-left rounded-[10px] p-4 sm:left-auto sm:right-0 sm:origin-top-right"
+          className="glass-popover absolute right-0 top-[calc(100%+8px)] z-50 w-[min(320px,calc(100vw-32px))] origin-top-right rounded-[10px] p-4 sm:w-[290px]"
         >
           <div className="mb-3 flex items-center justify-between">
             <button
@@ -195,7 +224,7 @@ export function DayCalendarPicker({
 
           <div className="grid grid-cols-7 gap-1">
             {calendarCells.map((cell, idx) => {
-              if (!cell) return <span key={`empty-${idx}`} className="h-8" />;
+              if (!cell) return <span key={`empty-${idx}`} className="h-9 sm:h-8" />;
               const isSelected = cell.iso === selectedDate;
               const isFuture = cell.iso > latestDate;
               const dot = dayDots.get(cell.iso);
@@ -219,7 +248,7 @@ export function DayCalendarPicker({
                     onSelectDate(cell.iso);
                     setOpen(false);
                   }}
-                  className={`btn-tactile relative flex h-8 flex-col items-center justify-center rounded-[4px] text-[12px] tabular-nums transition-colors ${
+                  className={`btn-tactile relative flex h-9 flex-col sm:h-8 items-center justify-center rounded-[4px] text-[12px] tabular-nums transition-colors ${
                     isSelected
                       ? "bg-[var(--cta-bg)] font-medium text-[var(--cta-text)]"
                       : isFuture
@@ -242,6 +271,39 @@ export function DayCalendarPicker({
                 </button>
               );
             })}
+          </div>
+
+          {/* Phone: day stepping lives here because the header only has the icon */}
+          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[var(--border-line)] pt-3 text-[12px] font-medium text-[var(--ink-primary)] sm:hidden">
+            <button
+              type="button"
+              disabled={isEarliest}
+              onClick={() => onSelectDate(shiftDate(selectedDate, -1))}
+              className="btn-tactile inline-flex h-10 items-center justify-center gap-1 rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-surface)] pr-1 disabled:opacity-30"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+              Prev day
+            </button>
+            <button
+              type="button"
+              disabled={isLatest}
+              onClick={() => {
+                onSelectDate(latestDate);
+                setOpen(false);
+              }}
+              className="btn-tactile inline-flex h-10 items-center justify-center rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-surface)] disabled:opacity-30"
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              disabled={isLatest}
+              onClick={() => onSelectDate(shiftDate(selectedDate, 1))}
+              className="btn-tactile inline-flex h-10 items-center justify-center gap-1 rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-surface)] pl-1 disabled:opacity-30"
+            >
+              Next day
+              <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+            </button>
           </div>
         </div>
       )}

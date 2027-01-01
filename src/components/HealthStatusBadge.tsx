@@ -122,7 +122,7 @@ export function HealthStatusBadge({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label="Training status"
-        className="btn-tactile inline-flex items-center gap-2 rounded-full border border-[var(--border-line)] px-3 py-1 text-[12px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+        className="btn-tactile inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[var(--border-line)] px-3 py-1 text-[12px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
         style={{ backgroundColor: meta.bgSoft }}
       >
         <span
@@ -132,7 +132,7 @@ export function HealthStatusBadge({
         />
         <span>{meta.label}</span>
         {current.status !== "active" && current.expiresAt && (
-          <span className="text-[11px] font-normal text-[var(--ink-secondary)]">
+          <span className="hidden text-[11px] font-normal text-[var(--ink-secondary)] sm:inline">
             until {formatExpiryShort(current.expiresAt)}
           </span>
         )}
@@ -143,7 +143,7 @@ export function HealthStatusBadge({
         <div
           role="dialog"
           aria-label="Set health status"
-          className="glass-popover absolute left-0 top-[calc(100%+8px)] z-50 w-[300px] origin-top-left rounded-[10px] p-4"
+          className="glass-popover fixed inset-x-4 top-[118px] z-50 origin-top rounded-[10px] p-4 sm:absolute sm:inset-x-auto sm:left-0 sm:top-[calc(100%+8px)] sm:w-[300px] sm:origin-top-left"
         >
           <div className="mb-3 text-[12px] font-medium text-[var(--ink-secondary)]">
             Status

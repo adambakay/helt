@@ -161,7 +161,7 @@ function ScoreRing({
       aria-expanded={active}
       className="btn-tactile flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[8px] px-1 py-0.5"
     >
-      <div className="relative flex h-[90px] w-[90px] items-center justify-center md:h-[64px] md:w-[64px]">
+      <div className="relative flex h-[90px] w-[90px] items-center justify-center lg:h-[64px] lg:w-[64px]">
         <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90">
           {/* Base track */}
           <circle
@@ -219,11 +219,11 @@ function ScoreRing({
         </svg>
         <div className="absolute inset-0 flex items-center justify-center tabular-nums">
           <div className="inline-flex items-baseline leading-none">
-            <span className="text-[19px] font-semibold leading-none tracking-[-0.03em] text-[var(--ink-primary)] md:text-[15px]">
+            <span className="text-[19px] font-semibold leading-none tracking-[-0.03em] text-[var(--ink-primary)] lg:text-[15px]">
               {value}
             </span>
             {unit && (
-              <span className="ml-0.5 text-[11px] font-normal leading-none text-[var(--ink-muted)] md:text-[10px]">
+              <span className="ml-0.5 text-[11px] font-normal leading-none text-[var(--ink-muted)]">
                 {unit}
               </span>
             )}
@@ -231,7 +231,7 @@ function ScoreRing({
         </div>
       </div>
       <span
-        className={`text-[12px] font-medium md:text-[11px] ${
+        className={`text-[12px] font-medium lg:text-[11px] ${
           active ? "text-[var(--ink-primary)]" : "text-[var(--ink-secondary)]"
         }`}
       >
@@ -261,8 +261,15 @@ function OvernightVitalsRow({
     spo2: Droplets,
   };
 
+  // Phone columns are ~60px wide, so they use a short name in place of the icon.
+  const shortLabel: Record<string, string> = {
+    rhr: "RHR",
+    temp: "Temp",
+    rr: "Resp",
+  };
+
   return (
-    <div className="grid grid-cols-5 gap-1 text-center tabular-nums sm:gap-2 sm:divide-x sm:divide-[var(--border-subtle)]">
+    <div className="-mx-1.5 grid grid-cols-5 tabular-nums md:mx-0 md:divide-x md:divide-[var(--border-subtle)] lg:flex-1 lg:border-l lg:border-[var(--border-subtle)]">
       {outliers.map((o) => {
         const Icon = iconMap[o.key] ?? Activity;
         const valStr =
@@ -273,43 +280,41 @@ function OvernightVitalsRow({
               : String(o.latest);
 
         return (
-          <div key={o.key} className="flex flex-col items-center px-1 py-0.5 sm:px-2">
-            <div className="flex items-center justify-center gap-1.5">
+          <div
+            key={o.key}
+            className="flex min-w-0 flex-col items-center gap-1.5 md:items-start md:px-3 md:first:pl-0 md:last:pr-0 lg:first:pl-4 xl:px-4"
+          >
+            <div className="flex items-center gap-1.5 text-[11px] leading-none text-[var(--ink-secondary)] md:text-[12px]">
               <Icon
-                className="h-3.5 w-3.5 shrink-0"
+                className="hidden h-3.5 w-3.5 shrink-0 md:block"
                 strokeWidth={1.7}
                 style={{
                   color: o.isOutlier ? "var(--accent-danger)" : "var(--ink-muted)",
                 }}
                 aria-hidden="true"
               />
-              <span className="hidden truncate text-[12px] font-medium text-[var(--ink-secondary)] sm:inline">
-                {o.label}
-              </span>
+              <span className="md:hidden">{shortLabel[o.key] ?? o.label}</span>
+              <span className="hidden whitespace-nowrap md:inline">{o.label}</span>
             </div>
 
-            <div className="mt-1.5 flex items-baseline justify-center gap-0.5 sm:mt-2 sm:gap-1">
-              <span className="text-[14px] font-medium leading-none text-[var(--ink-primary)] sm:text-[20px] sm:font-light sm:tracking-[-0.02em]">
-                {valStr}
+            <div className="flex flex-col items-center gap-1.5 whitespace-nowrap leading-none md:flex-row md:items-baseline md:gap-2">
+              <span className="inline-flex items-baseline gap-px min-[360px]:gap-0.5 md:gap-1">
+                <span className="text-[14px] font-medium leading-none text-[var(--ink-primary)] md:text-[16px]">
+                  {valStr}
+                </span>
+                <span className="text-[11px] leading-none text-[var(--ink-muted)]">{o.unit}</span>
               </span>
-              <span className="hidden text-[11px] leading-none text-[var(--ink-muted)] sm:inline">
-                {o.unit}
-              </span>
+              {o.zScore !== null && (
+                <span
+                  className={`text-[11px] leading-none ${o.isOutlier ? "font-medium" : ""}`}
+                  style={{
+                    color: o.isOutlier ? "var(--accent-danger)" : "var(--ink-muted)",
+                  }}
+                >
+                  {o.zScore > 0 ? `+${o.zScore}` : o.zScore}σ
+                </span>
+              )}
             </div>
-            <span className="mt-0.5 text-[11px] leading-none text-[var(--ink-muted)] sm:hidden">
-              {o.unit}
-            </span>
-
-            {o.zScore !== null && (
-              <span
-                className="mt-1 text-[11px] leading-none sm:mt-1.5"
-                style={{
-                  color: o.isOutlier ? "var(--accent-danger)" : "var(--ink-muted)",
-                }}
-              >
-                {o.zScore > 0 ? `+${o.zScore}` : o.zScore}σ
-              </span>
-            )}
           </div>
         );
       })}
@@ -368,17 +373,18 @@ function SleepHypnogram({
   });
 
   const lanes: { key: StageKey; label: string; min: number; color: string; y: number }[] = [
-    { key: "awake", label: "Awake", min: awake, color: "#f085a8", y: 20 },
-    { key: "rem", label: "REM", min: rem, color: "#7fd4ff", y: 66 },
-    { key: "light", label: "Light", min: light, color: "#6d9aff", y: 112 },
-    { key: "deep", label: "Deep", min: deep, color: "#9c7cf8", y: 158 },
+    { key: "awake", label: "Awake", min: awake, color: "#f085a8", y: 18 },
+    { key: "rem", label: "REM", min: rem, color: "#7fd4ff", y: 60 },
+    { key: "light", label: "Light", min: light, color: "#6d9aff", y: 102 },
+    { key: "deep", label: "Deep", min: deep, color: "#9c7cf8", y: 144 },
   ];
   const laneY = Object.fromEntries(lanes.map((l) => [l.key, l.y])) as Record<StageKey, number>;
   const laneColor = Object.fromEntries(lanes.map((l) => [l.key, l.color])) as Record<StageKey, string>;
 
-  const trackH = 18;
-  const svgW = 460;
-  const svgH = 188;
+  // Horizontal geometry is in percentages and vertical in px, so the timeline keeps
+  // one height and true 12px labels at every card width.
+  const trackH = 16;
+  const svgH = 160;
 
   // Compute midpoint clock label if bedtime & wake are available
   let midClock: string | null = null;
@@ -391,8 +397,9 @@ function SleepHypnogram({
   return (
     <div className="space-y-2">
       <svg
-        viewBox={`0 0 ${svgW} ${svgH}`}
-        className="h-auto w-full select-none overflow-visible"
+        width="100%"
+        height={svgH}
+        className="block select-none overflow-visible"
         role="img"
         aria-label="Nightly sleep stage timeline"
       >
@@ -402,7 +409,7 @@ function SleepHypnogram({
             key={`track-${lane.key}`}
             x={0}
             y={lane.y}
-            width={svgW}
+            width="100%"
             height={trackH}
             rx={trackH / 2}
             fill="var(--bg-elevated)"
@@ -413,7 +420,7 @@ function SleepHypnogram({
         {segments.slice(0, -1).map((seg, i) => {
           const next = segments[i + 1];
           if (seg.stage === next.stage) return null;
-          const x = ((seg.startPct + seg.widthPct) / 100) * svgW;
+          const x = `${seg.startPct + seg.widthPct}%`;
           const y1 = laneY[seg.stage] + trackH / 2;
           const y2 = laneY[next.stage] + trackH / 2;
           return (
@@ -432,17 +439,18 @@ function SleepHypnogram({
 
         {/* Layer 3: Colored rounded stage pills */}
         {segments.map((seg, i) => {
-          const x = (seg.startPct / 100) * svgW;
-          const w = Math.max(4, (seg.widthPct / 100) * svgW);
           const y = laneY[seg.stage];
+          const wPct = Math.max(0.9, seg.widthPct);
           return (
             <rect
               key={`seg-${i}`}
-              x={x}
+              x={`${seg.startPct}%`}
               y={y}
-              width={w}
+              width={`${wPct}%`}
               height={trackH}
-              rx={Math.min(trackH / 2, w / 2)}
+              rx={trackH / 2}
+              // Cap the radius at half the width so short segments keep round ends
+              style={{ rx: `min(${trackH / 2}px, ${wPct / 2}%)` }}
               fill={laneColor[seg.stage]}
             />
           );
@@ -459,7 +467,7 @@ function SleepHypnogram({
             strokeWidth="6"
             strokeLinejoin="round"
             paintOrder="stroke"
-            fontSize="11"
+            fontSize="12"
             fontWeight="500"
           >
             {lane.label}
@@ -1031,23 +1039,31 @@ export function TrendsDashboard({
   );
 
   return (
-    <div className="space-y-6 sm:space-y-7">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 md:gap-7">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
+    <div className="space-y-4">
+      <header className="flex items-center justify-between gap-2 sm:gap-4 lg:mb-5">
+        <div className="flex min-w-0 items-center gap-7">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <h1 className="text-[24px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
               Overview
             </h1>
             <HealthStatusBadge initialStatus={initialUserStatus} />
             {storageMode === "local_demo" && (
-              <span className="rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] px-2.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">
-                Demo data
+              <span
+                className={`shrink-0 rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] px-2.5 py-0.5 text-[11px] text-[var(--ink-secondary)] ${
+                  selectedDate === latestDate ? "max-[359px]:hidden" : "max-sm:hidden"
+                }`}
+              >
+                Demo<span className="hidden md:inline"> data</span>
               </span>
             )}
           </div>
 
           {/* Desktop: compact rings right next to Overview */}
-          <div className="hidden items-center gap-5 md:flex" aria-label="Sleep, recovery, and strain">
+          <div
+            role="group"
+            className="hidden items-center gap-5 lg:flex"
+            aria-label="Sleep, recovery, and strain"
+          >
             {scoreRings}
           </div>
         </div>
@@ -1061,16 +1077,16 @@ export function TrendsDashboard({
         />
       </header>
 
-      {/* Mobile rings + Expandable Metric Breakdown */}
+      {/* Phone and tablet rings + Expandable Metric Breakdown */}
       <section
         aria-label="Sleep, recovery, and strain"
-        className={`space-y-3 ${activeBreakdown ? "" : "md:hidden"}`}
+        className={`space-y-3 ${activeBreakdown ? "" : "lg:hidden"}`}
       >
-        <div className="grid grid-cols-3 gap-2 md:hidden">{scoreRings}</div>
+        <div className="mx-auto grid max-w-[480px] grid-cols-3 gap-2 lg:hidden">{scoreRings}</div>
 
         {/* Expanded driver breakdown for the clicked score card */}
         {activeBreakdown === "sleep" && (
-          <div className="glass-card rounded-[7px] p-5 sm:rounded-[7px]">
+          <div className="glass-card rounded-[7px] p-4 sm:p-5">
             <div className="mb-3 flex items-center justify-between text-[12px] text-[var(--ink-secondary)]">
               <span className="font-medium uppercase tracking-[0.06em]">
                 Sleep components · {selectedDate.slice(5)}
@@ -1083,7 +1099,7 @@ export function TrendsDashboard({
               {breakdowns.sleep.map((row) => (
                 <div
                   key={row.label}
-                  className="flex items-center justify-between gap-4 py-3 text-[13px]"
+                  className="flex items-center justify-between gap-4 py-2.5 text-[13px]"
                 >
                   <span className="text-[var(--ink-secondary)]">{row.label}</span>
                   <div className="flex items-center gap-4">
@@ -1099,7 +1115,7 @@ export function TrendsDashboard({
         )}
 
         {activeBreakdown === "recovery" && (
-          <div className="glass-card rounded-[7px] p-5 sm:rounded-[7px]">
+          <div className="glass-card rounded-[7px] p-4 sm:p-5">
             <div className="mb-3 flex items-center justify-between text-[12px] text-[var(--ink-secondary)]">
               <span className="font-medium uppercase tracking-[0.06em]">
                 Recovery components · {selectedDate.slice(5)} vs 30d avg
@@ -1109,7 +1125,7 @@ export function TrendsDashboard({
               {breakdowns.recovery.map((row) => (
                 <div
                   key={row.label}
-                  className="flex items-center justify-between gap-4 py-3 text-[13px]"
+                  className="flex items-center justify-between gap-4 py-2.5 text-[13px]"
                 >
                   <span className="text-[var(--ink-secondary)]">{row.label}</span>
                   <div className="flex items-center gap-2.5 tabular-nums">
@@ -1135,7 +1151,7 @@ export function TrendsDashboard({
         )}
 
         {activeBreakdown === "strain" && (
-          <div className="glass-card rounded-[7px] p-5 sm:rounded-[7px]">
+          <div className="glass-card rounded-[7px] p-4 sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--ink-secondary)]">
               <span className="font-medium uppercase tracking-[0.06em]">
                 Strain components · {selectedDate.slice(5)} vs 30d avg
@@ -1148,7 +1164,7 @@ export function TrendsDashboard({
               {breakdowns.strain.map((row) => (
                 <div
                   key={row.label}
-                  className="flex items-center justify-between gap-4 py-3 text-[13px]"
+                  className="flex items-center justify-between gap-4 py-2.5 text-[13px]"
                 >
                   <span className="text-[var(--ink-secondary)]">{row.label}</span>
                   <div className="text-right tabular-nums">
@@ -1162,65 +1178,72 @@ export function TrendsDashboard({
         )}
       </section>
 
-      {/* Overnight Vitals — compact 5-column vitals strip */}
+      {/* Overnight Vitals: one-row telemetry strip on desktop, title over five columns below lg */}
       <section
         aria-label="Overnight vitals"
-        className="glass-card rounded-[7px] p-4 sm:p-5"
+        className="glass-card flex flex-col gap-3 rounded-[7px] px-4 py-3 lg:flex-row lg:items-center lg:gap-4"
       >
-        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3 sm:mb-4 sm:pb-3.5">
-          <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 lg:shrink-0 lg:flex-col lg:items-start lg:justify-center lg:gap-1.5">
+          <div className="flex items-center gap-2">
             <span
               className="h-2 w-2 shrink-0 rounded-full"
               style={{ backgroundColor: alertColor }}
               aria-hidden="true"
             />
-            <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
+            <h2 className="whitespace-nowrap text-[14px] font-medium leading-none text-[var(--ink-primary)]">
               Overnight Vitals
             </h2>
+          </div>
+          <div className="flex items-center gap-2 whitespace-nowrap text-[11px] leading-none lg:pl-4">
+            <span
+              className="font-medium tabular-nums"
+              style={{
+                color:
+                  earlyWarning.outlierCount > 0 ? alertColor : "var(--accent-olive)",
+              }}
+            >
+              {earlyWarning.outlierCount > 0
+                ? `${earlyWarning.outlierCount} outside 60d range`
+                : "Typical"}
+            </span>
             {earlyWarning.nightSignalStatus === "alert" && (
-              <span className="whitespace-nowrap rounded-[4px] bg-[var(--accent-danger-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-danger)]">
-                <span className="sm:hidden">{earlyWarning.consecutiveElevatedRhrNights}n RHR ↑</span>
-                <span className="hidden sm:inline">
+              <span className="rounded-[4px] bg-[var(--accent-danger-soft)] px-1.5 py-0.5 font-medium text-[var(--accent-danger)]">
+                <span className="sm:hidden lg:inline xl:hidden">
+                  {earlyWarning.consecutiveElevatedRhrNights}n RHR ↑
+                </span>
+                <span className="hidden sm:inline lg:hidden xl:inline">
                   {earlyWarning.consecutiveElevatedRhrNights} nights elevated RHR
                 </span>
               </span>
             )}
             {earlyWarning.nightSignalStatus === "watch" && (
-              <span className="hidden whitespace-nowrap rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--accent-mustard)] sm:inline">
-                1 night elevated RHR
+              <span className="hidden rounded-[4px] bg-[color-mix(in_oklab,var(--accent-mustard)_14%,transparent)] px-1.5 py-0.5 text-[var(--accent-mustard)] sm:inline">
+                <span className="hidden lg:inline xl:hidden">1n RHR ↑</span>
+                <span className="lg:hidden xl:inline">1 night elevated RHR</span>
               </span>
             )}
           </div>
-          <span
-            className="text-[12px] font-medium tabular-nums"
-            style={{
-              color:
-                earlyWarning.outlierCount > 0 ? alertColor : "var(--accent-olive)",
-            }}
-          >
-            {earlyWarning.outlierCount > 0
-              ? `${earlyWarning.outlierCount} outside 60d range`
-              : "Typical"}
-          </span>
         </div>
 
-        <OvernightVitalsRow outliers={earlyWarning.outliers} />
+        {earlyWarning.outliers.length > 0 && (
+          <OvernightVitalsRow outliers={earlyWarning.outliers} />
+        )}
       </section>
 
       {/* Daily Tracked Overview: Sleep + Activities with Strain */}
-      <section aria-label="Daily tracked sleep and activities" className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <section aria-label="Daily tracked sleep and activities" className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {/* Sleep tracked */}
-        <div className="glass-card rounded-[7px] p-5 sm:rounded-[7px] sm:p-6">
+        <div className="glass-card min-w-0 rounded-[7px] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <BedDouble className="h-4 w-4 text-[#3dd6c8]" strokeWidth={1.7} aria-hidden="true" />
-              <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
+              <h2 className="text-[14px] font-medium text-[var(--ink-primary)]">
                 Sleep tracked
               </h2>
             </div>
             {selectedVital?.sleepDurationMin ? (
               <div className="flex items-baseline gap-2 tabular-nums">
-                <span className="text-[16px] font-medium text-[var(--ink-primary)]">
+                <span className="text-[15px] font-medium leading-none text-[var(--ink-primary)]">
                   {formatHoursMinWords(selectedVital.sleepDurationMin)}
                 </span>
                 {selectedVital.sleepEfficiencyPct !== null && (
@@ -1233,7 +1256,7 @@ export function TrendsDashboard({
           </div>
 
           {selectedVital?.sleepDurationMin ? (
-            <div className="mt-4">
+            <div className="mt-3.5">
               <SleepHypnogram
                 deep={selectedVital.sleepDeepMin ?? 0}
                 rem={selectedVital.sleepRemMin ?? 0}
@@ -1247,11 +1270,11 @@ export function TrendsDashboard({
         </div>
 
         {/* Activities tracked */}
-        <div className="glass-card flex flex-col rounded-[7px] p-5 sm:rounded-[7px] sm:p-6">
+        <div className="glass-card flex min-w-0 flex-col rounded-[7px] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
               <Flame className="h-4 w-4 text-[#5fa8ff]" strokeWidth={1.7} aria-hidden="true" />
-              <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
+              <h2 className="text-[14px] font-medium text-[var(--ink-primary)]">
                 Activities tracked
               </h2>
             </div>
@@ -1264,9 +1287,7 @@ export function TrendsDashboard({
 
           {dayActivities.length > 0 && (
             <div
-              className={`mt-4 max-h-[304px] space-y-2.5 overflow-y-auto overscroll-contain ${
-                dayActivities.length > 4 ? "pr-1.5" : ""
-              }`}
+              className="-mx-2 mt-2 max-h-[236px] divide-y divide-[var(--border-subtle)] overflow-y-auto overscroll-contain"
             >
               {dayActivities.map(({ workout: w, strain, profile: actProfile }) => {
                 const isNap = actProfile.id === "nap";
@@ -1286,14 +1307,14 @@ export function TrendsDashboard({
                 return (
                   <div
                     key={w.id}
-                    className="row-hover rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-cream)] px-3.5 py-3 transition-colors sm:px-4"
+                    className="row-hover px-2 py-2 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-2.5 sm:gap-3">
                       <Link
                         href={isNap ? "/sleep" : "/fitness"}
                         className="flex min-w-0 flex-1 items-center gap-3"
                       >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--ink-secondary)]">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-[var(--ink-secondary)]">
                           {isNap ? (
                             <Moon className="h-4 w-4 text-[#a8a9fc]" strokeWidth={1.7} />
                           ) : isStrength ? (
@@ -1303,10 +1324,10 @@ export function TrendsDashboard({
                           )}
                         </span>
                         <div className="min-w-0">
-                          <div className="truncate text-[14px] font-medium text-[var(--ink-primary)]">
+                          <div className="truncate text-[13px] font-medium text-[var(--ink-primary)]">
                             {w.title}
                           </div>
-                          <div className="mt-0.5 truncate text-[12px] tabular-nums text-[var(--ink-muted)]">
+                          <div className="truncate text-[12px] tabular-nums text-[var(--ink-muted)]">
                             {timeRange} · {metaParts.join(" · ")}
                           </div>
                         </div>
@@ -1321,22 +1342,22 @@ export function TrendsDashboard({
                             }
                             aria-label={`Change activity type for ${w.title}`}
                             title="Change activity type"
-                            className="btn-tactile inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-transparent text-[var(--ink-muted)] hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]"
+                            className="btn-tactile inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-transparent text-[var(--ink-muted)] hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]"
                           >
                             <Pencil className="h-3.5 w-3.5" strokeWidth={1.7} />
                           </button>
                         )}
 
                         {isNap ? (
-                          <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#a8a9fc_16%,transparent)] px-3 py-1 text-right">
+                          <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#a8a9fc_16%,transparent)] px-2.5 py-0.5 text-right">
                             <span className="text-[12px] font-medium text-[#a8a9fc]">Rest</span>
                           </div>
                         ) : isRecovery ? (
-                          <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#22a176_16%,transparent)] px-3 py-1 text-right">
+                          <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#22a176_16%,transparent)] px-2.5 py-0.5 text-right">
                             <span className="text-[12px] font-medium text-[#22a176]">Recovery</span>
                           </div>
                         ) : (
-                          <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#5fa8ff_16%,transparent)] px-3 py-1 text-right tabular-nums">
+                          <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#5fa8ff_16%,transparent)] px-2.5 py-0.5 text-right tabular-nums">
                             <span className="text-[11px] text-[#5fa8ff]">Strain </span>
                             <span className="text-[13px] font-semibold text-[#5fa8ff]">
                               {strain.toFixed(1)}
@@ -1390,7 +1411,7 @@ export function TrendsDashboard({
         className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12"
       >
         {/* 1. Macros & Calories Dot Matrix */}
-        <div className="glass-card flex flex-col justify-between rounded-[7px] p-4 sm:p-6 md:col-span-2 lg:col-span-5">
+        <div className="glass-card flex flex-col justify-between rounded-[7px] p-4 sm:p-5 md:col-span-2 lg:col-span-5 xl:col-span-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
@@ -1424,7 +1445,7 @@ export function TrendsDashboard({
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:mt-5 sm:gap-4">
+          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
             <OverviewMacroDots
               label="Fat"
               valueG={selectedNutrition.fat}
@@ -1453,7 +1474,7 @@ export function TrendsDashboard({
         </div>
 
         {/* 2. Net Energy Balance */}
-        <div className="glass-card flex flex-col justify-between rounded-[7px] p-4 sm:p-6 md:col-span-1 lg:col-span-3">
+        <div className="glass-card flex flex-col justify-between rounded-[7px] p-4 sm:p-5 md:col-span-1 lg:col-span-3 xl:col-span-4">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-medium text-[var(--ink-secondary)]">
@@ -1500,7 +1521,7 @@ export function TrendsDashboard({
         </div>
 
         {/* 3. Compact Weekly Health Age */}
-        <div className="md:col-span-1 lg:col-span-4">
+        <div className="md:col-span-1 lg:col-span-4 [&>section]:p-4 sm:[&>section]:p-5">
           <HealthAgeCard
             summary={healthAge}
             profile={profile}
