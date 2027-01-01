@@ -204,10 +204,6 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
               {formatHoursHM(analytics.avgDurationHours30d)}
             </span>
           </div>
-          <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] tabular-nums text-[var(--ink-secondary)] sm:mt-4 sm:pt-3 sm:text-[12px]">
-            Deep {analytics.deepPct30d ?? "—"}% · REM {analytics.remPct30d ?? "—"}% · Light{" "}
-            {analytics.lightPct30d ?? "—"}%
-          </div>
         </div>
 
         <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
@@ -241,10 +237,6 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
               {analytics.sleepRegularityIndex !== null ? "/ 100" : "min"}
             </span>
           </div>
-          <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] tabular-nums text-[var(--ink-secondary)] sm:mt-4 sm:pt-3 sm:text-[12px]">
-            {analytics.avgBedtime ?? "—"} → {analytics.avgWakeTime ?? "—"}
-            {analytics.socialJetlagMin !== null ? ` · Jetlag ${analytics.socialJetlagMin}m` : ""}
-          </div>
         </div>
 
         <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
@@ -259,9 +251,6 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
               / {formatHoursHM(recent7ActualVsNeed.needed)}
             </span>
           </div>
-          <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] tabular-nums text-[var(--ink-secondary)] sm:mt-4 sm:pt-3 sm:text-[12px]">
-            Base target {targetHours}h + strain &amp; carryover
-          </div>
         </div>
 
         <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
@@ -273,9 +262,6 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
               {analytics.avgEfficiency30d ?? "—"}
             </span>
             <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">%</span>
-          </div>
-          <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] text-[var(--ink-secondary)] sm:mt-4 sm:pt-3 sm:text-[12px]">
-            Time asleep / in bed
           </div>
         </div>
       </section>

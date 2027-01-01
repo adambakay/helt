@@ -11,6 +11,7 @@ import {
   Flame,
   Heart,
   Moon,
+  Pencil,
   Thermometer,
   Utensils,
   Wind,
@@ -232,15 +233,17 @@ function MobileScoreRing({
             strokeDashoffset={offset}
           />
         </svg>
-        <div className="absolute inset-0 flex items-baseline justify-center pt-[32px] tabular-nums">
-          <span className="text-[20px] font-medium leading-none tracking-[-0.02em] text-[var(--ink-primary)]">
-            {value}
-          </span>
-          {unit && (
-            <span className="ml-0.5 text-[11px] font-normal text-[var(--ink-muted)]">
-              {unit}
+        <div className="absolute inset-0 flex items-center justify-center tabular-nums">
+          <div className="inline-flex items-baseline leading-none">
+            <span className="text-[20px] font-medium leading-none tracking-[-0.02em] text-[var(--ink-primary)]">
+              {value}
             </span>
-          )}
+            {unit && (
+              <span className="ml-0.5 text-[11px] font-normal leading-none text-[var(--ink-muted)]">
+                {unit}
+              </span>
+            )}
+          </div>
         </div>
       </div>
       <span className="text-[12px] font-medium text-[var(--ink-secondary)]">{label}</span>
@@ -386,6 +389,7 @@ export function TrendsDashboard({
   const [macroUnitMode, setMacroUnitMode] = useState<"g" | "%">("g");
   const [workouts, setWorkouts] = useState<Workout[]>(initialWorkouts);
   const [reclassifyingId, setReclassifyingId] = useState<string | null>(null);
+  const [editingActivityId, setEditingActivityId] = useState<string | null>(null);
   const [activeBreakdown, setActiveBreakdown] = useState<ActiveBreakdown>(null);
 
   async function handleReclassify(workoutId: string, activityType: string) {
@@ -403,6 +407,7 @@ export function TrendsDashboard({
           setWorkouts((prev) =>
             prev.map((w) => (w.id === workoutId ? data.workout! : w)),
           );
+          setEditingActivityId(null);
         }
       }
     } finally {
@@ -1417,40 +1422,74 @@ export function TrendsDashboard({
                 return (
                   <div
                     key={w.id}
-                    className="row-hover flex flex-col items-stretch justify-between gap-2.5 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-cream)] px-3.5 py-3 transition-colors sm:flex-row sm:items-center sm:gap-3 sm:px-4"
+                    className="row-hover rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-cream)] px-3.5 py-3 transition-colors sm:px-4"
                   >
-                    <Link
-                      href={isNap ? "/sleep" : "/fitness"}
-                      className="flex min-w-0 flex-1 items-center gap-3"
-                    >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--ink-secondary)]">
-                        {isNap ? (
-                          <Moon className="h-4 w-4 text-[#a8a9fc]" strokeWidth={1.7} />
-                        ) : isStrength ? (
-                          <Dumbbell className="h-4 w-4" strokeWidth={1.7} />
-                        ) : (
-                          <Activity className="h-4 w-4" strokeWidth={1.7} />
-                        )}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="truncate text-[14px] font-medium text-[var(--ink-primary)]">
-                          {w.title}
+                    <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+                      <Link
+                        href={isNap ? "/sleep" : "/fitness"}
+                        className="flex min-w-0 flex-1 items-center gap-3"
+                      >
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--ink-secondary)]">
+                          {isNap ? (
+                            <Moon className="h-4 w-4 text-[#a8a9fc]" strokeWidth={1.7} />
+                          ) : isStrength ? (
+                            <Dumbbell className="h-4 w-4" strokeWidth={1.7} />
+                          ) : (
+                            <Activity className="h-4 w-4" strokeWidth={1.7} />
+                          )}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="truncate text-[14px] font-medium text-[var(--ink-primary)]">
+                            {w.title}
+                          </div>
+                          <div className="mt-0.5 truncate text-[12px] tabular-nums text-[var(--ink-muted)]">
+                            {timeRange} · {metaParts.join(" · ")}
+                          </div>
                         </div>
-                        <div className="mt-0.5 truncate text-[12px] tabular-nums text-[var(--ink-muted)]">
-                          {timeRange} · {metaParts.join(" · ")}
-                        </div>
-                      </div>
-                    </Link>
+                      </Link>
 
-                    <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
-                      {!isNap && (
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {!isNap && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingActivityId((cur) => (cur === w.id ? null : w.id))
+                            }
+                            aria-label={`Change activity type for ${w.title}`}
+                            title="Change activity type"
+                            className="btn-tactile inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-transparent text-[var(--ink-muted)] hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)]"
+                          >
+                            <Pencil className="h-3.5 w-3.5" strokeWidth={1.7} />
+                          </button>
+                        )}
+
+                        {isNap ? (
+                          <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#a8a9fc_16%,transparent)] px-3 py-1 text-right">
+                            <span className="text-[12px] font-medium text-[#a8a9fc]">Rest</span>
+                          </div>
+                        ) : isRecovery ? (
+                          <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#22a176_16%,transparent)] px-3 py-1 text-right">
+                            <span className="text-[12px] font-medium text-[#22a176]">Recovery</span>
+                          </div>
+                        ) : (
+                          <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#5fa8ff_16%,transparent)] px-3 py-1 text-right tabular-nums">
+                            <span className="text-[11px] text-[#5fa8ff]">Strain </span>
+                            <span className="text-[13px] font-semibold text-[#5fa8ff]">
+                              {strain.toFixed(1)}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {editingActivityId === w.id && !isNap && (
+                      <div className="mt-2.5 flex items-center gap-2 border-t border-[var(--border-subtle)] pt-2.5">
                         <select
                           aria-label={`Reclassify ${w.title}`}
                           value={w.activityType ?? actProfile.id}
                           disabled={reclassifyingId === w.id}
                           onChange={(e) => handleReclassify(w.id, e.target.value)}
-                          title="Reclassify activity (locks against future syncs)"
-                          className="h-8 max-w-[165px] cursor-pointer rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11px] text-[var(--ink-secondary)] outline-none transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] sm:h-7 sm:max-w-[136px]"
+                          className="h-8 flex-1 cursor-pointer rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-2.5 text-[12px] text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
                         >
                           {ACTIVITY_GROUPS.map((grp) => (
                             <optgroup key={grp} label={grp}>
@@ -1464,25 +1503,15 @@ export function TrendsDashboard({
                             </optgroup>
                           ))}
                         </select>
-                      )}
-
-                      {isNap ? (
-                        <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#a8a9fc_16%,transparent)] px-3 py-1 text-right">
-                          <span className="text-[12px] font-medium text-[#a8a9fc]">Rest</span>
-                        </div>
-                      ) : isRecovery ? (
-                        <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#22a176_16%,transparent)] px-3 py-1 text-right">
-                          <span className="text-[12px] font-medium text-[#22a176]">Recovery</span>
-                        </div>
-                      ) : (
-                        <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#5fa8ff_16%,transparent)] px-3 py-1 text-right tabular-nums">
-                          <span className="text-[11px] text-[#5fa8ff]">Strain </span>
-                          <span className="text-[13px] font-semibold text-[#5fa8ff]">
-                            {strain.toFixed(1)}
-                          </span>
-                        </div>
-                      )}
-                    </div>
+                        <button
+                          type="button"
+                          onClick={() => setEditingActivityId(null)}
+                          className="btn-tactile h-8 rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-2.5 text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                        >
+                          Done
+                        </button>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -1556,47 +1585,6 @@ export function TrendsDashboard({
               mode={macroUnitMode}
               color="#eb6fa2"
             />
-          </div>
-
-          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[var(--border-subtle)] pt-3.5 sm:grid-cols-2">
-            <div className="flex items-center justify-between gap-2 text-[12px] tabular-nums">
-              <span className="text-[var(--ink-secondary)]">Protein / kg</span>
-              <span
-                className={`font-medium ${
-                  selectedNutrition.proteinPerKg !== null &&
-                  selectedNutrition.proteinPerKg >= 1.6
-                    ? "text-[var(--accent-olive)]"
-                    : "text-[var(--ink-primary)]"
-                }`}
-              >
-                {selectedNutrition.proteinPerKg !== null
-                  ? `${selectedNutrition.proteinPerKg} g/kg`
-                  : "—"}
-                <span className="ml-1 text-[11px] font-normal text-[var(--ink-muted)]">
-                  (target ≥1.6)
-                </span>
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-3 text-[12px] tabular-nums">
-              <span className="text-[var(--ink-secondary)]">Daily fiber</span>
-              <div className="flex items-center gap-2">
-                <div className="h-1.5 w-14 overflow-hidden rounded-[2px] bg-[var(--bg-elevated)]">
-                  <div
-                    className="h-full rounded-[2px]"
-                    style={{
-                      width: `${Math.min(100, (selectedNutrition.fiber / 30) * 100)}%`,
-                      backgroundColor:
-                        selectedNutrition.fiber >= 25
-                          ? "var(--accent-olive)"
-                          : "var(--accent-mustard)",
-                    }}
-                  />
-                </div>
-                <span className="font-medium text-[var(--ink-primary)]">
-                  {selectedNutrition.fiber} / 30g
-                </span>
-              </div>
-            </div>
           </div>
         </div>
 

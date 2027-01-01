@@ -486,9 +486,6 @@ export function FitnessView({
             </span>
             <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">ml/kg/min</span>
           </div>
-          <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] tabular-nums text-[var(--ink-secondary)] sm:mt-4 sm:pt-3 sm:text-[12px]">
-            {vo2Delta !== null ? `${vo2Delta > 0 ? "+" : ""}${vo2Delta} over window` : "Apple Watch"}
-          </div>
         </div>
 
         <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
@@ -500,9 +497,6 @@ export function FitnessView({
               {cardioStats.distanceKm30d}
             </span>
             <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">km</span>
-          </div>
-          <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] tabular-nums text-[var(--ink-secondary)] sm:mt-4 sm:pt-3 sm:text-[12px]">
-            {cardioStats.sessions30d} sessions · {formatPace(cardioStats.avgRunPaceMinPerKm)}
           </div>
         </div>
 
@@ -516,9 +510,6 @@ export function FitnessView({
             </span>
             <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">min Z2</span>
           </div>
-          <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] tabular-nums text-[var(--ink-secondary)] sm:mt-4 sm:pt-3 sm:text-[12px]">
-            Z4–5: {cardioStats.zone45MinPerWeek} min/wk
-          </div>
         </div>
 
         <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
@@ -530,9 +521,6 @@ export function FitnessView({
               {hevyAvgWeeklyKg.toLocaleString()}
             </span>
             <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">kg/wk</span>
-          </div>
-          <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] tabular-nums text-[var(--ink-secondary)] sm:mt-4 sm:pt-3 sm:text-[12px]">
-            {liftTargets.length} tracked lifts
           </div>
         </div>
       </section>

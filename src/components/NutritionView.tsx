@@ -699,45 +699,6 @@ export function NutritionView({
               color="#eb6fa2"
             />
           </div>
-
-          {/* Evidence-based Protein (g/kg) & Daily Fiber Floor (30g) */}
-          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[var(--border-subtle)] pt-3.5 sm:grid-cols-2">
-            <div className="flex items-center justify-between gap-2 text-[12px] tabular-nums">
-              <span className="text-[var(--ink-secondary)]">Protein / kg</span>
-              <span
-                className={`font-medium ${
-                  selectedTotals.proteinPerKg !== null && selectedTotals.proteinPerKg >= 1.6
-                    ? "text-[var(--accent-olive)]"
-                    : "text-[var(--ink-primary)]"
-                }`}
-              >
-                {selectedTotals.proteinPerKg !== null
-                  ? `${selectedTotals.proteinPerKg} g/kg`
-                  : "—"}
-                <span className="ml-1.5 text-[11px] font-normal text-[var(--ink-muted)]">
-                  (target ≥1.6)
-                </span>
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-3 text-[12px] tabular-nums">
-              <span className="text-[var(--ink-secondary)]">Daily fiber</span>
-              <div className="flex items-center gap-2">
-                <div className="h-1.5 w-16 overflow-hidden rounded-[2px] bg-[var(--bg-elevated)]">
-                  <div
-                    className="h-full rounded-[2px]"
-                    style={{
-                      width: `${Math.min(100, (selectedTotals.fiber / 30) * 100)}%`,
-                      backgroundColor:
-                        selectedTotals.fiber >= 25 ? "var(--accent-olive)" : "var(--accent-mustard)",
-                    }}
-                  />
-                </div>
-                <span className="font-medium text-[var(--ink-primary)]">
-                  {selectedTotals.fiber} / 30g
-                </span>
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* 3. Net Energy Balance + Adaptive TDEE */}
