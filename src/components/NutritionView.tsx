@@ -327,8 +327,15 @@ export function NutritionView({
         const items = data.results ?? [];
         if (isBarcode && items.length === 1) {
           const item = items[0];
-          applyFoodSelection(item, g);
-          setScanStatus(`Scanned ${item.name} (${g}g) — adjust grams to rescale`);
+          const detectedGrams =
+            item.servingGrams && item.servingGrams > 0 && g === 100
+              ? item.servingGrams
+              : g;
+          setFoodGrams(String(detectedGrams));
+          applyFoodSelection(item, detectedGrams);
+          setScanStatus(
+            `Scanned ${item.name} (${detectedGrams}g) — adjust grams to rescale`,
+          );
         } else if (isBarcode && items.length === 0) {
           setFoodResults([]);
           setScanStatus(`No product found for barcode ${q}`);

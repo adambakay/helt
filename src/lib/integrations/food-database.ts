@@ -13,6 +13,8 @@ export interface FoodSearchItem {
   brand: string | null;
   dataType: string | null;
   servingSize: string | null;
+  /** Parsed single-serving or single-package weight in grams/ml (e.g. 330 for a 330ml bottle) */
+  servingGrams?: number | null;
   per100g: FoodMacros;
   scaled?: {
     grams: number;
@@ -152,6 +154,13 @@ async function searchUsdaFdc(
           f.servingSize && f.servingSizeUnit
             ? `${f.servingSize} ${f.servingSizeUnit}`
             : "100 g",
+        servingGrams:
+          f.servingSize &&
+          f.servingSize >= 10 &&
+          f.servingSize <= 600 &&
+          /^(g|gr|gram|grams|ml|milliliter|milliliters)$/i.test((f.servingSizeUnit ?? "").trim())
+            ? Math.round(f.servingSize)
+            : null,
         per100g,
       });
       if (items.length >= limit) break;
@@ -168,7 +177,32 @@ interface OffProduct {
   product_name_en?: string;
   brands?: string | string[];
   serving_size?: string;
+  serving_quantity?: number | string;
+  product_quantity?: number | string;
+  quantity?: string;
   nutriments?: Record<string, unknown>;
+}
+
+function parseGramsFromText(text?: string | null): number | null {
+  if (!text) return null;
+  const match = text.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|grams?|ml|cl)\b/i);
+  if (!match) return null;
+  let val = Number(match[1].replace(",", "."));
+  if (!Number.isFinite(val)) return null;
+  if (match[2].toLowerCase() === "cl") val *= 10;
+  return val >= 10 && val <= 650 ? Math.round(val) : null;
+}
+
+function resolveOffServingGrams(p: OffProduct): number | null {
+  const sq = toNumber(p.serving_quantity);
+  if (sq !== null && sq >= 10 && sq <= 650) return Math.round(sq);
+  const fromServing = parseGramsFromText(p.serving_size);
+  if (fromServing !== null) return fromServing;
+  const pq = toNumber(p.product_quantity);
+  if (pq !== null && pq >= 10 && pq <= 650) return Math.round(pq);
+  const fromQty = parseGramsFromText(p.quantity);
+  if (fromQty !== null) return fromQty;
+  return null;
 }
 
 function parseOffProduct(p: OffProduct): FoodSearchItem | null {
@@ -200,13 +234,23 @@ function parseOffProduct(p: OffProduct): FoodSearchItem | null {
       ? p.brands.trim() || null
       : null;
 
+  const servingGrams = resolveOffServingGrams(p);
+
   return {
     source: "open_food_facts",
     id: `off:${p.code ?? name}`,
     name,
     brand,
     dataType: "Packaged / Label",
-    servingSize: typeof p.serving_size === "string" ? p.serving_size.trim() || "100 g" : "100 g",
+    servingSize:
+      typeof p.serving_size === "string" && p.serving_size.trim()
+        ? p.serving_size.trim()
+        : typeof p.quantity === "string" && p.quantity.trim()
+          ? p.quantity.trim()
+          : servingGrams
+            ? `${servingGrams} g`
+            : "100 g",
+    servingGrams,
     per100g: {
       calories: Math.max(0, Math.round(kcal ?? 0)),
       proteinG: Math.max(0, round1(protein ?? 0)),
@@ -230,7 +274,7 @@ async function searchOpenFoodFacts(query: string, limit: number): Promise<FoodSe
     // Exact barcode lookup when query is 8-14 digits
     if (/^\d{8,14}$/.test(trimmed)) {
       const res = await fetch(
-        `https://world.openfoodfacts.org/api/v2/product/${trimmed}.json?fields=code,product_name,product_name_en,brands,serving_size,nutriments`,
+        `https://world.openfoodfacts.org/api/v2/product/${trimmed}.json?fields=code,product_name,product_name_en,brands,serving_size,serving_quantity,product_quantity,quantity,nutriments`,
         { headers, signal: controller.signal },
       );
       if (!res.ok) throw new Error(`Open Food Facts HTTP ${res.status}`);
@@ -245,7 +289,7 @@ async function searchOpenFoodFacts(query: string, limit: number): Promise<FoodSe
     const params = new URLSearchParams({
       q: trimmed,
       page_size: String(Math.min(12, Math.max(4, limit * 2))),
-      fields: "code,product_name,product_name_en,brands,serving_size,nutriments",
+      fields: "code,product_name,product_name_en,brands,serving_size,serving_quantity,product_quantity,quantity,nutriments",
     });
     const res = await fetch(
       `https://search.openfoodfacts.org/search?${params.toString()}`,
