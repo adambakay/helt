@@ -116,15 +116,16 @@ export function DayCalendarPicker({
   };
 
   return (
-    <div ref={containerRef} className="relative inline-flex shrink-0 items-center gap-1">
-      {/* Phone: icon trigger; a past date shows beside it (a dot on the narrowest screens) */}
+    <div ref={containerRef} className="relative inline-flex shrink-0 items-center gap-1.5">
+      {/* Compact calendar icon trigger on all viewports; shows date tag if viewing a past day */}
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={`Choose date, showing ${formatShortDate(selectedDate, latestDate)}`}
-        className={`btn-tactile glass-pill-track relative inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full text-[var(--ink-primary)] sm:hidden ${
+        title={formatShortDate(selectedDate, latestDate)}
+        className={`btn-tactile glass-pill-track relative inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full text-[var(--ink-primary)] hover:border-[var(--border-strong)] ${
           isLatest ? "" : "min-[360px]:px-3"
         }`}
       >
@@ -141,50 +142,6 @@ export function DayCalendarPicker({
           </>
         )}
       </button>
-
-      <div className="glass-pill-track hidden items-center rounded-full p-1 sm:inline-flex">
-        <button
-          type="button"
-          disabled={isEarliest}
-          onClick={() => onSelectDate(shiftDate(selectedDate, -1))}
-          aria-label="Previous day"
-          className="btn-tactile inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] disabled:opacity-30"
-        >
-          <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.8} />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          aria-haspopup="dialog"
-          aria-label={`Choose date, showing ${formatShortDate(selectedDate, latestDate)}`}
-          className="btn-tactile inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium tabular-nums text-[var(--ink-primary)] hover:bg-[var(--bg-surface)]"
-        >
-          <Calendar className="h-3.5 w-3.5 text-[var(--ink-secondary)]" strokeWidth={1.7} />
-          <span>{formatShortDate(selectedDate, latestDate)}</span>
-        </button>
-
-        <button
-          type="button"
-          disabled={isLatest}
-          onClick={() => onSelectDate(shiftDate(selectedDate, 1))}
-          aria-label="Next day"
-          className="btn-tactile inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] disabled:opacity-30"
-        >
-          <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.8} />
-        </button>
-      </div>
-
-      {!isLatest && (
-        <button
-          type="button"
-          onClick={() => onSelectDate(latestDate)}
-          className="btn-tactile hidden rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] px-2.5 py-1.5 sm:block text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-        >
-          Today
-        </button>
-      )}
 
       {open && (
         <div
@@ -273,8 +230,8 @@ export function DayCalendarPicker({
             })}
           </div>
 
-          {/* Phone: day stepping lives here because the header only has the icon */}
-          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[var(--border-line)] pt-3 text-[12px] font-medium text-[var(--ink-primary)] sm:hidden">
+          {/* Day stepping controls inside popover */}
+          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[var(--border-line)] pt-3 text-[12px] font-medium text-[var(--ink-primary)]">
             <button
               type="button"
               disabled={isEarliest}

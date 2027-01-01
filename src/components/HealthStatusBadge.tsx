@@ -143,7 +143,7 @@ export function HealthStatusBadge({
         <div
           role="dialog"
           aria-label="Set health status"
-          className="glass-popover fixed inset-x-4 top-[118px] z-50 origin-top rounded-[10px] p-4 sm:absolute sm:inset-x-auto sm:left-0 sm:top-[calc(100%+8px)] sm:w-[300px] sm:origin-top-left"
+          className="glass-popover fixed inset-x-4 top-[118px] z-50 origin-top rounded-[10px] p-4 sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:w-[300px] sm:origin-top-right"
         >
           <div className="mb-3 text-[12px] font-medium text-[var(--ink-secondary)]">
             Status

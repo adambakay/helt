@@ -143,17 +143,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex shrink-0 items-center gap-1.5">
             <Link
               href="/settings"
-              className="btn-tactile hidden items-center gap-2 rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] lg:inline-flex"
-            >
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-[var(--accent-olive)]"
-                aria-hidden="true"
-              />
-              <span>MCP</span>
-            </Link>
-
-            <Link
-              href="/settings"
               aria-label="Settings"
               title="Settings"
               className="btn-tactile inline-flex h-9 w-9 items-center justify-center rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] md:hidden"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -14,6 +14,7 @@ import {
   Thermometer,
   Utensils,
   Wind,
+  X,
 } from "lucide-react";
 import { DayCalendarPicker, type DayScoreDot } from "@/components/DayCalendarPicker";
 import { HealthAgeCard } from "@/components/HealthAgeCard";
@@ -141,14 +142,12 @@ function ScoreRing({
   onClick: () => void;
 }) {
   const size = 128;
-  const stroke = 9;
-  const r = 48;
+  const stroke = 9.5;
+  const r = 50;
   const circ = 2 * Math.PI * r;
   const clamped = Math.max(0, Math.min(100, pct));
   const offset = circ * (1 - clamped / 100);
 
-  const outerR = r + 8;
-  const outerCirc = 2 * Math.PI * outerR;
   const tMin = targetRange ? Math.max(0, Math.min(100, targetRange.minPct)) : 0;
   const tMax = targetRange ? Math.max(tMin, Math.min(100, targetRange.maxPct)) : 0;
   const tSpan = tMax - tMin;
@@ -159,11 +158,15 @@ function ScoreRing({
       type="button"
       onClick={onClick}
       aria-expanded={active}
-      className="btn-tactile flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[8px] px-1 py-0.5"
+      className="btn-tactile group flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[8px] px-1 py-0.5"
     >
-      <div className="relative flex h-[90px] w-[90px] items-center justify-center lg:h-[64px] lg:w-[64px]">
+      <div
+        className={`relative flex h-[88px] w-[88px] items-center justify-center transition-transform duration-200 lg:h-[68px] lg:w-[68px] ${
+          active ? "scale-[1.03]" : ""
+        }`}
+      >
         <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90">
-          {/* Base track */}
+          {/* Single clean base track */}
           <circle
             cx={size / 2}
             cy={size / 2}
@@ -173,37 +176,23 @@ function ScoreRing({
             strokeWidth={stroke}
           />
 
-          {/* Daily target zone band + crisp outer bracket arc (Strain) */}
+          {/* Daily target zone highlighted inline on the same track (Strain) */}
           {targetRange && tSpan > 0 && (
-            <>
-              <circle
-                cx={size / 2}
-                cy={size / 2}
-                r={r}
-                fill="none"
-                stroke={targetColor}
-                strokeOpacity={0.28}
-                strokeWidth={stroke}
-                strokeLinecap="butt"
-                strokeDasharray={`${(tSpan / 100) * circ} ${circ}`}
-                strokeDashoffset={-(tMin / 100) * circ}
-              />
-              <circle
-                cx={size / 2}
-                cy={size / 2}
-                r={outerR}
-                fill="none"
-                stroke={targetColor}
-                strokeOpacity={0.9}
-                strokeWidth={2.8}
-                strokeLinecap="round"
-                strokeDasharray={`${(tSpan / 100) * outerCirc} ${outerCirc}`}
-                strokeDashoffset={-(tMin / 100) * outerCirc}
-              />
-            </>
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={r}
+              fill="none"
+              stroke={targetColor}
+              strokeOpacity={0.34}
+              strokeWidth={stroke}
+              strokeLinecap="round"
+              strokeDasharray={`${(tSpan / 100) * circ} ${circ}`}
+              strokeDashoffset={-(tMin / 100) * circ}
+            />
           )}
 
-          {/* Active progress arc */}
+          {/* Active progress arc with subtle luminous depth */}
           <circle
             cx={size / 2}
             cy={size / 2}
@@ -214,12 +203,16 @@ function ScoreRing({
             strokeLinecap="round"
             strokeDasharray={circ}
             strokeDashoffset={offset}
+            style={{
+              filter: `drop-shadow(0 0 4px color-mix(in oklab, ${color} 50%, transparent))`,
+            }}
             className="transition-[stroke-dashoffset] duration-300"
           />
         </svg>
+
         <div className="absolute inset-0 flex items-center justify-center tabular-nums">
           <div className="inline-flex items-baseline leading-none">
-            <span className="text-[19px] font-semibold leading-none tracking-[-0.03em] text-[var(--ink-primary)] lg:text-[15px]">
+            <span className="text-[19px] font-semibold leading-none tracking-[-0.03em] text-[var(--ink-primary)] lg:text-[15.5px]">
               {value}
             </span>
             {unit && (
@@ -231,8 +224,10 @@ function ScoreRing({
         </div>
       </div>
       <span
-        className={`text-[12px] font-medium lg:text-[11px] ${
-          active ? "text-[var(--ink-primary)]" : "text-[var(--ink-secondary)]"
+        className={`text-[12px] font-medium transition-colors lg:text-[11px] ${
+          active
+            ? "text-[var(--ink-primary)]"
+            : "text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]"
         }`}
       >
         {label}
@@ -971,6 +966,32 @@ export function TrendsDashboard({
     setActiveBreakdown((prev) => (prev === key ? null : key));
   };
 
+  const desktopRingsRef = useRef<HTMLDivElement>(null);
+  const mobileRingsRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!activeBreakdown) return;
+    const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        desktopRingsRef.current?.contains(target) ||
+        mobileRingsRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setActiveBreakdown(null);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveBreakdown(null);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeBreakdown]);
+
   const sleep = selectedDayScores.sleepPct;
   const sleepColor =
     sleep === null
@@ -1038,144 +1059,290 @@ export function TrendsDashboard({
     </>
   );
 
-  return (
-    <div className="space-y-4">
-      <header className="flex items-center justify-between gap-2 sm:gap-4 lg:mb-5">
-        <div className="flex min-w-0 items-center gap-7">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <h1 className="text-[24px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
-              Overview
-            </h1>
-            <HealthStatusBadge initialStatus={initialUserStatus} />
-            {storageMode === "local_demo" && (
-              <span
-                className={`shrink-0 rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] px-2.5 py-0.5 text-[11px] text-[var(--ink-secondary)] ${
-                  selectedDate === latestDate ? "max-[359px]:hidden" : "max-sm:hidden"
-                }`}
+  const breakdownPopover = activeBreakdown ? (
+    <div
+      role="dialog"
+      aria-label={`${activeBreakdown} breakdown`}
+      className="glass-popover absolute left-1/2 top-[calc(100%+10px)] z-50 w-[min(420px,calc(100vw-32px))] -translate-x-1/2 rounded-[10px] p-4 sm:p-5"
+    >
+      {activeBreakdown === "sleep" && (
+        <>
+          <div className="mb-3 flex items-center justify-between gap-2 text-[12px] text-[var(--ink-secondary)]">
+            <span className="font-medium uppercase tracking-[0.06em]">
+              Sleep components · {selectedDate.slice(5)}
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveBreakdown(null)}
+              aria-label="Close breakdown"
+              className="btn-tactile inline-flex h-6 w-6 items-center justify-center rounded-full text-[var(--ink-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
+            >
+              <X className="h-3.5 w-3.5" strokeWidth={1.8} />
+            </button>
+          </div>
+          <div className="divide-y divide-[var(--border-subtle)]">
+            {breakdowns.sleep.map((row) => (
+              <div
+                key={row.label}
+                className="flex items-center justify-between gap-4 py-2.5 text-[13px]"
               >
-                Demo<span className="hidden md:inline"> data</span>
-              </span>
-            )}
-          </div>
-
-          {/* Desktop: compact rings right next to Overview */}
-          <div
-            role="group"
-            className="hidden items-center gap-5 lg:flex"
-            aria-label="Sleep, recovery, and strain"
-          >
-            {scoreRings}
-          </div>
-        </div>
-
-        <DayCalendarPicker
-          selectedDate={selectedDate}
-          latestDate={latestDate}
-          earliestDate={earliestDate}
-          onSelectDate={setSelectedDate}
-          dayDots={dayDots}
-        />
-      </header>
-
-      {/* Phone and tablet rings + Expandable Metric Breakdown */}
-      <section
-        aria-label="Sleep, recovery, and strain"
-        className={`space-y-3 ${activeBreakdown ? "" : "lg:hidden"}`}
-      >
-        <div className="mx-auto grid max-w-[480px] grid-cols-3 gap-2 lg:hidden">{scoreRings}</div>
-
-        {/* Expanded driver breakdown for the clicked score card */}
-        {activeBreakdown === "sleep" && (
-          <div className="glass-card rounded-[7px] p-4 sm:p-5">
-            <div className="mb-3 flex items-center justify-between text-[12px] text-[var(--ink-secondary)]">
-              <span className="font-medium uppercase tracking-[0.06em]">
-                Sleep components · {selectedDate.slice(5)}
-              </span>
-              <span className="text-[11px] text-[var(--ink-muted)]">
-                Poor · Sufficient · Optimal
-              </span>
-            </div>
-            <div className="divide-y divide-[var(--border-subtle)]">
-              {breakdowns.sleep.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-center justify-between gap-4 py-2.5 text-[13px]"
-                >
-                  <span className="text-[var(--ink-secondary)]">{row.label}</span>
-                  <div className="flex items-center gap-4">
-                    <TierPill tier={row.tier} />
-                    <span className="w-12 text-right font-medium tabular-nums text-[var(--ink-primary)]">
-                      {row.value}
-                    </span>
-                  </div>
+                <span className="text-[var(--ink-secondary)]">{row.label}</span>
+                <div className="flex items-center gap-3">
+                  <TierPill tier={row.tier} />
+                  <span className="w-11 text-right font-medium tabular-nums text-[var(--ink-primary)]">
+                    {row.value}
+                  </span>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
-        )}
+        </>
+      )}
 
-        {activeBreakdown === "recovery" && (
-          <div className="glass-card rounded-[7px] p-4 sm:p-5">
-            <div className="mb-3 flex items-center justify-between text-[12px] text-[var(--ink-secondary)]">
-              <span className="font-medium uppercase tracking-[0.06em]">
-                Recovery components · {selectedDate.slice(5)} vs 30d avg
-              </span>
-            </div>
-            <div className="divide-y divide-[var(--border-subtle)]">
-              {breakdowns.recovery.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-center justify-between gap-4 py-2.5 text-[13px]"
-                >
-                  <span className="text-[var(--ink-secondary)]">{row.label}</span>
-                  <div className="flex items-center gap-2.5 tabular-nums">
-                    <div className="text-right">
-                      <div className="font-medium text-[var(--ink-primary)]">{row.value}</div>
-                      <div className="text-[11px] text-[var(--ink-muted)]">30d {row.avg}</div>
-                    </div>
-                    {row.good !== null && (
-                      <span
-                        className="text-[11px]"
-                        style={{
-                          color: row.good ? "#43d98d" : "var(--accent-mustard)",
-                        }}
-                      >
-                        {row.good ? "▲" : "▼"}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+      {activeBreakdown === "recovery" && (
+        <>
+          <div className="mb-3 flex items-center justify-between gap-2 text-[12px] text-[var(--ink-secondary)]">
+            <span className="font-medium uppercase tracking-[0.06em]">
+              Recovery · {selectedDate.slice(5)} vs 30d
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveBreakdown(null)}
+              aria-label="Close breakdown"
+              className="btn-tactile inline-flex h-6 w-6 items-center justify-center rounded-full text-[var(--ink-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
+            >
+              <X className="h-3.5 w-3.5" strokeWidth={1.8} />
+            </button>
           </div>
-        )}
-
-        {activeBreakdown === "strain" && (
-          <div className="glass-card rounded-[7px] p-4 sm:p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--ink-secondary)]">
-              <span className="font-medium uppercase tracking-[0.06em]">
-                Strain components · {selectedDate.slice(5)} vs 30d avg
-              </span>
-              <span className="rounded-full bg-[color-mix(in_oklab,#5fa8ff_15%,transparent)] px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-[#5fa8ff]">
-                Adaptive target {banisterTarget.recommendedStrainMin}–{banisterTarget.recommendedStrainMax}
-              </span>
-            </div>
-            <div className="divide-y divide-[var(--border-subtle)]">
-              {breakdowns.strain.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-center justify-between gap-4 py-2.5 text-[13px]"
-                >
-                  <span className="text-[var(--ink-secondary)]">{row.label}</span>
-                  <div className="text-right tabular-nums">
+          <div className="divide-y divide-[var(--border-subtle)]">
+            {breakdowns.recovery.map((row) => (
+              <div
+                key={row.label}
+                className="flex items-center justify-between gap-4 py-2.5 text-[13px]"
+              >
+                <span className="text-[var(--ink-secondary)]">{row.label}</span>
+                <div className="flex items-center gap-2.5 tabular-nums">
+                  <div className="text-right">
                     <div className="font-medium text-[var(--ink-primary)]">{row.value}</div>
                     <div className="text-[11px] text-[var(--ink-muted)]">30d {row.avg}</div>
                   </div>
+                  {row.good !== null && (
+                    <span
+                      className="text-[11px]"
+                      style={{
+                        color: row.good ? "#43d98d" : "var(--accent-mustard)",
+                      }}
+                    >
+                      {row.good ? "▲" : "▼"}
+                    </span>
+                  )}
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
-        )}
+        </>
+      )}
+
+      {activeBreakdown === "strain" && (
+        <>
+          <div className="mb-3 flex items-center justify-between gap-2 text-[12px] text-[var(--ink-secondary)]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-medium uppercase tracking-[0.06em]">
+                Strain · {selectedDate.slice(5)}
+              </span>
+              <span className="rounded-full bg-[color-mix(in_oklab,#5fa8ff_15%,transparent)] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#5fa8ff]">
+                Target {banisterTarget.recommendedStrainMin}–{banisterTarget.recommendedStrainMax}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveBreakdown(null)}
+              aria-label="Close breakdown"
+              className="btn-tactile inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--ink-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
+            >
+              <X className="h-3.5 w-3.5" strokeWidth={1.8} />
+            </button>
+          </div>
+          <div className="divide-y divide-[var(--border-subtle)]">
+            {breakdowns.strain.map((row) => (
+              <div
+                key={row.label}
+                className="flex items-center justify-between gap-4 py-2.5 text-[13px]"
+              >
+                <span className="text-[var(--ink-secondary)]">{row.label}</span>
+                <div className="text-right tabular-nums">
+                  <div className="font-medium text-[var(--ink-primary)]">{row.value}</div>
+                  <div className="text-[11px] text-[var(--ink-muted)]">30d {row.avg}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  ) : null;
+
+  return (
+    <div className="space-y-4">
+      <header className="flex items-center justify-between gap-2 sm:gap-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <h1 className="text-[24px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
+            Overview
+          </h1>
+          {storageMode === "local_demo" && (
+            <span
+              className={`shrink-0 rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] px-2.5 py-0.5 text-[11px] text-[var(--ink-secondary)] ${
+                selectedDate === latestDate ? "max-[359px]:hidden" : "max-sm:hidden"
+              }`}
+            >
+              Demo<span className="hidden md:inline"> data</span>
+            </span>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <HealthStatusBadge initialStatus={initialUserStatus} />
+          <DayCalendarPicker
+            selectedDate={selectedDate}
+            latestDate={latestDate}
+            earliestDate={earliestDate}
+            onSelectDate={setSelectedDate}
+            dayDots={dayDots}
+          />
+        </div>
+      </header>
+
+      {/* Sleep, Recovery & Strain — 3 circular rings on phone, 3 wide score cards on desktop, floating breakdown popover */}
+      <section
+        ref={mobileRingsRef}
+        aria-label="Sleep, recovery, and strain"
+        className="relative"
+      >
+        {/* Mobile: 3 circular rings side-by-side */}
+        <div className="mx-auto grid max-w-[480px] grid-cols-3 gap-2 sm:hidden">{scoreRings}</div>
+
+        {/* Desktop & Tablet: 3 wide score cards */}
+        <div
+          ref={desktopRingsRef}
+          className="hidden gap-3 sm:grid sm:grid-cols-3 sm:gap-4"
+        >
+          <button
+            type="button"
+            onClick={() => toggleBreakdown("sleep")}
+            aria-expanded={activeBreakdown === "sleep"}
+            className={`glass-card glass-card-interactive btn-tactile overflow-hidden rounded-[7px] p-4 text-left sm:p-5 ${
+              activeBreakdown === "sleep" ? "ring-1 ring-[var(--border-strong)]" : ""
+            }`}
+            style={{
+              backgroundImage: `radial-gradient(160px 100px at 94% 12%, color-mix(in oklab, ${sleepColor} 16%, transparent), transparent 72%), var(--glass-card-bg)`,
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Sleep</span>
+            </div>
+            <div className="mt-2.5 flex items-baseline gap-1 tabular-nums sm:mt-3">
+              <span
+                className="text-[28px] font-medium leading-none tracking-[-0.03em] sm:text-[34px]"
+                style={{ color: sleep !== null ? sleepColor : "var(--ink-primary)" }}
+              >
+                {sleep ?? "—"}
+              </span>
+              <span className="text-[13px] text-[var(--ink-muted)]">%</span>
+              {selectedDayScores.avg7dSleepPct !== null && (
+                <span className="ml-auto text-[11px] text-[var(--ink-muted)]">
+                  7d avg {selectedDayScores.avg7dSleepPct}%
+                </span>
+              )}
+            </div>
+            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)]">
+              <div
+                className="h-full rounded-full"
+                style={{ width: `${sleep ?? 0}%`, backgroundColor: sleepColor }}
+              />
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleBreakdown("recovery")}
+            aria-expanded={activeBreakdown === "recovery"}
+            className={`glass-card glass-card-interactive btn-tactile overflow-hidden rounded-[7px] p-4 text-left sm:p-5 ${
+              activeBreakdown === "recovery" ? "ring-1 ring-[var(--border-strong)]" : ""
+            }`}
+            style={{
+              backgroundImage: `radial-gradient(160px 100px at 94% 12%, color-mix(in oklab, ${recColor} 16%, transparent), transparent 72%), var(--glass-card-bg)`,
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Recovery</span>
+            </div>
+            <div className="mt-2.5 flex items-baseline gap-1 tabular-nums sm:mt-3">
+              <span
+                className="text-[28px] font-medium leading-none tracking-[-0.03em] sm:text-[34px]"
+                style={{ color: rec !== null ? recColor : "var(--ink-primary)" }}
+              >
+                {rec ?? "—"}
+              </span>
+              <span className="text-[13px] text-[var(--ink-muted)]">%</span>
+              {selectedDayScores.avg7dRecoveryPct !== null && (
+                <span className="ml-auto text-[11px] text-[var(--ink-muted)]">
+                  7d avg {selectedDayScores.avg7dRecoveryPct}%
+                </span>
+              )}
+            </div>
+            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)]">
+              <div
+                className="h-full rounded-full"
+                style={{ width: `${rec ?? 0}%`, backgroundColor: recColor }}
+              />
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleBreakdown("strain")}
+            aria-expanded={activeBreakdown === "strain"}
+            className={`glass-card glass-card-interactive btn-tactile overflow-hidden rounded-[7px] p-4 text-left sm:p-5 ${
+              activeBreakdown === "strain" ? "ring-1 ring-[var(--border-strong)]" : ""
+            }`}
+            style={{
+              backgroundImage: `radial-gradient(160px 100px at 94% 12%, color-mix(in oklab, ${strainColor} 16%, transparent), transparent 72%), var(--glass-card-bg)`,
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-[var(--ink-secondary)]">Strain</span>
+            </div>
+            <div className="mt-2.5 flex items-baseline gap-1 tabular-nums sm:mt-3">
+              <span
+                className="text-[28px] font-medium leading-none tracking-[-0.03em] sm:text-[34px]"
+                style={{ color: strain !== null ? strainColor : "var(--ink-primary)" }}
+              >
+                {strain ?? "—"}
+              </span>
+              <span className="text-[13px] text-[var(--ink-muted)]">/ 21</span>
+              {selectedDayScores.avg7dStrain !== null && (
+                <span className="ml-auto text-[11px] text-[var(--ink-muted)]">
+                  7d avg {selectedDayScores.avg7dStrain}
+                </span>
+              )}
+            </div>
+            <div className="relative mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)]">
+              <div
+                className="absolute inset-y-0 rounded-full bg-[#5fa8ff]/25"
+                style={{
+                  left: `${(banisterTarget.recommendedStrainMin / 21) * 100}%`,
+                  width: `${((banisterTarget.recommendedStrainMax - banisterTarget.recommendedStrainMin) / 21) * 100}%`,
+                }}
+              />
+              <div
+                className="relative h-full rounded-full"
+                style={{ width: `${strainPct}%`, backgroundColor: strainColor }}
+              />
+            </div>
+          </button>
+        </div>
+
+        {breakdownPopover}
       </section>
 
       {/* Overnight Vitals: one-row telemetry strip on desktop, title over five columns below lg */}
