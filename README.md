@@ -1,6 +1,19 @@
 # Helt (`helt.dev`)
 
-**Self-hostable personal health OS** — vitals, sleep, workouts, nutrition, adaptive N-of-1 analytics, Ageing metrics, and a built-in **MCP server** for LLMs. Bring your own wearables, self-host in minutes, and own 100% of your data.
+**Open-source, self-hostable personal health OS** — vitals, sleep, workouts, nutrition, adaptive N-of-1 analytics, Ageing metrics, and a built-in **MCP server** for LLMs. Every score and model is grounded in **peer-reviewed sports science and clinical research** with 100% transparent, inspectable code. Bring your own wearables, self-host in minutes, and own 100% of your data.
+
+## Peer-Reviewed Science & Open-Source Formulas
+
+Helt never hides behind proprietary black-box scores. Every metric and model is implemented directly in open source:
+
+| Metric / Model | Research Basis | Implementation |
+|---|---|---|
+| **HRV & Recovery** | Plews et al. (2013) 60-day `ln(RMSSD)` smallest worthwhile change (`±0.5 SD`) + acute vital z-scores | [`src/lib/analytics.ts`](./src/lib/analytics.ts) |
+| **Multivariate Early Warning** | UCSF TemPredict (Smarr et al., 2020) + Ledoit-Wolf regularized Mahalanobis distance (`Dₘ`) across 5 overnight vitals | [`src/lib/ml-engine.ts`](./src/lib/ml-engine.ts) |
+| **Strain & Fatigue Decay** | Edwards HR-Zone TRIMP (1993), Hristov muscular INOL, and Banister Impulse-Response model (1975) | [`src/lib/analytics.ts`](./src/lib/analytics.ts), [`src/lib/ml-engine.ts`](./src/lib/ml-engine.ts) |
+| **Health Age & Pace of Aging** | HUNT VO2 max longevity (Nes et al., 2014), Copenhagen RHR mortality (Jensen et al., 2013), age-normed HRV & UK Biobank sleep | [`src/lib/analytics.ts`](./src/lib/analytics.ts) |
+| **Food Quality (`0–100`)** | Harvard Alternative Healthy Eating Index — **AHEI-2010** (Chiuve et al., 2012) | [`src/lib/nutrition-quality.ts`](./src/lib/nutrition-quality.ts) |
+| **Adaptive TDEE & Recovery Drivers** | Hall et al. (2011) energy-balance dynamics + Bayesian-shrunk Ridge regression | [`src/lib/ml-engine.ts`](./src/lib/ml-engine.ts) |
 
 ## Features
 - **Overview & Daily Scores** — Day calendar picker, **Sleep · Recovery · Strain** scores (transparent, peer-reviewed formulas with expandable driver breakdowns), overnight vital summary cards, tracked sleep & daily activities (including daytime naps), and auto-expiring status (`Active`, `Sick`, `Injured`, `On Break`).

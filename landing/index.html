@@ -475,6 +475,7 @@
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#data" class="nav-link hide-sm">Data</a>
+        <a href="#science" class="nav-link hide-sm">Science</a>
         <a href="#devices" class="nav-link hide-sm">Devices</a>
         <a href="#self-host" class="nav-link hide-sm">Self-host</a>
         <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub ↗</a>
@@ -486,10 +487,10 @@
   <main>
     <section class="hero">
       <div class="container">
-        <div class="eyebrow">Self-hosted personal health OS</div>
+        <div class="eyebrow">Open-source personal health OS · peer-reviewed science</div>
         <h1>Your vitals, sleep, workouts, and nutrition in one place.</h1>
         <p class="lede">
-          Pull data from your wearables into your own PostgreSQL database, track long-term baselines with N-of-1 adaptive models, and query or log food from Claude, ChatGPT, or Codex over MCP.
+          Every score, baseline, and adaptive model is built on peer-reviewed sports science and clinical research — with 100% open-source formulas you can inspect, self-host, and query over MCP.
         </p>
         <div class="btn-row">
           <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer" class="btn-primary">
@@ -576,6 +577,64 @@
             <h3>Ageing &amp; Built-in MCP</h3>
             <p>Weekly Health Age and Pace of Aging alongside a Streamable HTTP MCP server so Claude, ChatGPT, or Codex can analyze trends and log meals 24/7.</p>
             <div class="tags"><span class="tag">Health Age</span><span class="tag">/api/mcp</span><span class="tag">Mobile ready</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="science" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Peer-reviewed science · 100% open source</div>
+            <h2>No black-box scores. Every formula is cited and inspectable.</h2>
+          </div>
+          <a href="https://github.com/adambakay/helt/tree/main/src/lib" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+            Read the formulas on GitHub ↗
+          </a>
+        </div>
+
+        <div class="feature-grid">
+          <div class="card">
+            <div class="card-num">HRV &amp; RECOVERY</div>
+            <h3>Plews &amp; Altini ln(RMSSD) SWC</h3>
+            <p>60-day rolling log-transformed RMSSD smallest worthwhile change (±0.5 SD) combined with acute resting HR, temperature, respiratory, and SpO2 z-scores.</p>
+            <div class="tags"><span class="tag">Plews et al. 2013</span><span class="tag">analytics.ts</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-num">EARLY WARNING</div>
+            <h3>Multivariate Mahalanobis &amp; TemPredict</h3>
+            <p>Regularized Ledoit-Wolf covariance distance across 5 overnight vitals detects correlated physiological strain and illness onset earlier than single-metric thresholds.</p>
+            <div class="tags"><span class="tag">UCSF TemPredict 2020</span><span class="tag">ml-engine.ts</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-num">STRAIN &amp; FATIGUE</div>
+            <h3>Edwards TRIMP · INOL · Banister</h3>
+            <p>Cardio HR-zone TRIMP and strength muscular INOL combined on a logarithmic strain curve, paired with Banister impulse-response fatigue decay modeling.</p>
+            <div class="tags"><span class="tag">Banister 1975</span><span class="tag">Edwards 1993</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-num">AGEING</div>
+            <h3>HUNT · Copenhagen · UK Biobank</h3>
+            <p>Weekly Health Age and Pace of Aging derived from published epidemiology on VO2 max longevity, resting heart rate mortality, age-normed HRV, and sleep.</p>
+            <div class="tags"><span class="tag">Nes et al. 2014</span><span class="tag">Jensen et al. 2013</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-num">FOOD QUALITY</div>
+            <h3>Harvard AHEI-2010</h3>
+            <p>Transparent 0–100 nutrition quality scoring modeled on the Alternative Healthy Eating Index, rewarding whole foods, fiber, and healthy fats while penalizing ultra-processed load.</p>
+            <div class="tags"><span class="tag">Chiuve et al. 2012</span><span class="tag">nutrition-quality.ts</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-num">ENERGY &amp; DRIVERS</div>
+            <h3>Hall Energy Balance &amp; Ridge</h3>
+            <p>Adaptive TDEE estimated from Kalman-smoothed weight trends and logged intake, alongside Bayesian-shrunk Ridge regression to learn your personal recovery drivers.</p>
+            <div class="tags"><span class="tag">Hall et al. 2011</span><span class="tag">ml-engine.ts</span></div>
           </div>
         </div>
       </div>
