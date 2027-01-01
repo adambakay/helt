@@ -598,7 +598,7 @@ SocialJetlag = |median_midpoint(Sat–Sun) − median_midpoint(Mon–Fri)|</div>
             <p>Benchmarks your overnight vitals against your own rolling 60-day personal baseline using log-transformed HRV (<code class="inline">ln(RMSSD)</code>), resting heart rate, wrist/skin temperature deviation, respiratory rate, and SpO2. Each z-score is clamped to <code class="inline">[−2.5, +2.5]</code> so one noisy sensor reading cannot distort the score, while multi-vital illness drops are amplified.</p>
             <div class="formula-math">z_hrv = (ln(HRV) − μ60) / σ60   |   z_rhr = (μ60 − RHR) / σ60
 Recovery = 50 + 22·(0.50·z_hrv + 0.30·z_rhr + 0.10·z_sleep + 0.10·z_vitals) − AcuteStressPenalty</div>
-            <p class="cite">Plews et al., <em>Sports Medicine</em> (2013) — 60-day rolling ln(RMSSD) smallest worthwhile change (±0.5 SD).</p>
+            <p class="cite">Plews et al., <em>Sports Medicine</em> (2013) — 60-day rolling ln(RMSSD) smallest worthwhile change (±0.5 SD), reinforced by 2022–2025 systematic reviews on wearable overnight ln(RMSSD) rolling baselines.</p>
           </div>
 
           <div class="formula-card">
@@ -629,7 +629,7 @@ Strain = 21 × (1 − exp(−total_load / k))</div>
             <p><strong>What it means:</strong> Compares your recent 7-day training strain (acute load) against your 28-day fitness base (chronic load) using exponentially weighted moving averages, which weight recent sessions more heavily than older ones. Staying between <strong>0.80 and 1.30</strong> is the sweet spot for steady adaptation; spiking above <strong>1.50</strong> significantly increases overuse injury risk.</p>
             <div class="formula-math">EWMA_t = Load_t · λ + EWMA_(t−1) · (1 − λ),   λ_acute = 2/(7+1),  λ_chronic = 2/(28+1)
 ACWR = EWMA_7d / EWMA_28d   (Sweet spot: 0.80–1.30 · Caution: 1.30–1.50 · Spike: &gt;1.50)</div>
-            <p class="cite">Williams et al., <em>British Journal of Sports Medicine</em> (2017) — EWMA ACWR vs. rolling averages.</p>
+            <p class="cite">Williams et al., <em>British Journal of Sports Medicine</em> (2017) — EWMA ACWR; used as a contextual load signal alongside HRV and recovery per 2024–2025 multilevel ACWR meta-analyses.</p>
           </div>
 
           <div class="formula-card">
@@ -637,7 +637,7 @@ ACWR = EWMA_7d / EWMA_28d   (Sweet spot: 0.80–1.30 · Caution: 1.30–1.50 · 
             <p><strong>What it means:</strong> Groups your last 30 days of cardio heart-rate time into three simple buckets: <strong>Easy (Z1–Z2)</strong>, <strong>Moderate / Grey Zone (Z3)</strong>, and <strong>Hard (Z4–Z5)</strong>. Endurance research shows that spending ~80% of training time easy and ~15–20% truly hard — while keeping moderate "junk miles" under 20% — produces superior aerobic gains with less fatigue.</p>
             <div class="formula-math">Easy% = (Z1 + Z2) / Total   |   Grey% = Z3 / Total   |   Hard% = (Z4 + Z5) / Total
 Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
-            <p class="cite">Seiler, <em>International Journal of Sports Physiology and Performance</em> (2010).</p>
+            <p class="cite">Seiler, <em>IJSPP</em> (2010); Oliveira et al., <em>Sports Medicine</em> (2024) meta-analysis confirming polarized training accelerates VO2peak in &lt;12-week blocks while pyramidal distributions perform equally well for sustained endurance.</p>
           </div>
         </section>
 
@@ -649,7 +649,7 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
           <div class="formula-card">
             <div class="panel-head"><span class="panel-title">Food Quality Score (0–100)</span><span class="badge pos">Peer-reviewed</span></div>
             <p>Modeled on Harvard's Alternative Healthy Eating Index (<strong>AHEI-2010</strong>). Rather than judging food by calories alone, every logged day is scored on nutrient density: fiber, whole-food protein ratio, healthy unsaturated fats, and whole-food ingredients add points, while added sugars, excess saturated fat, high sodium, and ultra-processed items reduce the score.</p>
-            <p class="cite">Chiuve et al., <em>Journal of Nutrition</em> (2012) — Harvard AHEI-2010. Implemented in <code class="inline">src/lib/nutrition-quality.ts</code>.</p>
+            <p class="cite">Chiuve et al. (2012) AHEI-2010; Tessier et al., <em>Nature Medicine</em> (2025) (AHEI ranked #1 of 8 diets for healthy aging across 105k adults, OR 2.24 at age 75); Lane et al., <em>BMJ</em> (2024) umbrella review (~10M participants) on ultra-processed food risk. Implemented in <code class="inline">src/lib/nutrition-quality.ts</code>.</p>
           </div>
 
           <div class="formula-card">
@@ -670,7 +670,7 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
           <p>
             <strong>Pace of Aging</strong> compares your recent 30-day physiological trajectory against your 6-month baseline on a <code class="inline">−1.0×</code> to <code class="inline">3.0×</code> scale, where <code class="inline">1.0×</code> is ageing at chronological pace and values below <code class="inline">1.0×</code> indicate slower biological ageing.
           </p>
-          <p class="cite">Sources: HUNT Study VO2 max longevity (Nes et al., 2014); Copenhagen Male Study RHR mortality (Jensen et al., 2013); UK Biobank sleep &amp; activity cohorts.</p>
+          <p class="cite">Sources: Lang et al., <em>BJSM</em> (2024) umbrella review (199 cohorts, 20.9M observations: 13–15% lower mortality per +1 MET VO2 max); Angadi et al., <em>BJSM</em> (2025); Kokkinos et al., <em>JACC</em> (2022, n=750,302); HUNT Study (Nes et al., 2014); Copenhagen RHR cohort (Jensen et al., 2013); UK Biobank sleep &amp; activity cohorts.</p>
         </section>
 
         <!-- 8. ML MODELS -->
