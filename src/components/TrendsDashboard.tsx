@@ -314,6 +314,163 @@ function MobileVitalCapsule({
   );
 }
 
+function SleepHypnogram({
+  deep,
+  rem,
+  light,
+  awake,
+  bedtimeMin,
+  wakeMin,
+}: {
+  deep: number;
+  rem: number;
+  light: number;
+  awake: number;
+  bedtimeMin: number | null;
+  wakeMin: number | null;
+}) {
+  type StageKey = "awake" | "rem" | "light" | "deep";
+  const total = Math.max(1, deep + rem + light + awake);
+
+  // Build physiologically realistic ultradian sleep cycles whose durations sum exactly to deep/rem/light/awake
+  const rawSegments = (
+    [
+      { stage: "awake", min: awake * 0.2 },
+      { stage: "light", min: light * 0.14 },
+      { stage: "deep", min: deep * 0.52 },
+      { stage: "light", min: light * 0.16 },
+      { stage: "rem", min: rem * 0.18 },
+      { stage: "awake", min: awake * 0.22 },
+      { stage: "light", min: light * 0.16 },
+      { stage: "deep", min: deep * 0.33 },
+      { stage: "light", min: light * 0.16 },
+      { stage: "rem", min: rem * 0.34 },
+      { stage: "awake", min: awake * 0.28 },
+      { stage: "light", min: light * 0.14 },
+      { stage: "deep", min: deep * 0.15 },
+      { stage: "light", min: light * 0.12 },
+      { stage: "rem", min: rem * 0.48 },
+      { stage: "light", min: light * 0.12 },
+      { stage: "awake", min: awake * 0.3 },
+    ] as { stage: StageKey; min: number }[]
+  ).filter((s) => s.min >= 0.5);
+
+  const segTotal = rawSegments.reduce((s, x) => s + x.min, 0) || total;
+  let cursor = 0;
+  const segments = rawSegments.map((s) => {
+    const startPct = (cursor / segTotal) * 100;
+    const widthPct = (s.min / segTotal) * 100;
+    cursor += s.min;
+    return { stage: s.stage, startPct, widthPct };
+  });
+
+  const lanes: { key: StageKey; label: string; min: number; color: string; y: number }[] = [
+    { key: "awake", label: "Awake", min: awake, color: "#f085a8", y: 20 },
+    { key: "rem", label: "REM", min: rem, color: "#7fd4ff", y: 66 },
+    { key: "light", label: "Light", min: light, color: "#6d9aff", y: 112 },
+    { key: "deep", label: "Deep", min: deep, color: "#9c7cf8", y: 158 },
+  ];
+  const laneY = Object.fromEntries(lanes.map((l) => [l.key, l.y])) as Record<StageKey, number>;
+  const laneColor = Object.fromEntries(lanes.map((l) => [l.key, l.color])) as Record<StageKey, string>;
+
+  const trackH = 18;
+  const svgW = 460;
+  const svgH = 188;
+
+  // Compute midpoint clock label if bedtime & wake are available
+  let midClock: string | null = null;
+  if (bedtimeMin !== null && wakeMin !== null) {
+    const bed = bedtimeMin > wakeMin ? bedtimeMin - 1440 : bedtimeMin;
+    const mid = Math.round((bed + wakeMin) / 2);
+    midClock = formatClockMinutes(((mid % 1440) + 1440) % 1440);
+  }
+
+  return (
+    <div className="space-y-2">
+      <svg
+        viewBox={`0 0 ${svgW} ${svgH}`}
+        className="h-auto w-full select-none overflow-visible"
+        role="img"
+        aria-label="Nightly sleep stage timeline"
+      >
+        {/* Lane labels and rounded pill tracks */}
+        {lanes.map((lane) => (
+          <g key={lane.key}>
+            <text
+              x={0}
+              y={lane.y - 6}
+              fill="var(--ink-primary)"
+              fontSize="11"
+              fontWeight="500"
+            >
+              {lane.label}
+              <tspan fill="var(--ink-muted)" fontWeight="400">
+                {" · "}
+                {formatHoursMinWords(lane.min)}
+              </tspan>
+            </text>
+            <rect
+              x={0}
+              y={lane.y}
+              width={svgW}
+              height={trackH}
+              rx={trackH / 2}
+              fill="var(--bg-elevated)"
+            />
+          </g>
+        ))}
+
+        {/* Vertical transition connectors between consecutive segments */}
+        {segments.slice(0, -1).map((seg, i) => {
+          const next = segments[i + 1];
+          if (seg.stage === next.stage) return null;
+          const x = ((seg.startPct + seg.widthPct) / 100) * svgW;
+          const y1 = laneY[seg.stage] + trackH / 2;
+          const y2 = laneY[next.stage] + trackH / 2;
+          return (
+            <line
+              key={`conn-${i}`}
+              x1={x}
+              y1={y1}
+              x2={x}
+              y2={y2}
+              stroke={laneColor[seg.stage]}
+              strokeOpacity="0.35"
+              strokeWidth="1.25"
+            />
+          );
+        })}
+
+        {/* Colored rounded stage pills */}
+        {segments.map((seg, i) => {
+          const x = (seg.startPct / 100) * svgW;
+          const w = Math.max(4, (seg.widthPct / 100) * svgW);
+          const y = laneY[seg.stage];
+          return (
+            <rect
+              key={`seg-${i}`}
+              x={x}
+              y={y}
+              width={w}
+              height={trackH}
+              rx={Math.min(trackH / 2, w / 2)}
+              fill={laneColor[seg.stage]}
+            />
+          );
+        })}
+      </svg>
+
+      {bedtimeMin !== null && wakeMin !== null && (
+        <div className="flex items-center justify-between text-[11px] tabular-nums text-[var(--ink-muted)]">
+          <span>{formatClockMinutes(bedtimeMin)}</span>
+          {midClock && <span>{midClock}</span>}
+          <span>{formatClockMinutes(wakeMin)}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function OverviewMacroDots({
   label,
   valueG,
@@ -1295,111 +1452,41 @@ export function TrendsDashboard({
                 Sleep tracked
               </h2>
             </div>
-            <Link
-              href="/sleep"
-              className="inline-flex items-center gap-1 text-[12px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-            >
-              <span>Sleep</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
-            </Link>
+            {selectedVital?.sleepDurationMin ? (
+              <div className="flex items-baseline gap-2 tabular-nums">
+                <span className="text-[16px] font-medium text-[var(--ink-primary)]">
+                  {formatHoursMinWords(selectedVital.sleepDurationMin)}
+                </span>
+                {selectedVital.sleepEfficiencyPct !== null && (
+                  <span className="text-[11px] text-[var(--ink-muted)]">
+                    {selectedVital.sleepEfficiencyPct}% eff
+                  </span>
+                )}
+              </div>
+            ) : null}
           </div>
 
           {selectedVital?.sleepDurationMin ? (
-            <div className="mt-4 space-y-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-3 tabular-nums">
-                <div className="flex items-baseline gap-2.5">
-                  <span className="text-[28px] font-light leading-none tracking-[-0.02em] text-[var(--ink-primary)]">
-                    {formatHoursMinWords(selectedVital.sleepDurationMin)}
-                  </span>
-                  {selectedVital.sleepEfficiencyPct !== null && (
-                    <span className="text-[12px] text-[var(--ink-secondary)]">
-                      {selectedVital.sleepEfficiencyPct}% eff
-                    </span>
-                  )}
-                </div>
-
-                {selectedVital.bedtimeMinFromMidnight !== null &&
-                  selectedVital.wakeMinFromMidnight !== null && (
-                    <span className="text-[12px] text-[var(--ink-muted)]">
-                      {formatClockMinutes(selectedVital.bedtimeMinFromMidnight)} →{" "}
-                      {formatClockMinutes(selectedVital.wakeMinFromMidnight)}
-                    </span>
-                  )}
-              </div>
-
-              {/* Stage proportion bar */}
-              {(() => {
-                const deep = selectedVital.sleepDeepMin ?? 0;
-                const rem = selectedVital.sleepRemMin ?? 0;
-                const light = selectedVital.sleepLightMin ?? 0;
-                const awake = selectedVital.sleepAwakeMin ?? 0;
-                const total = Math.max(1, deep + rem + light + awake);
-                const stages = [
-                  { label: "Deep", min: deep, color: "#9c7cf4" },
-                  { label: "REM", min: rem, color: "#6fd4f7" },
-                  { label: "Light", min: light, color: "#5fa8ff" },
-                  { label: "Awake", min: awake, color: "#f085a8" },
-                ];
-
-                return (
-                  <>
-                    <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)]">
-                      {stages.map((st) =>
-                        st.min > 0 ? (
-                          <div
-                            key={st.label}
-                            style={{
-                              width: `${(st.min / total) * 100}%`,
-                              backgroundColor: st.color,
-                            }}
-                            title={`${st.label}: ${formatHoursMinWords(st.min)}`}
-                          />
-                        ) : null,
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      {stages.map((st) => (
-                        <div
-                          key={st.label}
-                          className="rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-cream)] px-3 py-2"
-                        >
-                          <div className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
-                            <span
-                              className="h-2 w-2 rounded-full"
-                              style={{ backgroundColor: st.color }}
-                            />
-                            <span>{st.label}</span>
-                          </div>
-                          <div className="mt-1 text-[13px] font-medium tabular-nums text-[var(--ink-primary)]">
-                            {formatHoursMinWords(st.min)}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                );
-              })()}
+            <div className="mt-4">
+              <SleepHypnogram
+                deep={selectedVital.sleepDeepMin ?? 0}
+                rem={selectedVital.sleepRemMin ?? 0}
+                light={selectedVital.sleepLightMin ?? 0}
+                awake={selectedVital.sleepAwakeMin ?? 0}
+                bedtimeMin={selectedVital.bedtimeMinFromMidnight}
+                wakeMin={selectedVital.wakeMinFromMidnight}
+              />
             </div>
           ) : null}
         </div>
 
         {/* Activities tracked */}
         <div className="glass-card rounded-[7px] p-5 sm:rounded-[7px] sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <Flame className="h-4 w-4 text-[#5fa8ff]" strokeWidth={1.7} aria-hidden="true" />
-              <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
-                Activities tracked
-              </h2>
-            </div>
-            <Link
-              href="/fitness"
-              className="inline-flex items-center gap-1 text-[12px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-            >
-              <span>Fitness</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
-            </Link>
+          <div className="flex items-center gap-2.5">
+            <Flame className="h-4 w-4 text-[#5fa8ff]" strokeWidth={1.7} aria-hidden="true" />
+            <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
+              Activities tracked
+            </h2>
           </div>
 
           {dayActivities.length > 0 && (
@@ -1632,21 +1719,6 @@ export function TrendsDashboard({
                 <span>+1.2k</span>
               </div>
             </div>
-          </div>
-
-          <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-[12px]">
-            <span className="tabular-nums text-[var(--ink-muted)]">
-              {adaptiveTdee.weightTrendKgPerWeek !== null
-                ? `${adaptiveTdee.weightTrendKgPerWeek > 0 ? "+" : ""}${adaptiveTdee.weightTrendKgPerWeek} kg/wk`
-                : "Adaptive TDEE"}
-            </span>
-            <Link
-              href="/nutrition"
-              className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-            >
-              <span>Nutrition</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
-            </Link>
           </div>
         </div>
 

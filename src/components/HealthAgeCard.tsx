@@ -176,19 +176,6 @@ export function HealthAgeCard({
             </div>
           </div>
         </div>
-
-        <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-[12px]">
-          <span className="text-[var(--ink-muted)]">
-            {summary.factors.length} open-formula drivers
-          </span>
-          <Link
-            href="/health-age"
-            className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-          >
-            <span>Ageing</span>
-            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
-          </Link>
-        </div>
       </section>
     );
   }

@@ -55,14 +55,14 @@ function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
   };
 
   return (
-    <div className="glass-card rounded-[7px] p-5 sm:rounded-[7px]">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <div className="text-[11px] font-medium tracking-[0.06em] uppercase text-[var(--ink-secondary)]">
+    <div className="glass-card rounded-[7px] px-3.5 py-3 sm:px-4 sm:py-3.5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="truncate text-[10.5px] font-medium tracking-[0.06em] uppercase text-[var(--ink-secondary)]">
             {metric.label}
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-3 text-[12px] tabular-nums">
-            <span className="text-[var(--ink-primary)] font-medium">
+          <div className="mt-0.5 flex flex-wrap items-center gap-2.5 text-[11.5px] tabular-nums">
+            <span className="font-medium text-[var(--ink-primary)]">
               ▼ {metric.avg6mLabel}
             </span>
             <span className="text-[var(--ink-muted)]">
@@ -72,23 +72,23 @@ function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
         </div>
 
         <div className="shrink-0 text-right tabular-nums">
-          <div className="text-[18px] font-medium leading-none" style={{ color: deltaColor }}>
+          <div className="text-[15px] font-medium leading-none" style={{ color: deltaColor }}>
             {sign}
             {metric.deltaYears.toFixed(1)}
           </div>
-          <div className="mt-0.5 text-[10px] text-[var(--ink-muted)]">years</div>
+          <div className="mt-0.5 text-[9.5px] text-[var(--ink-muted)]">yrs</div>
         </div>
       </div>
 
       {/* Segmented bar with 6-month (top ▼) & 30-day (bottom ▲) pointers */}
-      <div className="relative mt-5 mb-2 pt-3 pb-3">
+      <div className="relative mt-2.5 mb-1 pt-2.5 pb-2.5">
         {pct6m !== null && (
           <div
             className="absolute top-0 -translate-x-1/2"
             style={{ left: `${pct6m}%` }}
             title={`6-month avg: ${metric.avg6mLabel}`}
           >
-            <div className="h-0 w-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-[var(--ink-primary)]" />
+            <div className="h-0 w-0 border-x-[4px] border-t-[5px] border-x-transparent border-t-[var(--ink-primary)]" />
           </div>
         )}
 
@@ -101,7 +101,7 @@ function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
             return (
               <div
                 key={i}
-                className="h-2 rounded-[3px] transition-opacity"
+                className="h-1.5 rounded-[2px] transition-opacity"
                 style={{
                   backgroundColor: segmentColor(i),
                   opacity: active ? 0.95 : 0.25,
@@ -117,12 +117,12 @@ function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
             style={{ left: `${pct30d}%` }}
             title={`30-day avg: ${metric.avg30dLabel}`}
           >
-            <div className="h-0 w-0 border-x-[4.5px] border-b-[5.5px] border-x-transparent border-b-[var(--ink-secondary)]" />
+            <div className="h-0 w-0 border-x-[4px] border-b-[5px] border-x-transparent border-b-[var(--ink-secondary)]" />
           </div>
         )}
       </div>
 
-      <div className="flex items-center justify-between text-[10px] tabular-nums text-[var(--ink-muted)]">
+      <div className="flex items-center justify-between text-[9.5px] tabular-nums text-[var(--ink-muted)]">
         <span>{metric.minLabel}</span>
         <span>{metric.maxLabel}</span>
       </div>
@@ -514,11 +514,11 @@ export function HealthAgeView({
       </div>
 
       {/* Pillar 1: Sleep */}
-      <section className="space-y-3">
-        <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+      <section className="space-y-2.5">
+        <h2 className="text-[15px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
           Sleep
         </h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {sleepMetrics.map((m) => (
             <SegmentedMetricCard key={m.key} metric={m} />
           ))}
@@ -526,11 +526,11 @@ export function HealthAgeView({
       </section>
 
       {/* Pillar 2: Strain */}
-      <section className="space-y-3">
-        <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+      <section className="space-y-2.5">
+        <h2 className="text-[15px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
           Strain
         </h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {strainMetrics.map((m) => (
             <SegmentedMetricCard key={m.key} metric={m} />
           ))}
@@ -538,11 +538,11 @@ export function HealthAgeView({
       </section>
 
       {/* Pillar 3: Fitness */}
-      <section className="space-y-3">
-        <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+      <section className="space-y-2.5">
+        <h2 className="text-[15px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
           Fitness
         </h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {fitnessMetrics.map((m) => (
             <SegmentedMetricCard key={m.key} metric={m} />
           ))}
