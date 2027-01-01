@@ -4,8 +4,13 @@ node_modules/
 .vercel/
 landing/.vercel/
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+credentials.json
+*.jks
+*.keystore
+*.p8
+*.p12
 drizzle/
 *.tsbuildinfo
 next-env.d.ts

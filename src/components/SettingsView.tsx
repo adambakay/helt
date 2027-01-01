@@ -539,7 +539,7 @@ export function SettingsView({
           )}
 
           <div className="mt-5 rounded-[5px] bg-[var(--bg-canvas)] p-4 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
-            Point iOS <strong>Health Auto Export</strong> (REST API) to this URL for Apple Watch runs &amp; VO2 max. Overlapping workouts (±15m) auto-deduplicate against Hevy and Google Health.
+            Point iOS <strong>Health Auto Export</strong> (REST API) to this URL for Apple Watch runs &amp; VO2 max. Overlapping workouts (±15m) auto-deduplicate against Hevy and Google Health. On a hosted server, set <code className="font-mono text-[11px] text-[var(--ink-primary)]">APPLE_HEALTH_INGEST_KEY</code> and send it in an <code className="font-mono text-[11px] text-[var(--ink-primary)]">Authorization: Bearer</code> header.
           </div>
         </div>
 

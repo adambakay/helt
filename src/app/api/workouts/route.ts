@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { filterByRange } from "@/lib/analytics";
-import {
-  createManualActivity,
-  getWorkouts,
-  reclassifyWorkout,
-} from "@/lib/store";
+import { errorResponse } from "@/lib/api-validation";
+import { buildMobileWorkout, mobileWorkoutSchema } from "@/lib/mobile-workout";
+import { getWorkouts, reclassifyWorkout, saveMobileWorkout } from "@/lib/store";
 import type { TimeRangeKey } from "@/types/health";
 
 export async function GET(req: NextRequest) {
@@ -43,39 +41,13 @@ export async function PATCH(req: NextRequest) {
   }
 }
 
+/** Saves a completed session from the Helt mobile app (strength, cardio or recovery). */
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as {
-      activityType?: string;
-      title?: string;
-      durationMin?: number;
-      date?: string;
-      startedAt?: string;
-      avgHrBpm?: number | null;
-      activeKcal?: number | null;
-      notes?: string | null;
-    };
-    if (!body.activityType || !body.durationMin || body.durationMin <= 0) {
-      return NextResponse.json(
-        { error: "Missing required fields: activityType and positive durationMin" },
-        { status: 400 },
-      );
-    }
-    const created = await createManualActivity({
-      activityType: body.activityType,
-      title: body.title,
-      durationMin: body.durationMin,
-      date: body.date,
-      startedAt: body.startedAt,
-      avgHrBpm: body.avgHrBpm ?? null,
-      activeKcal: body.activeKcal ?? null,
-      notes: body.notes ?? null,
-    });
-    return NextResponse.json({ workout: created }, { status: 201 });
+    const input = mobileWorkoutSchema.parse(await req.json());
+    const workout = await saveMobileWorkout(buildMobileWorkout(input));
+    return NextResponse.json({ workout }, { status: 201 });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to log activity" },
-      { status: 400 },
-    );
+    return errorResponse(err, "Saving workout");
   }
 }

@@ -29,6 +29,8 @@ function sourceLabel(source: Workout["source"]): string {
       return "Google Health";
     case "apple_health":
       return "Apple Health";
+    case "helt_mobile":
+      return "Helt Mobile";
     default:
       return "Manual";
   }

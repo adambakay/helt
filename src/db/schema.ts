@@ -7,7 +7,12 @@ import {
   timestamp,
   jsonb,
 } from "drizzle-orm/pg-core";
-import type { HrZonesMinutes, WorkoutCardioDetails, WorkoutExercise } from "@/types/health";
+import type {
+  HrZonesMinutes,
+  WorkoutCardioDetails,
+  WorkoutExercise,
+  WorkoutRoutineExercise,
+} from "@/types/health";
 
 export const dailyVitals = pgTable("daily_vitals", {
   date: text("date").primaryKey(), // YYYY-MM-DD
@@ -38,7 +43,7 @@ export const dailyVitals = pgTable("daily_vitals", {
 export const workouts = pgTable("workouts", {
   id: text("id").primaryKey(),
   externalId: text("external_id").notNull().unique(),
-  source: text("source").notNull(), // hevy | google_health | apple_health | seed | manual
+  source: text("source").notNull(), // hevy | google_health | apple_health | helt_mobile | seed | manual
   category: text("category").notNull().default("other"), // strength | cardio | other
   title: text("title").notNull(),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
@@ -59,6 +64,19 @@ export const workouts = pgTable("workouts", {
   userOverridden: boolean("user_overridden").notNull().default(false),
   notes: text("notes"),
   createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const workoutRoutines = pgTable("workout_routines", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  notes: text("notes"),
+  exercises: jsonb("exercises").$type<WorkoutRoutineExercise[]>().notNull().default([]),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
 });

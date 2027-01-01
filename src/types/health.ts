@@ -25,6 +25,7 @@ export type WorkoutSource =
   | "garmin"
   | "amazfit"
   | "file_import"
+  | "helt_mobile"
   | "seed"
   | "manual";
 
@@ -78,6 +79,8 @@ export interface WorkoutSet {
 export interface WorkoutExercise {
   title: string;
   exerciseTemplateId?: string;
+  /** `externalId` of the workout this was copied from when a mobile session absorbed it */
+  importedFrom?: string;
   notes?: string;
   sets: WorkoutSet[];
 }
@@ -139,6 +142,24 @@ export interface Workout {
   cardioDetails?: WorkoutCardioDetails | null;
   exercises: WorkoutExercise[];
   notes: string | null;
+}
+
+export interface WorkoutRoutineExercise {
+  /** Matches `WorkoutExercise.title` so previous sets can be looked up by name */
+  name: string;
+  muscleGroup?: string;
+  targetSets: number;
+  /** Free-form rep target, e.g. "6-8", "AMRAP", "30s" */
+  targetReps: string;
+  restSec?: number;
+}
+
+export interface WorkoutRoutine {
+  id: string;
+  name: string;
+  notes?: string;
+  exercises: WorkoutRoutineExercise[];
+  updatedAt: string; // ISO timestamp
 }
 
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack";

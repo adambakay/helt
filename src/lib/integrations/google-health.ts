@@ -912,6 +912,14 @@ async function fetchWorkoutHeartRateSamples(
   return { samples, status: lastStatus, sampleJson: firstRawSample };
 }
 
+/** Zone minutes that came with the workout, unless they add up to more than its duration. */
+function hasTrustedZones(w: Workout): boolean {
+  if (!w.hrZones) return false;
+  if (w.source === "helt_mobile") return true; // validated on upload
+  const { z1, z2, z3, z4, z5 } = w.hrZones;
+  return z1 + z2 + z3 + z4 + z5 <= w.durationMin + 5;
+}
+
 export async function enrichWorkoutsWithGoogleHeartRate(
   providedToken?: string,
 ): Promise<{ enriched: number; checked: number; status: number; detail: string }> {
@@ -927,21 +935,12 @@ export async function enrichWorkoutsWithGoogleHeartRate(
   const allWorkouts = await getWorkouts();
   const updated: Workout[] = [];
 
-  // Re-bucket existing workouts that already have hrSeries using current HR_ZONES (0 API calls)
+  // Derive zones from the stored chart only when none were measured (0 API calls). The chart is
+  // downsampled, so recalculating would replace measured zone minutes with a rougher estimate.
   for (const w of allWorkouts) {
-    if (w.cardioDetails?.hrSeries && w.cardioDetails.hrSeries.length > 0) {
-      const nextZones = computeZonesFromHrSeries(w.cardioDetails.hrSeries, w.durationMin);
-      const prev = w.hrZones;
-      if (
-        !prev ||
-        prev.z1 !== nextZones.z1 ||
-        prev.z2 !== nextZones.z2 ||
-        prev.z3 !== nextZones.z3 ||
-        prev.z4 !== nextZones.z4 ||
-        prev.z5 !== nextZones.z5
-      ) {
-        updated.push({ ...w, hrZones: nextZones });
-      }
+    const series = w.cardioDetails?.hrSeries;
+    if (!w.hrZones && series && series.length > 0) {
+      updated.push({ ...w, hrZones: computeZonesFromHrSeries(series, w.durationMin) });
     }
   }
 
@@ -949,8 +948,7 @@ export async function enrichWorkoutsWithGoogleHeartRate(
     .filter((w) => {
       if (w.avgHrBpm === null || w.hrZones === null) return true;
       if (!w.cardioDetails?.hrSeries || w.cardioDetails.hrSeries.length === 0) return true;
-      const zoneSum = w.hrZones.z1 + w.hrZones.z2 + w.hrZones.z3 + w.hrZones.z4 + w.hrZones.z5;
-      return zoneSum > w.durationMin + 5;
+      return !hasTrustedZones(w);
     })
     .slice(0, 30);
 
@@ -978,11 +976,13 @@ export async function enrichWorkoutsWithGoogleHeartRate(
     const hrZones = computeZonesFromSamples(res.samples, w.durationMin);
     const hrSeries = downsampleHrSeries(res.samples, w.startedAt, w.durationMin);
 
+    // Heart rate measured by the Helt app's own sensor outranks the wrist data from Google
+    const measured = w.source === "helt_mobile";
     updated.push({
       ...w,
-      avgHrBpm,
-      maxHrBpm,
-      hrZones,
+      avgHrBpm: measured ? (w.avgHrBpm ?? avgHrBpm) : avgHrBpm,
+      maxHrBpm: measured ? (w.maxHrBpm ?? maxHrBpm) : maxHrBpm,
+      hrZones: hasTrustedZones(w) ? w.hrZones : hrZones,
       cardioDetails: {
         ...(w.cardioDetails ?? {}),
         hrSeries,

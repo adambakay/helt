@@ -37,13 +37,46 @@ function getSigningSecret(): string | null {
   return `${pwd}:${salt}`;
 }
 
+const isSet = (value: string | undefined) => Boolean(value?.trim());
+
+/** A mobile key alone also protects the app, or its data would be public without the key. */
 export function isAuthEnabled(): boolean {
-  return Boolean(process.env.APP_PASSWORD && process.env.APP_PASSWORD.trim().length > 0);
+  return isSet(process.env.APP_PASSWORD) || isSet(process.env.MOBILE_API_KEY);
+}
+
+/** False when only MOBILE_API_KEY protects the app: nobody can sign in to the dashboard. */
+export function isPasswordLoginConfigured(): boolean {
+  return isSet(process.env.APP_PASSWORD);
+}
+
+/** A local demo: synthetic data, no database and no secret of any kind configured. */
+export function isOpenDemo(): boolean {
+  return ![
+    process.env.DATABASE_URL,
+    process.env.APP_PASSWORD,
+    process.env.SESSION_SECRET,
+    process.env.MOBILE_API_KEY,
+    process.env.MCP_API_KEY,
+    process.env.APPLE_HEALTH_INGEST_KEY,
+    process.env.CRON_SECRET,
+  ].some(isSet);
+}
+
+/**
+ * Routes that check their own secret instead of the session cookie. Without that secret they
+ * are closed, except in the open demo.
+ */
+export function isClosedForMissingSecret(pathname: string): boolean {
+  if (pathname === "/api/mcp") return !isSet(process.env.MCP_API_KEY) && !isOpenDemo();
+  if (pathname === "/api/ingest/apple-health") {
+    return !isSet(process.env.APPLE_HEALTH_INGEST_KEY) && !isOpenDemo();
+  }
+  return false;
 }
 
 export async function verifyPassword(candidate: string): Promise<boolean> {
   const expected = process.env.APP_PASSWORD?.trim();
-  if (!expected) return true;
+  if (!expected) return !isAuthEnabled();
   const [h1, h2] = await Promise.all([
     hmacSign(candidate, "baseline-pwd-check"),
     hmacSign(expected, "baseline-pwd-check"),
@@ -76,4 +109,67 @@ export async function verifySessionToken(token: string | undefined): Promise<boo
   const payload = `${parts[0]}.${parts[1]}`;
   const expectedSig = await hmacSign(payload, secret);
   return timingSafeEqualStr(parts[2], expectedSig);
+}
+
+async function sha256(value: string): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
+}
+
+/**
+ * Compares a candidate against every configured key. Both sides are hashed to a fixed
+ * 32 bytes first, so neither key length nor the matching position affects timing.
+ * Uses Web Crypto only (runs in the Edge middleware). Unset/blank keys never match.
+ */
+async function matchesAnyKey(
+  candidate: string | null | undefined,
+  keys: Array<string | undefined>,
+): Promise<boolean> {
+  const value = candidate?.trim();
+  if (!value) return false;
+  const configured = keys.map((k) => k?.trim()).filter((k): k is string => Boolean(k));
+  if (configured.length === 0) return false;
+
+  const actual = await sha256(value);
+  let matched = false;
+  for (const key of configured) {
+    const expected = await sha256(key);
+    let diff = 0;
+    for (let i = 0; i < expected.length; i++) diff |= actual[i] ^ expected[i];
+    // No early exit: always check every configured key
+    if (diff === 0) matched = true;
+  }
+  return matched;
+}
+
+const MOBILE_API_PATHS = new Set([
+  "/api/routines",
+  "/api/workouts",
+  "/api/food",
+  "/api/vitals",
+  "/api/profile",
+  "/api/status",
+  "/api/sync/quick",
+]);
+
+/**
+ * The only routes an API key opens. Everything else, above all /api/integrations/*, needs a
+ * dashboard session, so a key taken from a phone cannot change or disconnect data sources.
+ */
+export function isMobileApiPath(pathname: string): boolean {
+  return (
+    MOBILE_API_PATHS.has(pathname) ||
+    pathname.startsWith("/api/mobile/") ||
+    pathname.startsWith("/api/food/")
+  );
+}
+
+/** Validates `Authorization: Bearer <MOBILE_API_KEY | MCP_API_KEY>`. */
+export async function verifyBearerAuthorization(header: string | null): Promise<boolean> {
+  const token = header?.match(/^Bearer +(\S+) *$/i)?.[1];
+  return matchesAnyKey(token, [process.env.MOBILE_API_KEY, process.env.MCP_API_KEY]);
+}
+
+/** Validates the machine-to-machine `X-Api-Key: <MCP_API_KEY>` header. */
+export async function verifyApiKeyHeader(header: string | null): Promise<boolean> {
+  return matchesAnyKey(header, [process.env.MCP_API_KEY]);
 }

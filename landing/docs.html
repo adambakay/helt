@@ -784,7 +784,7 @@ docker compose up -d</pre>
                 <tr><td><code class="inline">APP_PASSWORD</code></td><td>Recommended</td><td>Enables password-protected login for the web UI and private API routes.</td></tr>
                 <tr><td><code class="inline">SESSION_SECRET</code></td><td>Recommended</td><td>Random 32+ byte hex secret used to sign HMAC-SHA256 session cookies.</td></tr>
                 <tr><td><code class="inline">MCP_API_KEY</code></td><td>For MCP</td><td>Bearer token (or <code class="inline">?key=</code>) protecting <code class="inline">/api/mcp</code>.</td></tr>
-                <tr><td><code class="inline">APPLE_HEALTH_INGEST_KEY</code></td><td>Optional</td><td>Webhook secret for pushing Apple Health data from iOS.</td></tr>
+                <tr><td><code class="inline">APPLE_HEALTH_INGEST_KEY</code></td><td>For Apple Health</td><td>Webhook secret for pushing Apple Health data from iOS. Pushes are refused until it is set.</td></tr>
                 <tr><td><code class="inline">USDA_API_KEY</code></td><td>Optional</td><td>Free USDA FoodData Central API key for faster food database lookups.</td></tr>
               </tbody>
             </table>

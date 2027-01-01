@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { isOpenDemo } from "@/lib/auth";
 import { createBaselineMcpServer } from "@/lib/mcp/server";
 
 export const runtime = "nodejs";
@@ -20,7 +21,7 @@ function safeEqual(a: string, b: string): boolean {
 
 function isAuthorized(req: Request): boolean {
   const expected = process.env.MCP_API_KEY?.trim();
-  if (!expected) return true;
+  if (!expected) return isOpenDemo();
 
   const auth = req.headers.get("authorization");
   if (auth && auth.startsWith("Bearer ") && safeEqual(auth.slice(7).trim(), expected)) {

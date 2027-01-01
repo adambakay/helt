@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { isOpenDemo } from "@/lib/auth";
 import { classifyHrZone } from "@/lib/hr-zones";
 import { recordSyncRun, upsertVitals, upsertWorkouts } from "@/lib/store";
 import type {
@@ -75,8 +76,8 @@ interface RawAppleMetric {
 }
 
 function isAuthorized(req: NextRequest): boolean {
-  const secret = (process.env.APPLE_HEALTH_INGEST_KEY ?? process.env.MCP_API_KEY)?.trim();
-  if (!secret) return true;
+  const secret = process.env.APPLE_HEALTH_INGEST_KEY?.trim();
+  if (!secret) return isOpenDemo();
   const auth = req.headers.get("authorization");
   const apiKey = req.headers.get("x-api-key");
   return auth === `Bearer ${secret}` || apiKey === secret;

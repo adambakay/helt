@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   isAuthEnabled,
+  isClosedForMissingSecret,
+  isMobileApiPath,
   SESSION_COOKIE_NAME,
+  verifyApiKeyHeader,
+  verifyBearerAuthorization,
   verifySessionToken,
 } from "@/lib/auth";
 
@@ -24,27 +28,11 @@ const PUBLIC_PATHS = new Set([
   "/api/cron/sync",
 ]);
 
-function timingSafeEqualStr(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return diff === 0;
-}
-
-function hasValidApiKey(req: NextRequest): boolean {
-  const key = process.env.MCP_API_KEY?.trim();
-  if (!key) return false;
-  const auth = req.headers.get("authorization");
-  if (auth && auth.startsWith("Bearer ") && timingSafeEqualStr(auth.slice(7).trim(), key)) {
-    return true;
-  }
-  const headerKey = req.headers.get("x-api-key")?.trim();
-  if (headerKey && timingSafeEqualStr(headerKey, key)) {
-    return true;
-  }
-  return false;
+async function hasValidApiKey(req: NextRequest): Promise<boolean> {
+  return (
+    (await verifyBearerAuthorization(req.headers.get("authorization"))) ||
+    (await verifyApiKeyHeader(req.headers.get("x-api-key")))
+  );
 }
 
 function withSecurityHeaders(res: NextResponse): NextResponse {
@@ -57,18 +45,24 @@ function withSecurityHeaders(res: NextResponse): NextResponse {
   return res;
 }
 
+const unauthorized = () =>
+  withSecurityHeaders(NextResponse.json({ error: "Unauthorized" }, { status: 401 }));
+
 export async function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  // The routes check this too. Here it also covers deployments without a dashboard lock.
+  if (isClosedForMissingSecret(pathname)) return unauthorized();
+
   if (!isAuthEnabled()) {
     return withSecurityHeaders(NextResponse.next());
   }
 
-  const { pathname } = req.nextUrl;
   if (pathname.startsWith("/_next/") || PUBLIC_PATHS.has(pathname)) {
     return withSecurityHeaders(NextResponse.next());
   }
 
-  // Allow machine-to-machine API requests authenticated with MCP_API_KEY
-  if (pathname.startsWith("/api/") && hasValidApiKey(req)) {
+  // API keys (Bearer or X-Api-Key) open the routes the mobile app uses and nothing else
+  if (isMobileApiPath(pathname) && (await hasValidApiKey(req))) {
     return withSecurityHeaders(NextResponse.next());
   }
 
@@ -79,9 +73,7 @@ export async function middleware(req: NextRequest) {
   }
 
   if (pathname.startsWith("/api/")) {
-    return withSecurityHeaders(
-      NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
-    );
+    return unauthorized();
   }
 
   const loginUrl = req.nextUrl.clone();

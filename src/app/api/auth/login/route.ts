@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   createSessionToken,
+  isAuthEnabled,
+  isPasswordLoginConfigured,
   SESSION_COOKIE_NAME,
   SESSION_MAX_AGE_SEC,
   verifyPassword,
@@ -33,6 +35,13 @@ function pruneExpired(now: number) {
 }
 
 export async function POST(req: NextRequest) {
+  if (isAuthEnabled() && !isPasswordLoginConfigured()) {
+    return NextResponse.json(
+      { error: "Dashboard sign-in is off. Set APP_PASSWORD on the server to turn it on." },
+      { status: 503 },
+    );
+  }
+
   const now = Date.now();
   pruneExpired(now);
 

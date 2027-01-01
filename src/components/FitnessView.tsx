@@ -81,6 +81,8 @@ function sourceLabel(source: Workout["source"]): string {
       return "Amazfit";
     case "file_import":
       return "GPX / TCX";
+    case "helt_mobile":
+      return "Helt Mobile";
     default:
       return "Manual";
   }

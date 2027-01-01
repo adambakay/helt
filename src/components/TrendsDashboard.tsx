@@ -24,6 +24,7 @@ import {
   computeDailyHealthScores,
   computeEarlyWarningStatus,
   computeHealthAge,
+  computeSingleWorkoutStrain,
   formatClockMinutes,
   mean,
   round1,
@@ -64,34 +65,6 @@ function formatClockIso(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-}
-
-function computeSingleWorkoutStrain(w: Workout): number {
-  const profile = resolveActivityProfile(w);
-  if (profile.strainMultiplier <= 0) return 0;
-  let trimp = 0;
-  if (w.hrZones) {
-    trimp =
-      (w.hrZones.z1 * 1 +
-        w.hrZones.z2 * 2 +
-        w.hrZones.z3 * 3 +
-        w.hrZones.z4 * 4 +
-        w.hrZones.z5 * 5) *
-      profile.strainMultiplier;
-  } else if (w.durationMin > 0) {
-    trimp =
-      w.durationMin *
-      (w.category === "cardio" ? 1.8 : 1.1) *
-      profile.strainMultiplier;
-  }
-  const workingSets = w.exercises.reduce(
-    (sum, ex) => sum + ex.sets.filter((s) => s.type !== "warmup").length,
-    0,
-  );
-  const muscularLoad = workingSets * 1.4;
-  const totalLoad = trimp + muscularLoad;
-  if (totalLoad <= 0) return 0;
-  return round1(Math.max(0.1, Math.min(21, 21 * (1 - Math.exp(-totalLoad / 160)))));
 }
 
 function TierPill({ tier }: { tier: "poor" | "sufficient" | "optimal" }) {

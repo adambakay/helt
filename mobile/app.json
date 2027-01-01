@@ -1,0 +1,75 @@
+{
+  "expo": {
+    "name": "Helt",
+    "slug": "helt",
+    "version": "0.1.0",
+    "scheme": "helt",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#060709",
+    "primaryColor": "#060709",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "dev.helt.app",
+      "supportsTablet": false,
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "Helt connects to Bluetooth heart rate sensors (Fitbit, Polar, Garmin, chest straps) to stream live heart rate during workouts and recovery sessions.",
+        "NSLocationWhenInUseUsageDescription": "Helt tracks outdoor cardio routes, distance, and pace splits.",
+        "UIBackgroundModes": ["bluetooth-central", "location"],
+        "CADisableMinimumFrameDurationOnPhone": true,
+        "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": false, "NSAllowsLocalNetworking": true }
+      }
+    },
+    "android": {
+      "package": "dev.helt.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-foreground.png",
+        "backgroundColor": "#0e0e11"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "./plugins/without-background-fetch",
+      "expo-router",
+      [
+        "expo-secure-store",
+        { "faceIDPermission": false, "configureAndroidBackup": true }
+      ],
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        { "image": "./assets/splash.png", "imageWidth": 120, "backgroundColor": "#060709" }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": false,
+          "neverForLocation": true,
+          "modes": ["central"],
+          "bluetoothAlwaysPermission": "Helt connects to Bluetooth heart rate sensors (Fitbit, Polar, Garmin, chest straps) to stream live heart rate during workouts and recovery sessions."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Helt tracks outdoor cardio routes, distance, and pace splits.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false,
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}

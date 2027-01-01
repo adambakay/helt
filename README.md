@@ -107,7 +107,7 @@ Every formula in Helt is cited and inspectable in source code — and the longer
 git clone https://github.com/adambakay/helt.git
 cd helt
 cp .env.example .env
-# Edit .env to set APP_PASSWORD, SESSION_SECRET, and MCP_API_KEY
+# Edit .env to set APP_PASSWORD, SESSION_SECRET, MCP_API_KEY, and APPLE_HEALTH_INGEST_KEY (for Apple Health pushes)
 docker compose up -d
 ```
 

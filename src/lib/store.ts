@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { and, desc, eq, gte, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { getDb, isPostgresConfigured } from "@/db";
 import { ensurePostgresSchema } from "@/db/ensure-schema";
 import {
@@ -11,10 +11,12 @@ import {
   syncRuns,
   userProfile,
   userStatus,
+  workoutRoutines,
   workouts,
 } from "@/db/schema";
 import { generateSeedDataset } from "@/lib/seed-data";
 import { findActivityDefinition } from "@/lib/activity-catalog";
+import { STARTER_ROUTINES } from "@/lib/starter-routines";
 import type {
   DailyVital,
   FoodLog,
@@ -26,6 +28,7 @@ import type {
   UserHealthStatusKind,
   UserProfile,
   Workout,
+  WorkoutRoutine,
 } from "@/types/health";
 
 interface LocalStoreData {
@@ -36,11 +39,13 @@ interface LocalStoreData {
   syncRuns: SyncRun[];
   userStatus?: UserHealthStatus;
   userProfile?: UserProfile;
+  routines?: WorkoutRoutine[];
 }
 
 const LOCAL_STORE_PATH = path.join(process.cwd(), ".data", "local-store.json");
 
 const WORKOUT_SOURCE_PRIORITY: Record<Workout["source"], number> = {
+  helt_mobile: 6,
   hevy: 5,
   apple_health: 4,
   strava: 4,
@@ -125,84 +130,177 @@ export function mergeDailyVital(
   };
 }
 
+const OVERLAP_WINDOW_MS = 15 * 60_000;
+
+const startsTogether = (a: Workout, b: Workout) =>
+  Math.abs(Date.parse(a.startedAt) - Date.parse(b.startedAt)) <= OVERLAP_WINDOW_MS;
+
 /**
- * Deduplicates overlapping workouts within ±15 minutes of start time.
- * Priority: hevy > apple_health > google_health > manual > seed.
- * When a lower-priority source overlaps a higher-priority one (e.g. Apple Watch HR
- * recorded during a Hevy lift), enriches HR/kcal/zones without creating a duplicate row.
+ * Whether a mobile session and a device recording can be the same activity. "other" on a
+ * device means it did not classify the session. "other" in the app is a walk or golf, which
+ * devices file under cardio.
  */
-export function deduplicateWorkouts(
+function categoriesCompatible(mobile: Workout, device: Workout): boolean {
+  return (
+    mobile.category === device.category ||
+    device.category === "other" ||
+    (mobile.category === "other" && device.category === "cardio")
+  );
+}
+
+/**
+ * A session saved from the Helt app is an explicit user entry, so it only merges with a
+ * device recording of the same effort (compatible category, intervals that mostly coincide).
+ * It never merges with another user-logged session: a warm-up row and the lift after it are
+ * separate. Sets logged elsewhere (Hevy) merge only if the mobile session has none of its own,
+ * because merging would otherwise drop one of the two logs.
+ */
+function canMergeWorkouts(a: Workout, b: Workout): boolean {
+  if (a.source !== "helt_mobile" && b.source !== "helt_mobile") return true;
+  const [mobile, device] = a.source === "helt_mobile" ? [a, b] : [b, a];
+  if (device.source === "helt_mobile" || device.source === "manual") return false;
+  if (!categoriesCompatible(mobile, device)) return false;
+  if (device.exercises.length > 0) {
+    if (mobile.category !== "strength" || device.category !== "strength") return false;
+    if (!mobile.exercises.every((ex) => ex.importedFrom === device.externalId)) return false;
+  }
+
+  const [aStart, aEnd, bStart, bEnd] = [a.startedAt, a.endedAt, b.startedAt, b.endedAt].map(
+    (iso) => new Date(iso).getTime(),
+  );
+  const shared = Math.min(aEnd, bEnd) - Math.max(aStart, bStart);
+  return shared > 0 && shared >= 0.5 * Math.max(aEnd - aStart, bEnd - bStart);
+}
+
+/**
+ * Exercise data to keep on `primary`, borrowing from `other` when only it logged sets.
+ * Borrowed sets remember their origin, so a later sync of an edited Hevy workout updates them.
+ */
+function mergeStrengthFields(
+  primary: Workout,
+  other: Workout,
+): Pick<Workout, "exercises" | "volumeKg" | "totalSets"> {
+  const borrow =
+    primary.exercises.every((ex) => ex.importedFrom === other.externalId) &&
+    other.exercises.length > 0 &&
+    primary.category === "strength" &&
+    other.category === "strength";
+  const source = borrow ? other : primary;
+  const tag = borrow && primary.source === "helt_mobile" && other.source !== "helt_mobile";
+  return {
+    exercises: tag
+      ? other.exercises.map((ex) => ({ ...ex, importedFrom: other.externalId }))
+      : source.exercises,
+    volumeKg: source.volumeKg,
+    totalSets: source.totalSets,
+  };
+}
+
+/** Notes for a mobile session. Keeps text a person wrote; device rows carry boilerplate. */
+function mergeNotes(primary: Workout, other: Workout): string | null {
+  const own = primary.notes;
+  if (primary.source !== "helt_mobile") return own;
+  if (other.source !== "helt_mobile" && other.source !== "hevy") return own;
+  if (!own || !other.notes) return own || other.notes;
+  if (own.includes(other.notes)) return own;
+  if (other.notes.includes(own)) return other.notes;
+  return `${own}\n\n${other.notes}`;
+}
+
+/** `primary` with its gaps (HR, kcal, zones, distance, sets) filled from `other`. */
+function enrichWorkout(primary: Workout, other: Workout): Workout {
+  return {
+    ...primary,
+    ...mergeStrengthFields(primary, other),
+    notes: mergeNotes(primary, other),
+    avgHrBpm: primary.avgHrBpm ?? other.avgHrBpm,
+    maxHrBpm: primary.maxHrBpm ?? other.maxHrBpm,
+    activeKcal: primary.activeKcal ?? other.activeKcal,
+    hrZones: primary.hrZones ?? other.hrZones,
+    cardioDetails: primary.cardioDetails ?? other.cardioDetails ?? null,
+    distanceKm: primary.distanceKm ?? other.distanceKm,
+    avgPaceMinPerKm: primary.avgPaceMinPerKm ?? other.avgPaceMinPerKm,
+  };
+}
+
+/** Index of a stored row that records the same effort as `next`, mobile sessions first. */
+function findOverlap(rows: Workout[], next: Workout): number {
+  const matches = (w: Workout) => w !== next && startsTogether(w, next) && canMergeWorkouts(w, next);
+  const mobile = rows.findIndex((w) => w.source === "helt_mobile" && matches(w));
+  return mobile !== -1 ? mobile : rows.findIndex(matches);
+}
+
+/**
+ * Merges `incoming` into `existing`. Rows that did not change keep their reference.
+ * `absorbedIds` lists the external ids of rows that now live inside a mobile session.
+ */
+export function mergeWorkouts(
   existing: Workout[],
   incoming: Workout[],
-): Workout[] {
+): { merged: Workout[]; absorbedIds: string[] } {
   const result = [...existing];
-  const OVERLAP_WINDOW_MS = 15 * 60_000;
+  const absorbedIds = new Set<string>();
 
   for (const next of incoming) {
-    const exactIdx = result.findIndex((w) => w.externalId === next.externalId);
-    if (exactIdx !== -1) {
-      const prev = result[exactIdx];
+    let at = result.findIndex((w) => w.externalId === next.externalId);
+    if (at !== -1) {
+      const prev = result[at];
       const keepOverride = Boolean(prev.userOverridden);
-      result[exactIdx] = {
-        ...next,
+      result[at] = {
+        ...enrichWorkout(next, prev),
         title: keepOverride ? prev.title : next.title,
         category: keepOverride ? prev.category : next.category,
         activityType: keepOverride ? (prev.activityType ?? null) : (next.activityType ?? prev.activityType ?? null),
         userOverridden: keepOverride || Boolean(next.userOverridden),
-        avgHrBpm: next.avgHrBpm ?? prev.avgHrBpm,
-        maxHrBpm: next.maxHrBpm ?? prev.maxHrBpm,
-        activeKcal: next.activeKcal ?? prev.activeKcal,
-        hrZones: next.hrZones ?? prev.hrZones,
-        cardioDetails: next.cardioDetails ?? prev.cardioDetails ?? null,
-        distanceKm: next.distanceKm ?? prev.distanceKm,
-        avgPaceMinPerKm: next.avgPaceMinPerKm ?? prev.avgPaceMinPerKm,
-      };
-      continue;
-    }
-
-    const nextStart = new Date(next.startedAt).getTime();
-    const overlapIdx = result.findIndex((w) => {
-      const diff = Math.abs(new Date(w.startedAt).getTime() - nextStart);
-      return diff <= OVERLAP_WINDOW_MS;
-    });
-
-    if (overlapIdx === -1) {
-      result.push(next);
-      continue;
-    }
-
-    const current = result[overlapIdx];
-    const currentPrio = WORKOUT_SOURCE_PRIORITY[current.source] ?? 0;
-    const nextPrio = WORKOUT_SOURCE_PRIORITY[next.source] ?? 0;
-
-    if (nextPrio > currentPrio) {
-      // Incoming wins, but preserve HR/kcal/zones from existing if missing on incoming
-      result[overlapIdx] = {
-        ...next,
-        avgHrBpm: next.avgHrBpm ?? current.avgHrBpm,
-        maxHrBpm: next.maxHrBpm ?? current.maxHrBpm,
-        activeKcal: next.activeKcal ?? current.activeKcal,
-        hrZones: next.hrZones ?? current.hrZones,
-        cardioDetails: next.cardioDetails ?? current.cardioDetails ?? null,
-        distanceKm: next.distanceKm ?? current.distanceKm,
-        avgPaceMinPerKm: next.avgPaceMinPerKm ?? current.avgPaceMinPerKm,
       };
     } else {
-      // Existing wins (e.g. Hevy), enrich it with HR/kcal/zones from incoming (e.g. Apple Watch / Google Health)
-      result[overlapIdx] = {
-        ...current,
-        avgHrBpm: current.avgHrBpm ?? next.avgHrBpm,
-        maxHrBpm: current.maxHrBpm ?? next.maxHrBpm,
-        activeKcal: current.activeKcal ?? next.activeKcal,
-        hrZones: current.hrZones ?? next.hrZones,
-        cardioDetails: current.cardioDetails ?? next.cardioDetails ?? null,
-        distanceKm: current.distanceKm ?? next.distanceKm,
-        avgPaceMinPerKm: current.avgPaceMinPerKm ?? next.avgPaceMinPerKm,
-      };
+      at = findOverlap(result, next);
+      if (at === -1) {
+        at = result.push(next) - 1;
+      } else {
+        const current = result[at];
+        const nextWins =
+          (WORKOUT_SOURCE_PRIORITY[next.source] ?? 0) > (WORKOUT_SOURCE_PRIORITY[current.source] ?? 0);
+        // The winner keeps its own values and takes what it lacks, e.g. watch HR for a Hevy lift
+        const [winner, loser] = nextWins ? [next, current] : [current, next];
+        result[at] = enrichWorkout(winner, loser);
+        if (winner.source === "helt_mobile") absorbedIds.add(loser.externalId);
+      }
+    }
+
+    // A mobile session can overlap several rows, and a retry can find rows that an earlier
+    // version or an interrupted save left behind. Absorb them all.
+    for (;;) {
+      const row = result[at];
+      const other = result.findIndex(
+        (w) =>
+          w !== row &&
+          (w.source === "helt_mobile" || row.source === "helt_mobile") &&
+          startsTogether(w, row) &&
+          canMergeWorkouts(w, row),
+      );
+      if (other === -1) break;
+      const [keep, drop] = row.source === "helt_mobile" ? [at, other] : [other, at];
+      const kept = enrichWorkout(result[keep], result[drop]);
+      absorbedIds.add(result[drop].externalId);
+      result[keep] = kept;
+      result.splice(drop, 1);
+      at = result.indexOf(kept);
     }
   }
 
-  return result.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  result.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  return { merged: result, absorbedIds: [...absorbedIds] };
+}
+
+/**
+ * Deduplicates overlapping workouts within ±15 minutes of start time.
+ * Priority: helt_mobile > hevy > apple_health > google_health > manual > seed.
+ * When a lower-priority source overlaps a higher-priority one (e.g. Apple Watch HR
+ * recorded during a Hevy lift), enriches HR/kcal/zones without creating a duplicate row.
+ */
+export function deduplicateWorkouts(existing: Workout[], incoming: Workout[]): Workout[] {
+  return mergeWorkouts(existing, incoming).merged;
 }
 
 function readLocalStore(): LocalStoreData {
@@ -375,6 +473,33 @@ export async function upsertVitals(
   return records.length;
 }
 
+function rowToWorkout(r: typeof workouts.$inferSelect): Workout {
+  return {
+    id: r.id,
+    externalId: r.externalId,
+    source: r.source as Workout["source"],
+    category: (r.category as Workout["category"]) ?? "other",
+    activityType: r.activityType ?? null,
+    userOverridden: Boolean(r.userOverridden),
+    title: r.title,
+    startedAt: r.startedAt.toISOString(),
+    endedAt: r.endedAt.toISOString(),
+    date: r.date,
+    durationMin: r.durationMin,
+    volumeKg: r.volumeKg,
+    totalSets: r.totalSets,
+    distanceKm: r.distanceKm,
+    avgPaceMinPerKm: r.avgPaceMinPerKm,
+    avgHrBpm: r.avgHrBpm,
+    maxHrBpm: r.maxHrBpm,
+    activeKcal: r.activeKcal,
+    hrZones: r.hrZones ?? null,
+    cardioDetails: r.cardioDetails ?? null,
+    exercises: r.exercises ?? [],
+    notes: r.notes,
+  };
+}
+
 export async function getWorkouts(params?: {
   startDate?: string;
   endDate?: string;
@@ -401,30 +526,22 @@ export async function getWorkouts(params?: {
     .orderBy(desc(workouts.startedAt));
 
   const rows = params?.limit ? await query.limit(params.limit) : await query;
-  return rows.map((r) => ({
-    id: r.id,
-    externalId: r.externalId,
-    source: r.source as Workout["source"],
-    category: (r.category as Workout["category"]) ?? "other",
-    activityType: r.activityType ?? null,
-    userOverridden: Boolean(r.userOverridden),
-    title: r.title,
-    startedAt: r.startedAt.toISOString(),
-    endedAt: r.endedAt.toISOString(),
-    date: r.date,
-    durationMin: r.durationMin,
-    volumeKg: r.volumeKg,
-    totalSets: r.totalSets,
-    distanceKm: r.distanceKm,
-    avgPaceMinPerKm: r.avgPaceMinPerKm,
-    avgHrBpm: r.avgHrBpm,
-    maxHrBpm: r.maxHrBpm,
-    activeKcal: r.activeKcal,
-    hrZones: r.hrZones ?? null,
-    cardioDetails: r.cardioDetails ?? null,
-    exercises: r.exercises ?? [],
-    notes: r.notes,
-  }));
+  return rows.map(rowToWorkout);
+}
+
+type Transaction = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+/**
+ * Runs `work` in one transaction while holding the lock every workout writer takes. Merging
+ * reads all rows before it writes, so two writers at once would miss each other's rows. Use
+ * only `tx` inside: a second pool connection could wait for this one forever.
+ */
+async function withWorkoutsLock<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
+  await ensurePostgresSchema();
+  return getDb().transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('helt.workouts'))`);
+    return work(tx);
+  });
 }
 
 export async function upsertWorkouts(records: Workout[]): Promise<number> {
@@ -437,18 +554,20 @@ export async function upsertWorkouts(records: Workout[]): Promise<number> {
     return records.length;
   }
 
-  await ensurePostgresSchema();
-  const db = getDb();
-  const existing = await getWorkouts();
-  const merged = deduplicateWorkouts(existing, records);
+  await withWorkoutsLock(async (tx) => {
+    const existing = (await tx.select().from(workouts).orderBy(desc(workouts.startedAt))).map(rowToWorkout);
+    const { merged, absorbedIds } = mergeWorkouts(existing, records);
 
-  for (const rec of merged) {
-    await db
-      .insert(workouts)
-      .values({
-        id: rec.id,
-        externalId: rec.externalId,
-        source: rec.source,
+    // A device row absorbed by a mobile session would otherwise stay behind and count twice
+    if (absorbedIds.length > 0) {
+      await tx.delete(workouts).where(inArray(workouts.externalId, absorbedIds));
+    }
+
+    // Unchanged rows keep their reference, so only write what changed
+    const untouched = new Set(existing);
+    for (const rec of merged) {
+      if (untouched.has(rec)) continue;
+      const values = {
         category: rec.category,
         title: rec.title,
         startedAt: new Date(rec.startedAt),
@@ -468,33 +587,26 @@ export async function upsertWorkouts(records: Workout[]): Promise<number> {
         activityType: rec.activityType ?? null,
         userOverridden: Boolean(rec.userOverridden),
         notes: rec.notes,
-      })
-      .onConflictDoUpdate({
-        target: workouts.externalId,
-        set: {
-          category: rec.category,
-          title: rec.title,
-          startedAt: new Date(rec.startedAt),
-          endedAt: new Date(rec.endedAt),
-          date: rec.date,
-          durationMin: rec.durationMin,
-          volumeKg: rec.volumeKg,
-          totalSets: rec.totalSets,
-          distanceKm: rec.distanceKm,
-          avgPaceMinPerKm: rec.avgPaceMinPerKm,
-          avgHrBpm: rec.avgHrBpm,
-          maxHrBpm: rec.maxHrBpm,
-          activeKcal: rec.activeKcal,
-          hrZones: rec.hrZones,
-          cardioDetails: rec.cardioDetails ?? null,
-          exercises: rec.exercises,
-          activityType: rec.activityType ?? null,
-          userOverridden: Boolean(rec.userOverridden),
-          notes: rec.notes,
-        },
-      });
-  }
+      };
+      await tx
+        .insert(workouts)
+        .values({ id: rec.id, externalId: rec.externalId, source: rec.source, ...values })
+        .onConflictDoUpdate({ target: workouts.externalId, set: values });
+    }
+  });
   return records.length;
+}
+
+/**
+ * Persist a completed mobile session and return it as stored (including any HR or sets
+ * merged in from a device recording of the same effort).
+ */
+export async function saveMobileWorkout(record: Workout): Promise<Workout> {
+  await upsertWorkouts([record]);
+  const sameDay = await getWorkouts({ startDate: record.date, endDate: record.date });
+  const stored = sameDay.find((w) => w.externalId === record.externalId);
+  if (!stored) throw new Error(`Workout ${record.externalId} was not persisted`);
+  return stored;
 }
 
 /**
@@ -527,44 +639,19 @@ export async function reclassifyWorkout(
     return updated;
   }
 
-  await ensurePostgresSchema();
-  const db = getDb();
-  const rows = await db
-    .update(workouts)
-    .set({
-      title: nextTitle,
-      category: nextCategory,
-      activityType: nextActivityType,
-      userOverridden: true,
-    })
-    .where(eq(workouts.id, id))
-    .returning();
-  if (rows.length === 0) return null;
-  const r = rows[0];
-  return {
-    id: r.id,
-    externalId: r.externalId,
-    source: r.source as Workout["source"],
-    category: (r.category as Workout["category"]) ?? "other",
-    activityType: r.activityType ?? null,
-    userOverridden: Boolean(r.userOverridden),
-    title: r.title,
-    startedAt: r.startedAt.toISOString(),
-    endedAt: r.endedAt.toISOString(),
-    date: r.date,
-    durationMin: r.durationMin,
-    volumeKg: r.volumeKg,
-    totalSets: r.totalSets,
-    distanceKm: r.distanceKm,
-    avgPaceMinPerKm: r.avgPaceMinPerKm,
-    avgHrBpm: r.avgHrBpm,
-    maxHrBpm: r.maxHrBpm,
-    activeKcal: r.activeKcal,
-    hrZones: r.hrZones ?? null,
-    cardioDetails: r.cardioDetails ?? null,
-    exercises: r.exercises ?? [],
-    notes: r.notes,
-  };
+  const rows = await withWorkoutsLock((tx) =>
+    tx
+      .update(workouts)
+      .set({
+        title: nextTitle,
+        category: nextCategory,
+        activityType: nextActivityType,
+        userOverridden: true,
+      })
+      .where(eq(workouts.id, id))
+      .returning(),
+  );
+  return rows.length > 0 ? rowToWorkout(rows[0]) : null;
 }
 
 /**
@@ -619,6 +706,105 @@ export async function createManualActivity(input: {
 
   await upsertWorkouts([record]);
   return record;
+}
+
+function rowToRoutine(r: typeof workoutRoutines.$inferSelect): WorkoutRoutine {
+  return {
+    id: r.id,
+    name: r.name,
+    ...(r.notes ? { notes: r.notes } : {}),
+    exercises: r.exercises ?? [],
+    updatedAt: r.updatedAt.toISOString(),
+  };
+}
+
+/** Lists routines in creation order, storing the starter set first when none exist. */
+export async function getRoutines(): Promise<WorkoutRoutine[]> {
+  const now = new Date();
+
+  if (!isPostgresConfigured()) {
+    const data = getLocalData();
+    if (!data.routines || data.routines.length === 0) {
+      data.routines = STARTER_ROUTINES.map((r) => ({ ...r, updatedAt: now.toISOString() }));
+      saveLocalData(data);
+    }
+    return [...data.routines];
+  }
+
+  await ensurePostgresSchema();
+  const db = getDb();
+  const list = () => db.select().from(workoutRoutines).orderBy(asc(workoutRoutines.createdAt));
+  let rows = await list();
+  if (rows.length === 0) {
+    await db
+      .insert(workoutRoutines)
+      .values(
+        STARTER_ROUTINES.map((r, idx) => ({
+          id: r.id,
+          name: r.name,
+          notes: r.notes ?? null,
+          exercises: r.exercises,
+          createdAt: new Date(now.getTime() + idx), // keeps the starter order stable
+          updatedAt: now,
+        })),
+      )
+      .onConflictDoNothing();
+    rows = await list();
+  }
+  return rows.map(rowToRoutine);
+}
+
+/** Creates a routine, or replaces the one with the same id. */
+export async function saveRoutine(
+  input: Omit<WorkoutRoutine, "id" | "updatedAt"> & { id?: string },
+): Promise<WorkoutRoutine> {
+  // Store the starters first, so saving before the first list does not suppress them
+  const existing = await getRoutines();
+  const routine: WorkoutRoutine = {
+    id: input.id ?? `routine_${crypto.randomUUID().slice(0, 12)}`,
+    name: input.name,
+    ...(input.notes ? { notes: input.notes } : {}),
+    exercises: input.exercises,
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (!isPostgresConfigured()) {
+    const data = getLocalData();
+    data.routines = existing.some((r) => r.id === routine.id)
+      ? existing.map((r) => (r.id === routine.id ? routine : r))
+      : [...existing, routine];
+    saveLocalData(data);
+    return routine;
+  }
+
+  const values = {
+    name: routine.name,
+    notes: routine.notes ?? null,
+    exercises: routine.exercises,
+    updatedAt: new Date(routine.updatedAt),
+  };
+  await getDb()
+    .insert(workoutRoutines)
+    .values({ id: routine.id, ...values })
+    .onConflictDoUpdate({ target: workoutRoutines.id, set: values });
+  return routine;
+}
+
+export async function deleteRoutine(id: string): Promise<boolean> {
+  if (!isPostgresConfigured()) {
+    const data = getLocalData();
+    const before = data.routines ?? [];
+    data.routines = before.filter((r) => r.id !== id);
+    saveLocalData(data);
+    return data.routines.length < before.length;
+  }
+
+  await ensurePostgresSchema();
+  const deleted = await getDb()
+    .delete(workoutRoutines)
+    .where(eq(workoutRoutines.id, id))
+    .returning({ id: workoutRoutines.id });
+  return deleted.length > 0;
 }
 
 export async function getFoodLogs(params?: {
