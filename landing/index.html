@@ -278,14 +278,10 @@
     .preview-stage {
       position: relative;
       background: #050505;
-      aspect-ratio: 16 / 10;
-      overflow: hidden;
     }
     .preview-shot {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
+      height: auto;
       display: block;
       transition: opacity 180ms var(--ease);
     }
@@ -474,11 +470,12 @@
         <div class="preview-shell" aria-label="Helt dashboard screenshots">
           <div class="preview-bar">
             <div class="preview-tabs" role="tablist" aria-label="Dashboard views">
-              <button type="button" class="preview-tab active" data-shot="/media/overview.png" data-alt="Helt Overview screen with Sleep, Recovery, Strain, and vitals">Overview</button>
-              <button type="button" class="preview-tab" data-shot="/media/health.png" data-alt="Helt Health screen with Personal Recovery Drivers and long-term HRV/RHR trends">Health &amp; ML</button>
-              <button type="button" class="preview-tab" data-shot="/media/fitness.png" data-alt="Helt Fitness screen with HR zones, lift progression, and workouts">Fitness</button>
+              <button type="button" class="preview-tab active" data-shot="/media/overview.png" data-alt="Helt Overview screen with Sleep, Recovery, Strain, vitals, and Health Age">Overview</button>
+              <button type="button" class="preview-tab" data-shot="/media/health.png" data-alt="Helt Health screen with Personal Recovery Drivers and long-term vital trends">Health</button>
+              <button type="button" class="preview-tab" data-shot="/media/sleep.png" data-alt="Helt Sleep screen with stages, efficiency, consistency, and duration vs need">Sleep</button>
+              <button type="button" class="preview-tab" data-shot="/media/fitness.png" data-alt="Helt Fitness screen with HR zones, lift progression, and workout sessions">Fitness</button>
               <button type="button" class="preview-tab" data-shot="/media/nutrition.png" data-alt="Helt Nutrition screen with AHEI Food Quality score, Macro Dot Matrix, and Net Energy">Nutrition</button>
-              <button type="button" class="preview-tab" data-shot="/media/ageing.png" data-alt="Helt Ageing screen with Health Age and Pace of Aging">Ageing</button>
+              <button type="button" class="preview-tab" data-shot="/media/ageing.png" data-alt="Helt Ageing screen with Health Age, Pace of Aging, and metric contributors">Ageing</button>
             </div>
             <span class="preview-badge">Demo data</span>
           </div>
