@@ -27,6 +27,7 @@ import { DayCalendarPicker, type DayScoreDot } from "@/components/DayCalendarPic
 import { aggregateDailyNutrition, mean, round1 } from "@/lib/analytics";
 import { computeAdaptiveTdee } from "@/lib/ml-engine";
 import { computeDailyNutritionQuality } from "@/lib/nutrition-quality";
+import type { FoodSearchItem } from "@/lib/integrations/food-database";
 import type { DailyVital, FoodLog, MealType, UserProfile } from "@/types/health";
 
 interface NutritionTargets {
@@ -269,21 +270,45 @@ export function NutritionView({
   const [proteinG, setProteinG] = useState("");
   const [carbsG, setCarbsG] = useState("");
   const [fatG, setFatG] = useState("");
+  const [fiberG, setFiberG] = useState<number | null>(null);
+  const [activeFoodPer100g, setActiveFoodPer100g] = useState<FoodSearchItem["per100g"] | null>(null);
 
   const [foodQuery, setFoodQuery] = useState("");
   const [foodGrams, setFoodGrams] = useState("100");
   const [searchingFood, setSearchingFood] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [scanStatus, setScanStatus] = useState<string | null>(null);
-  const [foodResults, setFoodResults] = useState<
-    Array<{
-      name: string;
-      brand?: string | null;
-      source: string;
-      scaled?: { calories: number; proteinG: number; carbsG: number; fatG: number; grams: number };
-      per100g: { calories: number; proteinG: number; carbsG: number; fatG: number };
-    }>
-  >([]);
+  const [foodResults, setFoodResults] = useState<FoodSearchItem[]>([]);
+
+  function applyFoodSelection(item: FoodSearchItem, gramsOverride?: number) {
+    const g = gramsOverride ?? (Number(foodGrams) || 100);
+    const factor = g / 100;
+    const base = item.per100g;
+    setActiveFoodPer100g(base);
+    setDescription(`${item.name}${item.brand ? ` (${item.brand})` : ""}`);
+    setCalories(String(Math.round(base.calories * factor)));
+    setProteinG(String(round1(base.proteinG * factor)));
+    setCarbsG(String(round1(base.carbsG * factor)));
+    setFatG(String(round1(base.fatG * factor)));
+    setFiberG(base.fiberG !== null ? round1(base.fiberG * factor) : null);
+    setFoodResults([]);
+    setFoodQuery("");
+  }
+
+  function handleGramsChange(nextGramsStr: string) {
+    setFoodGrams(nextGramsStr);
+    const g = Number(nextGramsStr);
+    if (activeFoodPer100g && Number.isFinite(g) && g > 0) {
+      const factor = g / 100;
+      setCalories(String(Math.round(activeFoodPer100g.calories * factor)));
+      setProteinG(String(round1(activeFoodPer100g.proteinG * factor)));
+      setCarbsG(String(round1(activeFoodPer100g.carbsG * factor)));
+      setFatG(String(round1(activeFoodPer100g.fatG * factor)));
+      setFiberG(
+        activeFoodPer100g.fiberG !== null ? round1(activeFoodPer100g.fiberG * factor) : null,
+      );
+    }
+  }
 
   async function handleSearchFood(overrideQuery?: string) {
     const q = (overrideQuery ?? foodQuery).trim();
@@ -298,20 +323,12 @@ export function NutritionView({
       else params.set("q", q);
       const res = await fetch(`/api/food/search?${params.toString()}`);
       if (res.ok) {
-        const data = (await res.json()) as { results?: typeof foodResults };
+        const data = (await res.json()) as { results?: FoodSearchItem[] };
         const items = data.results ?? [];
         if (isBarcode && items.length === 1) {
           const item = items[0];
-          const m = item.scaled ?? item.per100g;
-          const grams = item.scaled?.grams ?? g;
-          setDescription(`${item.name}${item.brand ? ` (${item.brand})` : ""} · ${grams}g`);
-          setCalories(String(Math.round(m.calories)));
-          setProteinG(String(round1(m.proteinG)));
-          setCarbsG(String(round1(m.carbsG)));
-          setFatG(String(round1(m.fatG)));
-          setFoodResults([]);
-          setFoodQuery("");
-          setScanStatus(`Scanned ${item.name}`);
+          applyFoodSelection(item, g);
+          setScanStatus(`Scanned ${item.name} (${g}g) — adjust grams to rescale`);
         } else if (isBarcode && items.length === 0) {
           setFoodResults([]);
           setScanStatus(`No product found for barcode ${q}`);
@@ -426,6 +443,7 @@ export function NutritionView({
           proteinG: Number(proteinG) || 0,
           carbsG: Number(carbsG) || 0,
           fatG: Number(fatG) || 0,
+          fiberG,
           source: "ui",
         }),
       });
@@ -437,6 +455,8 @@ export function NutritionView({
         setProteinG("");
         setCarbsG("");
         setFatG("");
+        setFiberG(null);
+        setActiveFoodPer100g(null);
         setScanStatus(null);
       }
     } finally {
@@ -948,7 +968,7 @@ export function NutritionView({
                 inputMode="numeric"
                 min={1}
                 value={foodGrams}
-                onChange={(e) => setFoodGrams(e.target.value)}
+                onChange={(e) => handleGramsChange(e.target.value)}
                 aria-label="Serving grams"
                 className="w-14 rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-1.5 py-1.5 text-center text-[12px] tabular-nums text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
               />
@@ -981,23 +1001,13 @@ export function NutritionView({
             {foodResults.length > 0 && (
               <div className="mt-2 max-h-40 space-y-1 overflow-y-auto">
                 {foodResults.map((item, idx) => {
-                  const m = item.scaled ?? item.per100g;
-                  const g = item.scaled?.grams ?? 100;
+                  const m = item.scaled?.macros ?? item.per100g;
+                  const g = item.scaled?.grams ?? (Number(foodGrams) || 100);
                   return (
                     <button
                       key={`${item.name}-${idx}`}
                       type="button"
-                      onClick={() => {
-                        setDescription(
-                          `${item.name}${item.brand ? ` (${item.brand})` : ""} · ${g}g`,
-                        );
-                        setCalories(String(Math.round(m.calories)));
-                        setProteinG(String(round1(m.proteinG)));
-                        setCarbsG(String(round1(m.carbsG)));
-                        setFatG(String(round1(m.fatG)));
-                        setFoodResults([]);
-                        setFoodQuery("");
-                      }}
+                      onClick={() => applyFoodSelection(item, g)}
                       className="row-hover flex w-full items-center justify-between gap-2 rounded-[4px] px-2 py-1.5 text-left text-[11px]"
                     >
                       <span className="truncate text-[var(--ink-primary)]">
