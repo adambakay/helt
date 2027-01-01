@@ -343,10 +343,9 @@ export function FitnessView({
     () => filterByRange(initialVitals, range),
     [initialVitals, range],
   );
-  const [typeFilter, setTypeFilter] = useState<WorkoutTypeFilter>("all");
-  const [expandedId, setExpandedId] = useState<string | null>(
-    initialWorkouts[0]?.id ?? null,
-  );
+  const [typeFilter, setTypeFilter] = useState<WorkoutTypeFilter>("strength");
+  const [page, setPage] = useState<number>(1);
+  const PAGE_SIZE = 10;
 
   const filteredWorkouts = useMemo(
     () =>
@@ -354,6 +353,21 @@ export function FitnessView({
         ? workouts
         : workouts.filter((w) => classifyWorkoutType(w) === typeFilter),
     [workouts, typeFilter],
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filteredWorkouts.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageStart = (safePage - 1) * PAGE_SIZE;
+  const pagedWorkouts = useMemo(
+    () => filteredWorkouts.slice(pageStart, pageStart + PAGE_SIZE),
+    [filteredWorkouts, pageStart],
+  );
+
+  const [expandedId, setExpandedId] = useState<string | null>(
+    () =>
+      initialWorkouts.find((w) => classifyWorkoutType(w) === "strength")?.id ??
+      initialWorkouts[0]?.id ??
+      null,
   );
 
   const exerciseNames = useMemo(() => {
@@ -1031,11 +1045,14 @@ export function FitnessView({
           <select
             id="workout-type-filter"
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value as WorkoutTypeFilter)}
+            onChange={(e) => {
+              setTypeFilter(e.target.value as WorkoutTypeFilter);
+              setPage(1);
+            }}
             className="rounded-full border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3.5 py-1.5 text-[12px] text-[var(--ink-primary)] focus:border-[var(--border-strong)]"
           >
-            <option value="all">All workouts</option>
             <option value="strength">Strength</option>
+            <option value="all">All workouts</option>
             <option value="running">Running</option>
             <option value="swimming">Swimming</option>
             <option value="other">Other</option>
@@ -1043,7 +1060,7 @@ export function FitnessView({
         </div>
 
         <div className="divide-y divide-[var(--border-subtle)]">
-          {filteredWorkouts.slice(0, 30).map((w) => {
+          {pagedWorkouts.map((w) => {
             const expanded = expandedId === w.id;
             const hasExercises = w.exercises.length > 0;
             const hasDetails =
@@ -1170,6 +1187,36 @@ export function FitnessView({
             );
           })}
         </div>
+
+        {filteredWorkouts.length > PAGE_SIZE && (
+          <div className="flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-4 py-3 text-[12px] text-[var(--ink-secondary)] sm:px-6">
+            <span className="tabular-nums text-[var(--ink-muted)]">
+              Showing {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filteredWorkouts.length)} of{" "}
+              {filteredWorkouts.length}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="btn-tactile rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3 py-1 text-[12px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span className="tabular-nums text-[12px] text-[var(--ink-muted)]">
+                {safePage} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="btn-tactile rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3 py-1 text-[12px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );
