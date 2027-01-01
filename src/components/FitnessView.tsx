@@ -575,9 +575,6 @@ export function FitnessView({
               />
             )}
           </div>
-          <p className="mt-3 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
-            {trainingBalance.acwr.summary}
-          </p>
         </div>
 
         <div className="glass-card rounded-[7px] p-5 sm:p-6">
@@ -632,9 +629,6 @@ export function FitnessView({
               </>
             )}
           </div>
-          <p className="mt-3 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
-            {trainingBalance.polarization.summary}
-          </p>
         </div>
       </section>
 
