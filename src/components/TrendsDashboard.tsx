@@ -2,7 +2,19 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Activity, ArrowRight, BedDouble, Dumbbell, Flame, Moon, Utensils } from "lucide-react";
+import {
+  Activity,
+  ArrowRight,
+  BedDouble,
+  Droplets,
+  Dumbbell,
+  Flame,
+  Heart,
+  Moon,
+  Thermometer,
+  Utensils,
+  Wind,
+} from "lucide-react";
 import { DayCalendarPicker, type DayScoreDot } from "@/components/DayCalendarPicker";
 import { HealthAgeCard } from "@/components/HealthAgeCard";
 import { HealthStatusBadge } from "@/components/HealthStatusBadge";
@@ -160,6 +172,140 @@ function TierPill({ tier }: { tier: "poor" | "sufficient" | "optimal" }) {
           backgroundColor: tier === "optimal" ? "#43d98d" : "var(--border-strong)",
           opacity: tier === "optimal" ? 1 : 0.35,
         }}
+      />
+    </div>
+  );
+}
+
+function MobileScoreRing({
+  label,
+  value,
+  unit,
+  pct,
+  color,
+  active,
+  onClick,
+}: {
+  label: string;
+  value: string;
+  unit?: string;
+  pct: number;
+  color: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  const size = 92;
+  const stroke = 6.5;
+  const r = (size - stroke) / 2;
+  const circ = 2 * Math.PI * r;
+  const clamped = Math.max(0, Math.min(100, pct));
+  const offset = circ * (1 - clamped / 100);
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={active}
+      className={`btn-tactile flex flex-col items-center gap-1.5 rounded-[10px] py-2 transition-colors ${
+        active ? "bg-[var(--bg-elevated)] ring-1 ring-[var(--border-strong)]" : ""
+      }`}
+    >
+      <div className="relative flex h-[92px] w-[92px] items-center justify-center">
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke="var(--bg-elevated)"
+            strokeWidth={stroke}
+          />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke={color}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeDasharray={circ}
+            strokeDashoffset={offset}
+          />
+        </svg>
+        <div className="absolute inset-0 flex items-baseline justify-center pt-[32px] tabular-nums">
+          <span className="text-[20px] font-medium leading-none tracking-[-0.02em] text-[var(--ink-primary)]">
+            {value}
+          </span>
+          {unit && (
+            <span className="ml-0.5 text-[11px] font-normal text-[var(--ink-muted)]">
+              {unit}
+            </span>
+          )}
+        </div>
+      </div>
+      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">{label}</span>
+    </button>
+  );
+}
+
+function MobileVitalCapsule({
+  label,
+  value,
+  unit,
+  zScore,
+  isOutlier,
+  icon: Icon,
+}: {
+  label: string;
+  value: string;
+  unit: string;
+  zScore: number | null;
+  isOutlier: boolean;
+  icon: typeof Activity;
+}) {
+  // Map zScore [-2.5, +2.5] -> bottom 12% to top 88% (higher zScore = higher dot)
+  const norm = zScore !== null ? Math.max(-2.5, Math.min(2.5, zScore)) : 0;
+  const bottomPct = Math.round(((norm + 2.5) / 5) * 76 + 12);
+  const tone = isOutlier ? "var(--accent-danger)" : "var(--accent-olive)";
+
+  return (
+    <div
+      className="glass-card flex flex-col items-center justify-between rounded-[14px] px-1.5 py-3"
+      aria-label={`${label}: ${value} ${unit}`}
+    >
+      {/* Vertical range bar with glowing dot */}
+      <div className="relative h-[68px] w-2.5 rounded-full bg-[var(--bg-elevated)]">
+        {/* Normal central band */}
+        <div
+          className="absolute inset-x-0 rounded-full opacity-80"
+          style={{
+            top: isOutlier ? "12%" : "22%",
+            bottom: isOutlier ? "12%" : "22%",
+            backgroundColor: tone,
+          }}
+        />
+        {/* Current reading dot */}
+        <span
+          className="absolute left-1/2 h-3.5 w-3.5 -translate-x-1/2 translate-y-1/2 rounded-full border-2 bg-[var(--bg-canvas)]"
+          style={{
+            bottom: `${bottomPct}%`,
+            borderColor: tone,
+            boxShadow: `0 0 8px ${tone}`,
+          }}
+        />
+      </div>
+
+      <div className="mt-3 text-center tabular-nums">
+        <div className="text-[13.5px] font-medium leading-none text-[var(--ink-primary)]">
+          {value}
+        </div>
+        <div className="mt-1 text-[10px] leading-none text-[var(--ink-muted)]">{unit}</div>
+      </div>
+
+      <Icon
+        className="mt-2 h-3.5 w-3.5 text-[var(--ink-muted)]"
+        strokeWidth={1.7}
+        aria-hidden="true"
       />
     </div>
   );
@@ -700,16 +846,16 @@ export function TrendsDashboard({
         />
       </header>
 
-      {/* Early-Warning Outlier Strip */}
+      {/* Early-Warning Outlier Strip (Desktop & Tablet) */}
       <section
         aria-label="Early warning status"
-        className="glass-card rounded-[7px] px-6 py-4"
+        className="glass-card hidden rounded-[7px] px-6 py-4 sm:block"
         style={{
           backgroundImage: `radial-gradient(280px 120px at 4% 50%, color-mix(in oklab, ${alertColor} 15%, transparent), transparent 72%), var(--glass-card-bg)`,
         }}
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span
               className="h-2.5 w-2.5 shrink-0 rounded-full"
               style={{ backgroundColor: alertColor }}
@@ -768,41 +914,72 @@ export function TrendsDashboard({
 
       {/* Clickable Sleep, Recovery & Strain Cards + Expandable Metric Breakdown */}
       <section aria-label="Sleep, recovery, and strain" className="space-y-3">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-          {(() => {
-            const sleep = selectedDayScores.sleepPct;
-            const sleepColor =
-              sleep === null
-                ? "var(--ink-muted)"
-                : sleep >= 80
-                  ? "#3dd6c8"
-                  : sleep >= 65
-                    ? "var(--accent-mustard)"
-                    : "var(--accent-danger)";
-
-            const rec = selectedDayScores.recoveryPct;
-            const recColor =
-              rec === null
-                ? "var(--ink-muted)"
-                : rec >= 67
-                  ? "var(--accent-olive)"
-                  : rec >= 34
-                    ? "var(--accent-mustard)"
-                    : "var(--accent-danger)";
-
-            const strain = selectedDayScores.strain;
-            const strainPct = strain !== null ? Math.round((strain / 21) * 100) : 0;
-            const strainColor =
-              strain === null
-                ? "var(--ink-muted)"
-                : strain >= 15
+        {(() => {
+          const sleep = selectedDayScores.sleepPct;
+          const sleepColor =
+            sleep === null
+              ? "var(--ink-muted)"
+              : sleep >= 80
+                ? "#3dd6c8"
+                : sleep >= 65
                   ? "var(--accent-mustard)"
-                  : "#5fa8ff";
+                  : "var(--accent-danger)";
 
-            const dateBadge = selectedDayScores.date.slice(5);
+          const rec = selectedDayScores.recoveryPct;
+          const recColor =
+            rec === null
+              ? "var(--ink-muted)"
+              : rec >= 67
+                ? "var(--accent-olive)"
+                : rec >= 34
+                  ? "var(--accent-mustard)"
+                  : "var(--accent-danger)";
 
-            return (
-              <>
+          const strain = selectedDayScores.strain;
+          const strainPct = strain !== null ? Math.round((strain / 21) * 100) : 0;
+          const strainColor =
+            strain === null
+              ? "var(--ink-muted)"
+              : strain >= 15
+                ? "var(--accent-mustard)"
+                : "#5fa8ff";
+
+          const dateBadge = selectedDayScores.date.slice(5);
+
+          return (
+            <>
+              {/* Mobile: 3 circular rings side-by-side */}
+              <div className="grid grid-cols-3 gap-2 sm:hidden">
+                <MobileScoreRing
+                  label="Sleep"
+                  value={sleep !== null ? String(sleep) : "—"}
+                  unit={sleep !== null ? "%" : undefined}
+                  pct={sleep ?? 0}
+                  color={sleepColor}
+                  active={activeBreakdown === "sleep"}
+                  onClick={() => toggleBreakdown("sleep")}
+                />
+                <MobileScoreRing
+                  label="Recovery"
+                  value={rec !== null ? String(rec) : "—"}
+                  unit={rec !== null ? "%" : undefined}
+                  pct={rec ?? 0}
+                  color={recColor}
+                  active={activeBreakdown === "recovery"}
+                  onClick={() => toggleBreakdown("recovery")}
+                />
+                <MobileScoreRing
+                  label="Strain"
+                  value={strain !== null ? String(strain) : "—"}
+                  pct={strainPct}
+                  color={strainColor}
+                  active={activeBreakdown === "strain"}
+                  onClick={() => toggleBreakdown("strain")}
+                />
+              </div>
+
+              {/* Desktop & Tablet: 3 wide score cards */}
+              <div className="hidden gap-3 sm:grid sm:grid-cols-3 sm:gap-4">
                 <button
                   type="button"
                   onClick={() => toggleBreakdown("sleep")}
@@ -933,10 +1110,10 @@ export function TrendsDashboard({
                     />
                   </div>
                 </button>
-              </>
-            );
-          })()}
-        </div>
+              </div>
+            </>
+          );
+        })()}
 
         {/* Expanded driver breakdown for the clicked score card */}
         {activeBreakdown === "sleep" && (
@@ -1032,10 +1209,69 @@ export function TrendsDashboard({
         )}
       </section>
 
-      {/* 30-day rolling vital summary cards */}
+      {/* Mobile Health Monitor — 5 vertical vital capsules */}
+      <section aria-label="Health monitor" className="space-y-3 sm:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: alertColor }}
+              aria-hidden="true"
+            />
+            <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
+              Health Monitor
+            </h2>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {earlyWarning.nightSignalStatus === "alert" && (
+              <span className="whitespace-nowrap rounded-[4px] bg-[var(--accent-danger-soft)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--accent-danger)]">
+                {earlyWarning.consecutiveElevatedRhrNights}n RHR ↑
+              </span>
+            )}
+            <Link
+              href="/health"
+              className="inline-flex items-center gap-1 text-[12px] text-[var(--ink-secondary)]"
+            >
+              <span>{earlyWarning.outlierCount > 0 ? `${earlyWarning.outlierCount} outside` : "All normal"}</span>
+              <ArrowRight className="h-3 w-3" strokeWidth={1.7} />
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-5 gap-2">
+          {earlyWarning.outliers.map((o) => {
+            const iconMap: Record<string, typeof Activity> = {
+              hrv: Activity,
+              rhr: Heart,
+              temp: Thermometer,
+              rr: Wind,
+              spo2: Droplets,
+            };
+            const valStr =
+              o.latest === null
+                ? "—"
+                : o.key === "temp"
+                  ? `${o.latest > 0 ? "+" : ""}${o.latest.toFixed(1)}`
+                  : String(o.latest);
+            return (
+              <MobileVitalCapsule
+                key={o.key}
+                label={o.label}
+                value={valStr}
+                unit={o.unit}
+                zScore={o.zScore}
+                isOutlier={o.isOutlier}
+                icon={iconMap[o.key] ?? Activity}
+              />
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 30-day rolling vital summary cards (Desktop & Tablet) */}
       <section
         aria-label="30-day rolling baseline summary"
-        className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
+        className="hidden grid-cols-2 gap-3 sm:grid sm:gap-4 xl:grid-cols-4"
       >
         <StatCard stats={hrvStats} accent="var(--accent-olive)" />
         <StatCard stats={rhrStats} accent="var(--ink-primary)" />
