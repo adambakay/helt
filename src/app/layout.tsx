@@ -1,20 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { TimeRangeProvider } from "@/components/TimeRangeProvider";
 
-const heltSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const heltSans = localFont({
+  src: "../assets/fonts/DMSans-Variable.woff2",
+  weight: "400 700",
   variable: "--font-helt-sans",
   display: "swap",
 });
 
-const heltMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const heltMono = localFont({
+  src: [
+    { path: "../assets/fonts/IBMPlexMono-400.woff2", weight: "400" },
+    { path: "../assets/fonts/IBMPlexMono-500.woff2", weight: "500" },
+  ],
   variable: "--font-helt-mono",
   display: "swap",
 });
