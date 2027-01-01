@@ -217,23 +217,23 @@ function VitalCapsule({
 
   return (
     <div
-      className="glass-card flex flex-col items-center justify-between rounded-[14px] px-1.5 py-3 sm:rounded-[7px] sm:px-4 sm:py-4"
+      className="flex flex-col items-center justify-between rounded-[14px] border border-[var(--glass-card-border)] bg-[var(--bg-surface)] px-1.5 py-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-3 sm:py-1"
       aria-label={`${label}: ${value} ${unit}`}
     >
-      {/* Desktop label + icon row */}
-      <div className="mb-3 hidden w-full items-center justify-between gap-1.5 sm:flex">
-        <span className="truncate text-[12px] font-medium text-[var(--ink-secondary)]">
-          {label}
-        </span>
+      {/* Desktop label + icon */}
+      <div className="mb-3 hidden items-center justify-center gap-1.5 sm:flex">
         <Icon
           className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]"
           strokeWidth={1.7}
           aria-hidden="true"
         />
+        <span className="truncate text-[12px] font-medium text-[var(--ink-secondary)]">
+          {label}
+        </span>
       </div>
 
       {/* Vertical range bar with glowing dot */}
-      <div className="relative h-[68px] w-2.5 rounded-full bg-[var(--bg-elevated)] sm:h-[76px]">
+      <div className="relative h-[68px] w-2.5 rounded-full bg-[var(--bg-elevated)] sm:h-[72px]">
         {/* Normal central band */}
         <div
           className="absolute inset-x-0 rounded-full opacity-80"
@@ -254,9 +254,9 @@ function VitalCapsule({
         />
       </div>
 
-      <div className="mt-3 text-center tabular-nums sm:mt-3.5">
+      <div className="mt-3 text-center tabular-nums sm:mt-3">
         <div className="flex items-baseline justify-center gap-0.5 sm:gap-1">
-          <span className="text-[13.5px] font-medium leading-none text-[var(--ink-primary)] sm:text-[19px] sm:font-light sm:tracking-[-0.02em]">
+          <span className="text-[13.5px] font-medium leading-none text-[var(--ink-primary)] sm:text-[18px] sm:font-light sm:tracking-[-0.02em]">
             {value}
           </span>
           <span className="hidden text-[11px] leading-none text-[var(--ink-muted)] sm:inline">
@@ -268,7 +268,7 @@ function VitalCapsule({
         </div>
         {zScore !== null && (
           <div
-            className="mt-1.5 hidden text-[11px] leading-none sm:block"
+            className="mt-1 hidden text-[11px] leading-none sm:block"
             style={{ color: isOutlier ? "var(--accent-danger)" : "var(--ink-muted)" }}
           >
             {zScore > 0 ? `+${zScore}` : zScore}σ
@@ -1257,9 +1257,12 @@ export function TrendsDashboard({
         )}
       </section>
 
-      {/* Health Monitor — 5 vertical vital capsules (Phone & Desktop) */}
-      <section aria-label="Health monitor" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Health Monitor — 5 vertical vital capsules (separate capsules on phone, single unified card on desktop) */}
+      <section
+        aria-label="Health monitor"
+        className="space-y-3 sm:space-y-0 sm:rounded-[7px] sm:border sm:border-[var(--glass-card-border)] sm:bg-[var(--bg-surface)] sm:p-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:mb-5 sm:border-b sm:border-[var(--border-subtle)] sm:pb-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <span
               className="h-2 w-2 shrink-0 rounded-full"
@@ -1307,7 +1310,7 @@ export function TrendsDashboard({
           </span>
         </div>
 
-        <div className="grid grid-cols-5 gap-2 sm:gap-3.5">
+        <div className="grid grid-cols-5 gap-2 sm:gap-0 sm:divide-x sm:divide-[var(--border-subtle)]">
           {earlyWarning.outliers.map((o) => {
             const iconMap: Record<string, typeof Activity> = {
               hrv: Activity,
