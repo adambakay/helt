@@ -16,7 +16,6 @@ import {
   Utensils,
   BedDouble,
 } from "lucide-react";
-import { HeltLogoMark } from "@/components/HeltLogo";
 import { useTheme } from "@/components/ThemeProvider";
 
 const NAV_ITEMS = [
@@ -106,9 +105,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-6 md:h-16">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2.5 rounded-[5px] py-1 text-[var(--ink-primary)]"
+            className="flex shrink-0 items-center rounded-[5px] py-1 text-[var(--ink-primary)]"
           >
-            <HeltLogoMark className="h-7 w-7" />
             <span className="text-[14px] font-medium tracking-[0.08em] uppercase text-[var(--ink-primary)]">
               Helt
             </span>
