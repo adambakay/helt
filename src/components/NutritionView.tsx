@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -14,13 +14,17 @@ import {
   YAxis,
 } from "recharts";
 import {
+  Camera,
   Flame,
+  Loader2,
   Plus,
   ScanBarcode,
   Search,
   SlidersHorizontal,
+  Sparkles,
   Trash2,
   Utensils,
+  X,
 } from "lucide-react";
 import { BarcodeScannerModal } from "@/components/BarcodeScannerModal";
 import { DayCalendarPicker, type DayScoreDot } from "@/components/DayCalendarPicker";
@@ -279,6 +283,103 @@ export function NutritionView({
   const [scannerOpen, setScannerOpen] = useState(false);
   const [scanStatus, setScanStatus] = useState<string | null>(null);
   const [foodResults, setFoodResults] = useState<FoodSearchItem[]>([]);
+  const [aiEstimating, setAiEstimating] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+
+  async function resizeImageToDataUrl(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Failed to read photo"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Invalid image"));
+        img.onload = () => {
+          const maxDim = 1024;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return reject(new Error("Canvas unavailable"));
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handlePhotoSelected(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await resizeImageToDataUrl(file);
+      setPhotoPreview(dataUrl);
+      await handleAiEstimate(dataUrl);
+    } catch (err) {
+      setScanStatus(err instanceof Error ? err.message : "Could not process photo");
+    }
+  }
+
+  async function handleAiEstimate(overridePhoto?: string | null) {
+    const photo = overridePhoto !== undefined ? overridePhoto : photoPreview;
+    const promptText = description.trim() || foodQuery.trim();
+    if (!photo && !promptText) {
+      setScanStatus("Describe your meal or attach a photo first");
+      return;
+    }
+    setAiEstimating(true);
+    setScanStatus(photo ? "Analyzing meal photo…" : "Estimating macros with AI…");
+    try {
+      const res = await fetch("/api/food/ai-estimate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: promptText || undefined,
+          imageBase64: photo || undefined,
+          mimeType: "image/jpeg",
+        }),
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        estimate?: {
+          description: string;
+          mealType: MealType;
+          calories: number;
+          proteinG: number;
+          carbsG: number;
+          fatG: number;
+          fiberG: number | null;
+          confidence: string;
+        };
+      };
+      if (!res.ok || !data.estimate) {
+        setScanStatus(data.error ?? "AI estimation failed");
+        return;
+      }
+      const est = data.estimate;
+      setActiveFoodPer100g(null);
+      setDescription(est.description);
+      setMealType(est.mealType);
+      setCalories(String(est.calories));
+      setProteinG(String(est.proteinG));
+      setCarbsG(String(est.carbsG));
+      setFatG(String(est.fatG));
+      setFiberG(est.fiberG);
+      setFoodQuery("");
+      setFoodResults([]);
+      setScanStatus(`AI estimated (${est.confidence} confidence) — review & tap Log meal`);
+    } catch {
+      setScanStatus("Network error during AI estimation");
+    } finally {
+      setAiEstimating(false);
+    }
+  }
 
   function applyFoodSelection(item: FoodSearchItem, gramsOverride?: number) {
     const g = gramsOverride ?? (Number(foodGrams) || 100);
@@ -464,6 +565,7 @@ export function NutritionView({
         setFatG("");
         setFiberG(null);
         setActiveFoodPer100g(null);
+        setPhotoPreview(null);
         setScanStatus(null);
       }
     } finally {
@@ -959,7 +1061,52 @@ export function NutritionView({
               >
                 <ScanBarcode className="h-4 w-4" strokeWidth={1.7} />
               </button>
+              <button
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                disabled={aiEstimating}
+                aria-label="Analyze meal photo with AI"
+                title="Snap or upload meal photo (AI)"
+                className="btn-tactile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-canvas)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] disabled:opacity-50 sm:h-9 sm:w-9"
+              >
+                {aiEstimating ? (
+                  <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.7} />
+                ) : (
+                  <Camera className="h-4 w-4" strokeWidth={1.7} />
+                )}
+              </button>
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoSelected}
+                className="hidden"
+              />
             </div>
+
+            {photoPreview && (
+              <div className="mt-2 flex items-center justify-between gap-2 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1.5">
+                <div className="flex items-center gap-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={photoPreview}
+                    alt="Meal preview"
+                    className="h-9 w-9 rounded-[3px] object-cover"
+                  />
+                  <span className="text-[11px] text-[var(--ink-secondary)]">
+                    Photo attached
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPhotoPreview(null)}
+                  aria-label="Remove meal photo"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
 
             {scanStatus && (
               <div className="mt-1.5 px-1 text-[11px] text-[var(--ink-secondary)]">
@@ -996,15 +1143,31 @@ export function NutritionView({
           </div>
 
           <div className="mt-3 space-y-2.5">
-            <input
-              id="food-desc"
-              type="text"
-              required
-              placeholder="Salmon, quinoa, broccoli, olive oil"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] outline-none focus:border-[var(--border-strong)]"
-            />
+            <div className="flex gap-1.5">
+              <input
+                id="food-desc"
+                type="text"
+                required
+                placeholder="Describe meal (e.g. 200g salmon, rice, broccoli)"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="min-w-0 flex-1 rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] outline-none focus:border-[var(--border-strong)]"
+              />
+              <button
+                type="button"
+                onClick={() => void handleAiEstimate()}
+                disabled={aiEstimating || (!description.trim() && !foodQuery.trim() && !photoPreview)}
+                title="Estimate kcal & macros from text or photo with AI"
+                className="btn-tactile inline-flex shrink-0 items-center gap-1.5 rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-cream)] px-3 text-[12px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] disabled:opacity-40"
+              >
+                {aiEstimating ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 text-[#a898ff]" strokeWidth={1.7} />
+                )}
+                <span>AI</span>
+              </button>
+            </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <select
