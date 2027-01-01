@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: helt
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-helt_dev_password}
+      POSTGRES_DB: helt
+    volumes:
+      - helt_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U helt -d helt"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgres://helt:${POSTGRES_PASSWORD:-helt_dev_password}@postgres:5432/helt
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      APP_PASSWORD: ${APP_PASSWORD:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      MCP_API_KEY: ${MCP_API_KEY:-}
+      CRON_SECRET: ${CRON_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      HEVY_API_KEY: ${HEVY_API_KEY:-}
+      USDA_FDC_API_KEY: ${USDA_FDC_API_KEY:-DEMO_KEY}
+
+volumes:
+  helt_pgdata:

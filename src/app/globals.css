@@ -1,0 +1,360 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ═══════════════════════════════════════════════════════════════
+   Helt Design System
+   - Monochrome precision: flat near-black panels on #050505 (dark)
+     and cool crisp white panels on #f4f5f7 (light).
+   - Concentric sharp radii: 7px panels, 5px controls, 4px pills, 10px overlays.
+   - Single Geist Sans + Geist Mono family with global tabular-nums.
+   - Semantic data colours only where encoding data.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Light Theme — Cool crisp #f4f5f7 ground, #ffffff panels */
+  --bg-canvas: #f4f5f7;
+  --bg-surface: #ffffff;
+  --bg-cream: #fafbfc;
+  --bg-elevated: #e9ebef;
+  --bg-hover: rgba(24, 26, 30, 0.045);
+
+  --border-line: rgba(24, 26, 30, 0.11);
+  --border-strong: rgba(24, 26, 30, 0.24);
+  --border-subtle: rgba(24, 26, 30, 0.07);
+
+  --ink-primary: #181a1e;
+  --ink-secondary: rgba(24, 26, 30, 0.74);
+  --ink-muted: rgba(24, 26, 30, 0.56);
+
+  --cta-bg: #181a1e;
+  --cta-bg-hover: #2a2d34;
+  --cta-text: #f4f5f7;
+
+  /* Data semantic colours (Helt light palette) */
+  --accent-olive: #01827d;
+  --accent-mustard: #b45309;
+  --accent-indigo: #2563eb;
+  --accent-danger: #d94040;
+  --accent-olive-soft: rgba(1, 130, 125, 0.12);
+  --accent-danger-soft: rgba(217, 64, 64, 0.12);
+
+  /* Chart colours (Helt light ring) */
+  --chart-1: #2563eb;
+  --chart-2: #7c3aed;
+  --chart-3: #be185d;
+  --chart-4: #8f6b02;
+  --chart-5: #01827d;
+  --chart-6: #c2410c;
+  --chart-grid: rgba(24, 26, 30, 0.1);
+  --chart-band: rgba(24, 26, 30, 0.12);
+  --chart-dot: rgba(24, 26, 30, 0.45);
+  --chart-deep-sleep: #2563eb;
+  --chart-rem-sleep: #7c3aed;
+  --chart-light-sleep: #94a3b8;
+  --chart-steps: #181a1e;
+
+  /* Surface & panel geometry */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 5px;
+  --radius-xl: 7px;
+  --radius-2xl: 10px;
+
+  --glass-nav-bg: #f4f5f7;
+  --glass-card-bg: #ffffff;
+  --glass-card-light: linear-gradient(180deg, #fdfdfd, transparent 100px);
+  --glass-card-border: rgba(24, 26, 30, 0.11);
+  --glass-card-border-hover: rgba(24, 26, 30, 0.24);
+  --glass-highlight: rgba(255, 255, 255, 0.95);
+  --glass-card-shadow:
+    0 1px 2px rgba(24, 26, 30, 0.025),
+    0 8px 18px -13px rgba(24, 26, 30, 0.2);
+  --glass-card-shadow-hover:
+    0 1px 3px rgba(24, 26, 30, 0.05),
+    0 10px 22px -12px rgba(24, 26, 30, 0.24);
+  --glass-pill-track: #e9ebef;
+  --glass-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+  --focus-ring: rgba(24, 26, 30, 0.24);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-swap: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  /* Dark Theme — Helt #050505 ground, #090909 panels, #111111 raised */
+  color-scheme: dark;
+  --bg-canvas: #050505;
+  --bg-surface: #090909;
+  --bg-cream: #070707;
+  --bg-elevated: #111111;
+  --bg-hover: rgba(236, 236, 236, 0.065);
+
+  --border-line: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+
+  --ink-primary: #ececec;
+  --ink-secondary: rgba(236, 236, 236, 0.78);
+  --ink-muted: rgba(236, 236, 236, 0.56);
+
+  --cta-bg: #ececec;
+  --cta-bg-hover: #ffffff;
+  --cta-text: #050505;
+
+  /* Data semantic colours (Helt dark palette) */
+  --accent-olive: #22a176;
+  --accent-mustard: #d9ae51;
+  --accent-indigo: #7c96d6;
+  --accent-danger: #ec4f4b;
+  --accent-olive-soft: rgba(34, 161, 118, 0.18);
+  --accent-danger-soft: rgba(236, 79, 75, 0.18);
+
+  /* Chart colours (Helt dark pastel ring: periwinkle, lavender, sand, sky, sage, orange) */
+  --chart-1: #7c96d6;
+  --chart-2: #ac9fed;
+  --chart-3: #d8bb88;
+  --chart-4: #4cb5f7;
+  --chart-5: #47b285;
+  --chart-6: #eb8229;
+  --chart-grid: rgba(255, 255, 255, 0.07);
+  --chart-band: rgba(255, 255, 255, 0.14);
+  --chart-dot: rgba(236, 236, 236, 0.48);
+  --chart-deep-sleep: #7c96d6;
+  --chart-rem-sleep: #ac9fed;
+  --chart-light-sleep: #3d4452;
+  --chart-steps: #d8bb88;
+
+  /* Flat panels: no drop shadow, only subtle top-edge hairline */
+  --glass-nav-bg: #050505;
+  --glass-card-bg: #090909;
+  --glass-card-light: none;
+  --glass-card-border: rgba(255, 255, 255, 0.08);
+  --glass-card-border-hover: rgba(255, 255, 255, 0.15);
+  --glass-highlight: rgba(255, 255, 255, 0.03);
+  --glass-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --glass-card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  --glass-pill-track: #111111;
+  --glass-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  --focus-ring: rgba(236, 236, 236, 0.28);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  padding: 0;
+}
+
+::selection {
+  background-color: rgba(124, 150, 214, 0.26);
+  color: var(--ink-primary);
+}
+
+.font-mono {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-block-start: 4.5rem;
+  overscroll-behavior-y: none;
+}
+
+body {
+  overscroll-behavior-y: none;
+  overflow-x: clip;
+}
+
+button,
+a,
+[role="button"],
+select {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"],
+nav a {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Prevent iOS Safari auto-zoom on form fields without disabling user zoom */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Typography utilities matching Helt */
+@utility page-title {
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility eyebrow {
+  font-size: 11px;
+  line-height: 1rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Chrome Navigation Bar — flat ground + 1px hairline */
+.glass-nav {
+  background: var(--glass-nav-bg);
+  border-bottom: 1px solid var(--border-line);
+  box-shadow: 0 1px 0 var(--glass-highlight);
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Mobile Bottom Tab Bar */
+.glass-bottom-nav {
+  background: var(--glass-nav-bg);
+  border-top: 1px solid var(--border-line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Primary Panel Surface — sits one step above page, reads by its rule */
+.glass-card {
+  position: relative;
+  background-color: var(--glass-card-bg);
+  background-image: var(--glass-card-light);
+  border: 1px solid var(--glass-card-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-card-shadow);
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+
+/* Floating Popover / Dropdown — lifted #111111 surface, 10px radius */
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.glass-popover {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-2xl);
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 var(--glass-highlight);
+  animation: popover-in 150ms var(--ease-out) both;
+}
+
+/* Recessed Control Track / Active Surface */
+.glass-pill-track {
+  background-color: var(--glass-pill-track);
+  border: 1px solid var(--glass-card-border);
+  box-shadow: var(--glass-pill-shadow);
+}
+
+/* Tactile button press feedback */
+.btn-tactile {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms var(--ease-swap),
+    border-color 150ms var(--ease-swap),
+    color 150ms var(--ease-swap),
+    box-shadow 160ms var(--ease-swap);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-card-interactive:hover {
+    background-color: var(--bg-elevated);
+    border-color: var(--glass-card-border-hover);
+    box-shadow: var(--glass-card-shadow-hover);
+  }
+
+  .row-hover:hover {
+    background-color: var(--bg-hover);
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .btn-tactile,
+  .btn-tactile:active:not(:disabled),
+  .glass-card,
+  .glass-popover {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Subtle theme-aware scrollbar matching Helt */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(236, 236, 236, 0.2) transparent;
+}
+
+:root:not(.dark) * {
+  scrollbar-color: rgba(24, 26, 30, 0.2) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(236, 236, 236, 0.2);
+  border-radius: var(--radius-md);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+:root:not(.dark) ::-webkit-scrollbar-thumb {
+  background: rgba(24, 26, 30, 0.2);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(236, 236, 236, 0.34);
+  background-clip: padding-box;
+}
+:root:not(.dark) ::-webkit-scrollbar-thumb:hover {
+  background: rgba(24, 26, 30, 0.34);
+  background-clip: padding-box;
+}
