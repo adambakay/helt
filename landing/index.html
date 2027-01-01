@@ -12,7 +12,7 @@
   </script>
   <title>Helt</title>
   <meta name="description" content="Self-hostable personal health OS — vitals, sleep, workouts, nutrition, N-of-1 adaptive analytics, Ageing, and built-in MCP server. Free for personal use." />
-  <meta name="theme-color" content="#050505" />
+  <meta name="theme-color" content="#060709" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="canonical" href="https://helt.dev/" />
@@ -22,49 +22,51 @@
   <meta property="og:description" content="Vitals, sleep, workouts, nutrition, N-of-1 analytics, and built-in MCP server. Bring your own wearables and own 100% of your data." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --fg: 236, 236, 236;
-      --ink: #050505;
-      --panel: #090909;
-      --raised: #111111;
+      --fg: 240, 242, 245;
+      --ink: #060709;
+      --panel: #0d0f13;
+      --raised: #151820;
       --rule: rgba(255, 255, 255, 0.08);
-      --edge: rgba(255, 255, 255, 0.15);
-      --highlight: rgba(255, 255, 255, 0.035);
+      --edge: rgba(255, 255, 255, 0.16);
+      --highlight: rgba(255, 255, 255, 0.04);
       --text: rgb(var(--fg));
-      --text-2: rgba(var(--fg), 0.74);
-      --text-3: rgba(var(--fg), 0.52);
-      --cta-bg: #ececec;
-      --cta-text: #050505;
+      --text-2: rgba(var(--fg), 0.76);
+      --text-3: rgba(var(--fg), 0.56);
+      --cta-bg: #f0f2f5;
+      --cta-text: #060709;
       --pos: #22a176;
       --pos-soft: rgba(34, 161, 118, 0.16);
       --accent: #7c96d6;
       --accent-2: #ac9fed;
       --warn: #d9ae51;
-      --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
-      --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --focus: rgba(240, 242, 245, 0.35);
+      --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     :root[data-theme="light"] {
-      --fg: 24, 26, 30;
+      --fg: 20, 23, 28;
       --ink: #f4f5f7;
       --panel: #ffffff;
-      --raised: #e9ebef;
-      --rule: rgba(24, 26, 30, 0.11);
-      --edge: rgba(24, 26, 30, 0.22);
+      --raised: #e9ecf0;
+      --rule: rgba(20, 23, 28, 0.11);
+      --edge: rgba(20, 23, 28, 0.22);
       --highlight: rgba(255, 255, 255, 0.9);
       --text-2: rgba(var(--fg), 0.74);
       --text-3: rgba(var(--fg), 0.58);
-      --cta-bg: #181a1e;
+      --cta-bg: #14171c;
       --cta-text: #f4f5f7;
       --pos: #01827d;
       --pos-soft: rgba(1, 130, 125, 0.12);
       --accent: #2563eb;
       --accent-2: #7c3aed;
       --warn: #b45309;
+      --focus: rgba(20, 23, 28, 0.28);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -73,11 +75,20 @@
       font-family: var(--sans);
       background: var(--ink);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
+      caret-color: var(--pos);
     }
-    a { color: inherit; text-decoration: none; }
+    ::selection {
+      background: color-mix(in oklab, var(--pos) 28%, transparent);
+      color: var(--text);
+    }
+    a { color: inherit; text-decoration: none; text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--focus);
+    }
 
     .container {
       max-width: 1120px;
@@ -152,32 +163,26 @@
     }
 
     /* Typography */
-    .eyebrow {
-      font-size: 11px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-3);
-    }
     h1 {
-      font-size: clamp(2rem, 4.6vw, 3.35rem);
-      font-weight: 500;
-      letter-spacing: -0.03em;
-      line-height: 1.08;
+      font-size: clamp(2.15rem, 4.6vw, 3.45rem);
+      font-weight: 600;
+      letter-spacing: -0.032em;
+      line-height: 1.07;
       text-wrap: balance;
-      max-width: 760px;
+      max-width: 780px;
     }
     h2 {
-      font-size: clamp(1.35rem, 2.4vw, 1.75rem);
-      font-weight: 500;
-      letter-spacing: -0.025em;
+      font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+      font-weight: 600;
+      letter-spacing: -0.026em;
       line-height: 1.15;
+      text-wrap: balance;
     }
     .lede {
       font-size: 16px;
-      line-height: 1.6;
+      line-height: 1.62;
       color: var(--text-2);
-      max-width: 600px;
+      max-width: 620px;
     }
 
     /* Buttons */
@@ -305,7 +310,7 @@
     }
     .preview-hl:last-child { border-right: none; }
     .preview-hl-k {
-      font-size: 10.5px;
+      font-size: 11px;
       font-family: var(--mono);
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -354,21 +359,22 @@
       border-color: var(--edge);
       background: var(--raised);
     }
-    .card-num {
+    .card-domain {
       font-family: var(--mono);
       font-size: 11px;
+      letter-spacing: 0.04em;
       color: var(--text-3);
+      margin-bottom: 10px;
     }
     .card h3 {
-      margin-top: 10px;
-      font-size: 15px;
-      font-weight: 500;
-      letter-spacing: -0.01em;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.014em;
     }
     .card p {
       margin-top: 8px;
-      font-size: 13.5px;
-      line-height: 1.55;
+      font-size: 14px;
+      line-height: 1.58;
       color: var(--text-2);
     }
     .tags {
@@ -378,12 +384,12 @@
       gap: 6px;
     }
     .tag {
-      font-size: 11px;
+      font-size: 11.5px;
       font-family: var(--mono);
       color: var(--text-2);
       border: 1px solid var(--rule);
       background: var(--ink);
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 4px;
     }
 
@@ -397,17 +403,17 @@
       border-radius: 7px;
       border: 1px solid var(--rule);
       background: var(--panel);
-      padding: 12px 14px;
+      padding: 13px 15px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
     .device-name {
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 500;
     }
     .device-mode {
-      font-size: 11px;
+      font-size: 12px;
       font-family: var(--mono);
       color: var(--text-3);
     }
@@ -487,10 +493,9 @@
   <main>
     <section class="hero">
       <div class="container">
-        <div class="eyebrow">Open-source personal health OS · peer-reviewed science</div>
         <h1>Your vitals, sleep, workouts, and nutrition in one place.</h1>
         <p class="lede">
-          Every score, baseline, and adaptive model is built on peer-reviewed sports science and clinical research — with 100% open-source formulas you can inspect, self-host, and query over MCP.
+          An open-source personal health OS built on peer-reviewed sports science and clinical research — with 100% open formulas you can inspect, self-host, and query over MCP.
         </p>
         <div class="btn-row">
           <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer" class="btn-primary">
@@ -534,7 +539,6 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="eyebrow">What it tracks</div>
             <h2>Transparent metrics, zero black-box scores.</h2>
           </div>
           <a href="/docs" class="btn-secondary">
@@ -544,42 +548,36 @@
 
         <div class="feature-grid">
           <div class="card">
-            <div class="card-num">01</div>
             <h3>Overview &amp; Daily Scores</h3>
             <p>Sleep, Recovery, and Strain computed from published formulas with expandable drivers, day calendar history, recovery modalities, and auto-expiring status.</p>
             <div class="tags"><span class="tag">Sleep</span><span class="tag">Recovery</span><span class="tag">Strain</span><span class="tag">Status</span></div>
           </div>
 
           <div class="card">
-            <div class="card-num">02</div>
             <h3>Health &amp; N-of-1 Models</h3>
             <p>30D to ALL trends with p10–p90 baselines plus personal Recovery Drivers (Ridge), Multivariate Anomaly Detection (Mahalanobis), and Banister fatigue modeling.</p>
             <div class="tags"><span class="tag">HRV</span><span class="tag">RHR</span><span class="tag">Skin temp</span><span class="tag">SpO2</span><span class="tag">Weight</span></div>
           </div>
 
           <div class="card">
-            <div class="card-num">03</div>
             <h3>Sleep Architecture</h3>
             <p>Deep, REM, Light, and Awake breakdowns, efficiency, bedtime and wake consistency, and dynamic sleep need derived from your recovery history.</p>
             <div class="tags"><span class="tag">Stages</span><span class="tag">Consistency</span><span class="tag">Adaptive need</span></div>
           </div>
 
           <div class="card">
-            <div class="card-num">04</div>
             <h3>Fitness &amp; Progression</h3>
             <p>Strength progressive overload next-session targets, custom 5-zone HR calibration, workout HR timelines, km splits, and per-session anatomical muscle maps.</p>
             <div class="tags"><span class="tag">e1RM</span><span class="tag">HR zones</span><span class="tag">Splits</span><span class="tag">Muscles</span></div>
           </div>
 
           <div class="card">
-            <div class="card-num">05</div>
             <h3>Nutrition &amp; Food Quality</h3>
             <p>AHEI-2010 food quality radial score (0–100), Macro Dot Matrix, Net Energy vs. Adaptive TDEE, USDA + Open Food Facts search, and mobile barcode scanner.</p>
             <div class="tags"><span class="tag">AHEI-2010</span><span class="tag">USDA 400k+</span><span class="tag">Barcode</span></div>
           </div>
 
           <div class="card">
-            <div class="card-num">06</div>
             <h3>Ageing &amp; Built-in MCP</h3>
             <p>Weekly Health Age and Pace of Aging alongside a Streamable HTTP MCP server so Claude, ChatGPT, or Codex can analyze trends and log meals 24/7.</p>
             <div class="tags"><span class="tag">Health Age</span><span class="tag">/api/mcp</span><span class="tag">Mobile ready</span></div>
@@ -592,7 +590,6 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="eyebrow">Peer-reviewed science · N-of-1 machine learning</div>
             <h2>Every formula is cited, inspectable, and adapts to your habits.</h2>
             <p class="lede" style="margin-top:10px;font-size:15px;">
               Built on published clinical and sports-science research, Helt also runs longitudinal N-of-1 machine learning on your own history — learning how your sleep, training load, bedtime consistency, and nutrition affect your body over time, privately on your own database.
@@ -605,42 +602,42 @@
 
         <div class="feature-grid">
           <div class="card">
-            <div class="card-num">HRV &amp; RECOVERY</div>
+            <div class="card-domain">HRV &amp; RECOVERY</div>
             <h3>Plews &amp; Altini ln(RMSSD) SWC</h3>
             <p>60-day rolling log-transformed RMSSD smallest worthwhile change (±0.5 SD) combined with acute resting HR, temperature, respiratory, and SpO2 z-scores.</p>
             <div class="tags"><span class="tag">Plews et al. 2013</span><span class="tag">analytics.ts</span></div>
           </div>
 
           <div class="card">
-            <div class="card-num">EARLY WARNING</div>
+            <div class="card-domain">EARLY WARNING</div>
             <h3>Mahalanobis &amp; Stanford NightSignal</h3>
             <p>Regularized Ledoit-Wolf covariance distance across 5 overnight vitals paired with multi-night elevated RHR persistence flags physiological strain and illness early.</p>
             <div class="tags"><span class="tag">Mishra et al. 2020</span><span class="tag">TemPredict 2020</span></div>
           </div>
 
           <div class="card">
-            <div class="card-num">STRAIN &amp; BALANCE</div>
+            <div class="card-domain">STRAIN &amp; BALANCE</div>
             <h3>TRIMP · EWMA ACWR · Polarized / Pyramidal</h3>
             <p>Cardio HR-zone TRIMP and strength INOL paired with Banister fatigue decay, 7d:28d EWMA workload ratio, and polarized vs. pyramidal cardio intensity balance.</p>
             <div class="tags"><span class="tag">Oliveira et al. 2024</span><span class="tag">Williams et al. 2017</span></div>
           </div>
 
           <div class="card">
-            <div class="card-num">SLEEP &amp; AGEING</div>
+            <div class="card-domain">SLEEP &amp; AGEING</div>
             <h3>Sleep Regularity (SRI) &amp; Health Age</h3>
             <p>Sleep Regularity Index (0–100) and social jetlag alongside weekly Health Age grounded in 20.9M-person VO2 max longevity reviews and UK Biobank cohorts.</p>
             <div class="tags"><span class="tag">Windred et al. 2024</span><span class="tag">Lang et al. 2024</span><span class="tag">Angadi et al. 2025</span></div>
           </div>
 
           <div class="card">
-            <div class="card-num">FOOD QUALITY</div>
+            <div class="card-domain">FOOD QUALITY</div>
             <h3>AHEI-2010 · Ultra-Processed · Protein · Fiber</h3>
             <p>Diet quality scoring (#1 dietary pattern for healthy aging in 2025) with ultra-processed food penalties, body-weight protein targets (≥1.6 g/kg), and the 30g daily fiber floor.</p>
             <div class="tags"><span class="tag">Tessier et al. 2025</span><span class="tag">Lane et al. 2024</span><span class="tag">Morton 2018</span></div>
           </div>
 
           <div class="card">
-            <div class="card-num">ENERGY &amp; DRIVERS</div>
+            <div class="card-domain">ENERGY &amp; DRIVERS</div>
             <h3>Hall Energy Balance &amp; Ridge</h3>
             <p>Adaptive TDEE estimated from Kalman-smoothed weight trends and logged intake, alongside Bayesian-shrunk Ridge regression to learn your personal recovery drivers.</p>
             <div class="tags"><span class="tag">Hall et al. 2011</span><span class="tag">ml-engine.ts</span></div>
@@ -653,7 +650,6 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="eyebrow">Bring your own hardware</div>
             <h2>Multi-device sync with automatic deduplication.</h2>
           </div>
         </div>
@@ -679,8 +675,7 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="eyebrow">Self-host in 60 seconds</div>
-            <h2>Run locally or on any cloud host.</h2>
+            <h2>Self-host locally or on any cloud host.</h2>
           </div>
         </div>
 

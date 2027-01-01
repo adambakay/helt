@@ -163,7 +163,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
   return (
     <div className="space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[32px] font-light tracking-[-0.025em] text-[var(--ink-primary)]">
+        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
           Sleep
         </h1>
 
@@ -213,7 +213,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
             </span>
             {analytics.sleepRegularityIndex !== null && (
               <span
-                className={`rounded-[4px] px-1.5 py-0.5 text-[10px] font-medium ${
+                className={`rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium ${
                   analytics.sleepRegularityIndex >= 80
                     ? "bg-[var(--accent-olive-soft)] text-[var(--accent-olive)]"
                     : analytics.sleepRegularityIndex >= 65

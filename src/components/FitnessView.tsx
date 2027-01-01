@@ -444,7 +444,7 @@ export function FitnessView({
   return (
     <div className="space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[32px] font-light tracking-[-0.025em] text-[var(--ink-primary)]">
+        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
           Fitness
         </h1>
 
@@ -987,12 +987,12 @@ export function FitnessView({
                       {item.headline}
                     </span>
                     {item.status === "stalled" && (
-                      <span className="rounded-full bg-[var(--accent-mustard)]/15 px-2 py-0.5 text-[10px] font-medium text-[var(--accent-mustard)]">
+                      <span className="rounded-full bg-[var(--accent-mustard)]/15 px-2 py-0.5 text-[11px] font-medium text-[var(--accent-mustard)]">
                         Stalled · {item.stalledSessions}×
                       </span>
                     )}
                     {item.status === "progressing" && (
-                      <span className="rounded-full bg-[var(--accent-olive-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--accent-olive)]">
+                      <span className="rounded-full bg-[var(--accent-olive-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-olive)]">
                         Up
                       </span>
                     )}

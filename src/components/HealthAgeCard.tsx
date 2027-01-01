@@ -169,7 +169,7 @@ export function HealthAgeCard({
                 style={{ left: `${markerPct}%` }}
               />
             </div>
-            <div className="mt-1.5 flex items-center justify-between text-[10px] tabular-nums text-[var(--ink-muted)]">
+            <div className="mt-1.5 flex items-center justify-between text-[11px] tabular-nums text-[var(--ink-muted)]">
               <span>-8 yrs</span>
               <span>Chronological</span>
               <span>+8 yrs</span>

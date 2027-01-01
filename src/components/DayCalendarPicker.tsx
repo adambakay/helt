@@ -185,7 +185,7 @@ export function DayCalendarPicker({
             </button>
           </div>
 
-          <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-[var(--ink-muted)]">
+          <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-[var(--ink-muted)]">
             {WEEKDAYS.map((w) => (
               <span key={w} className="py-1">
                 {w}

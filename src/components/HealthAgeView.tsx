@@ -58,7 +58,7 @@ function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
     <div className="glass-card rounded-[7px] px-3.5 py-3 sm:px-4 sm:py-3.5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="truncate text-[10.5px] font-medium tracking-[0.06em] uppercase text-[var(--ink-secondary)]">
+          <div className="truncate text-[11px] font-medium tracking-[0.06em] uppercase text-[var(--ink-secondary)]">
             {metric.label}
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-2.5 text-[11.5px] tabular-nums">
@@ -203,7 +203,7 @@ export function HealthAgeView({
     <div className="space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-baseline gap-3">
-          <h1 className="text-[32px] font-light tracking-[-0.025em] text-[var(--ink-primary)]">
+          <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
             Ageing
           </h1>
           <span className="text-[12px] tabular-nums text-[var(--ink-muted)]">
@@ -314,7 +314,7 @@ export function HealthAgeView({
               <span className="text-[36px] font-light leading-none tabular-nums tracking-[-0.03em] text-[var(--ink-primary)]">
                 {summary.healthAge.toFixed(1)}
               </span>
-              <span className="mt-1.5 text-[10px] font-medium tracking-[0.12em] uppercase text-[var(--ink-secondary)]">
+              <span className="mt-1.5 text-[11px] font-medium tracking-[0.1em] uppercase text-[var(--ink-secondary)]">
                 Health Age
               </span>
             </div>

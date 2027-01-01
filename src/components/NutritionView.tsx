@@ -117,7 +117,7 @@ function NutritionQualityGauge({
             {tierLabel}
           </span>
           {avg21d !== null && (
-            <span className="mt-1 text-[10px] tabular-nums text-[var(--ink-muted)]">
+            <span className="mt-1 text-[11px] tabular-nums text-[var(--ink-muted)]">
               21d avg {avg21d}
             </span>
           )}
@@ -174,7 +174,7 @@ function MacroDotMatrix({
         <div className="text-[14px] font-medium leading-tight text-[var(--ink-primary)] sm:text-[16px]">
           {mode === "g" ? `${round1(valueG)}g` : `${pctOfCalories}%`}
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-1 text-[10.5px] sm:text-[11px]">
+        <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-1 text-[11px]">
           <span style={{ color }}>{label}</span>
           <span className="text-[var(--ink-muted)]">
             {remaining >= 0 ? `${remaining}g left` : `+${Math.abs(remaining)}g`}
@@ -588,7 +588,7 @@ export function NutritionView({
   return (
     <div className="space-y-6 sm:space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[32px] font-light tracking-[-0.025em] text-[var(--ink-primary)]">
+        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
           Nutrition
         </h1>
 
@@ -842,7 +842,7 @@ export function NutritionView({
                   style={{ left: `${netEnergyMarkerPct}%` }}
                 />
               </div>
-              <div className="mt-1.5 flex items-center justify-between text-[10px] tabular-nums text-[var(--ink-muted)]">
+              <div className="mt-1.5 flex items-center justify-between text-[11px] tabular-nums text-[var(--ink-muted)]">
                 <span>-1.2k</span>
                 <span>0</span>
                 <span>+1.2k</span>

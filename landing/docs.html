@@ -12,53 +12,55 @@
   </script>
   <title>Helt Docs</title>
   <meta name="description" content="Complete documentation for Helt: how every score, peer-reviewed formula, N-of-1 ML model, wearable connector, MCP tool, and self-hosted deployment works." />
-  <meta name="theme-color" content="#050505" />
+  <meta name="theme-color" content="#060709" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="canonical" href="https://helt.dev/docs" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --fg: 236, 236, 236;
-      --ink: #050505;
-      --panel: #090909;
-      --raised: #111111;
+      --fg: 240, 242, 245;
+      --ink: #060709;
+      --panel: #0d0f13;
+      --raised: #151820;
       --rule: rgba(255, 255, 255, 0.08);
-      --edge: rgba(255, 255, 255, 0.15);
-      --highlight: rgba(255, 255, 255, 0.035);
+      --edge: rgba(255, 255, 255, 0.16);
+      --highlight: rgba(255, 255, 255, 0.04);
       --text: rgb(var(--fg));
-      --text-2: rgba(var(--fg), 0.74);
-      --text-3: rgba(var(--fg), 0.52);
-      --cta-bg: #ececec;
-      --cta-text: #050505;
+      --text-2: rgba(var(--fg), 0.76);
+      --text-3: rgba(var(--fg), 0.56);
+      --cta-bg: #f0f2f5;
+      --cta-text: #060709;
       --pos: #22a176;
       --pos-soft: rgba(34, 161, 118, 0.14);
       --accent: #7c96d6;
       --warn: #d9ae51;
-      --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
-      --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --focus: rgba(240, 242, 245, 0.35);
+      --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     :root[data-theme="light"] {
-      --fg: 24, 26, 30;
+      --fg: 20, 23, 28;
       --ink: #f4f5f7;
       --panel: #ffffff;
-      --raised: #e9ebef;
-      --rule: rgba(24, 26, 30, 0.11);
-      --edge: rgba(24, 26, 30, 0.22);
+      --raised: #e9ecf0;
+      --rule: rgba(20, 23, 28, 0.11);
+      --edge: rgba(20, 23, 28, 0.22);
       --highlight: rgba(255, 255, 255, 0.9);
       --text-2: rgba(var(--fg), 0.74);
       --text-3: rgba(var(--fg), 0.58);
-      --cta-bg: #181a1e;
+      --cta-bg: #14171c;
       --cta-text: #f4f5f7;
       --pos: #01827d;
       --pos-soft: rgba(1, 130, 125, 0.12);
       --accent: #2563eb;
       --warn: #b45309;
+      --focus: rgba(20, 23, 28, 0.28);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -67,11 +69,20 @@
       font-family: var(--sans);
       background: var(--ink);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.62;
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
+      caret-color: var(--pos);
     }
-    a { color: inherit; text-decoration: none; }
+    ::selection {
+      background: color-mix(in oklab, var(--pos) 28%, transparent);
+      color: var(--text);
+    }
+    a { color: inherit; text-decoration: none; text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--focus);
+    }
 
     .container {
       max-width: 1120px;
@@ -166,9 +177,9 @@
     }
     .toc-label {
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11.5px;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       color: var(--text-3);
       margin-bottom: 6px;
     }
@@ -203,20 +214,12 @@
     }
 
     /* Content */
-    .eyebrow {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-3);
-    }
     .docs-content h1 {
-      margin-top: 10px;
-      font-size: clamp(1.85rem, 3.8vw, 2.6rem);
-      font-weight: 500;
-      letter-spacing: -0.03em;
+      font-size: clamp(1.95rem, 3.8vw, 2.7rem);
+      font-weight: 600;
+      letter-spacing: -0.032em;
       line-height: 1.1;
+      text-wrap: balance;
     }
     .docs-content .lede {
       margin-top: 14px;
@@ -291,11 +294,11 @@
     }
     .badge {
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11.5px;
       color: var(--text-3);
       border: 1px solid var(--rule);
       background: var(--ink);
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 4px;
       white-space: nowrap;
     }
@@ -368,6 +371,7 @@
     /* Tables */
     .table-wrap {
       margin-top: 14px;
+      padding: 6px 12px;
       border-radius: 7px;
       border: 1px solid var(--rule);
       background: var(--panel);
@@ -376,21 +380,21 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 13.5px;
     }
     th, td {
       text-align: left;
-      padding: 10px 14px;
+      padding: 11px 12px;
       border-bottom: 1px solid var(--rule);
       vertical-align: top;
     }
     th {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 11.5px;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-3);
-      background: var(--ink);
+      background: transparent;
     }
     tr:last-child td { border-bottom: none; }
     td { color: var(--text-2); }
@@ -491,7 +495,6 @@
           <a href="#self-host">Self-Host</a>
         </div>
 
-        <div class="eyebrow">Documentation</div>
         <h1>How Helt works under the hood.</h1>
         <p class="lede">
           Every score, baseline, adaptive model, wearable connector, and MCP endpoint in Helt is open source. This guide explains what each screen shows, how every metric is calculated, which peer-reviewed papers it comes from, and how to run your own private instance.
@@ -499,7 +502,6 @@
 
         <!-- 1. ARCHITECTURE -->
         <section id="overview" class="doc-section">
-          <div class="eyebrow">01 · Architecture</div>
           <h2>Self-hosted, single-owner, zero telemetry</h2>
           <p>
             Helt is a full-stack <strong>Next.js 15</strong> application backed by <strong>PostgreSQL</strong>. It runs on your own laptop, home server, or any cloud container host. No data leaves your database unless you explicitly connect a wearable API or query your own MCP endpoint.
@@ -518,7 +520,6 @@
 
         <!-- 2. PAGES -->
         <section id="pages" class="doc-section">
-          <div class="eyebrow">02 · Interface guide</div>
           <h2>How to use each tab</h2>
           <p>All time-series pages share a unified lookback window (<code class="inline">30D · 90D · 180D · ALL</code>) so switching between Health, Sleep, and Fitness keeps your exact timeframe in view.</p>
           <div class="table-wrap">
@@ -569,7 +570,6 @@
 
         <!-- 3. SLEEP -->
         <section id="sleep-metrics" class="doc-section">
-          <div class="eyebrow">03 · Sleep science</div>
           <h2>Sleep score, Sleep Regularity Index (SRI) &amp; Social Jetlag</h2>
 
           <div class="formula-card">
@@ -590,7 +590,6 @@ SocialJetlag = |median_midpoint(Sat–Sun) − median_midpoint(Mon–Fri)|</div>
 
         <!-- 4. RECOVERY -->
         <section id="recovery-metrics" class="doc-section">
-          <div class="eyebrow">04 · Autonomic recovery &amp; early warning</div>
           <h2>Recovery score, Mahalanobis Dₘ &amp; Stanford NightSignal</h2>
 
           <div class="formula-card">
@@ -612,7 +611,6 @@ Alert = consecutive_elevated_nights ≥ 2   |   Watch = 1 night</div>
 
         <!-- 5. STRAIN & TRAINING BALANCE -->
         <section id="strain-metrics" class="doc-section">
-          <div class="eyebrow">05 · Load &amp; training science</div>
           <h2>Daily Strain, EWMA Workload Ratio (ACWR) &amp; Seiler 80/20</h2>
 
           <div class="formula-card">
@@ -643,7 +641,6 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
 
         <!-- 6. NUTRITION -->
         <section id="nutrition-metrics" class="doc-section">
-          <div class="eyebrow">06 · Nutrition science</div>
           <h2>AHEI-2010 Food Quality, Protein g/kg &amp; Daily Fiber Floor</h2>
 
           <div class="formula-card">
@@ -662,7 +659,6 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
 
         <!-- 7. AGEING -->
         <section id="ageing-metrics" class="doc-section">
-          <div class="eyebrow">07 · Longevity</div>
           <h2>Health Age &amp; Pace of Aging</h2>
           <p>
             Updated once per week to filter out daily noise, <strong>Health Age</strong> estimates your biological age relative to your chronological age using 9 transparent contributors: <strong>VO2 max</strong>, <strong>Resting HR</strong>, <strong>Age-normed HRV</strong>, <strong>Sleep duration</strong>, <strong>Sleep consistency</strong>, <strong>Daily steps</strong>, <strong>Weekly Z1–Z3 volume</strong>, <strong>Weekly Z4–Z5 volume</strong>, and <strong>Strength training</strong>.
@@ -675,7 +671,6 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
 
         <!-- 8. ML MODELS -->
         <section id="ml-models" class="doc-section">
-          <div class="eyebrow">08 · Adaptive intelligence</div>
           <h2>N-of-1 machine learning that learns your habits</h2>
           <p>
             Population averages only go so far. Helt runs four lightweight, interpretable <strong>N-of-1 machine learning models</strong> directly on your own PostgreSQL history in <code class="inline">src/lib/ml-engine.ts</code>. Every model uses shrinkage priors so it works gracefully from week one and becomes increasingly personalized over months of data.
@@ -702,7 +697,6 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
 
         <!-- 9. DEVICES -->
         <section id="devices" class="doc-section">
-          <div class="eyebrow">09 · Hardware &amp; sync</div>
           <h2>Connecting wearables &amp; automatic deduplication</h2>
           <p>
             Configure devices in <strong>Settings → Connections</strong>. Helt syncs automatically every 15 minutes in the background and deduplicates overlapping workouts within a <code class="inline">±15 minute</code> window — keeping the richer HR/GPS stream so wearing two devices never double-counts strain.
@@ -730,7 +724,6 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
 
         <!-- 10. MCP -->
         <section id="mcp" class="doc-section">
-          <div class="eyebrow">10 · AI &amp; MCP</div>
           <h2>Built-in Streamable HTTP MCP server</h2>
           <p>
             Helt exposes a standards-compliant <strong>Model Context Protocol</strong> server at <code class="inline">/api/mcp</code>. Connect Claude Desktop, Cursor, ChatGPT, or mobile AI apps to ask questions about your trends or log meals by voice or photo — even when your laptop is off.
@@ -773,7 +766,6 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
 
         <!-- 11. SELF-HOST -->
         <section id="self-host" class="doc-section">
-          <div class="eyebrow">11 · Deployment</div>
           <h2>Self-hosting &amp; environment variables</h2>
           <p>Run Helt locally or on any VPS or container host with Docker Compose:</p>
 <pre class="code">git clone https://github.com/adambakay/helt.git

@@ -359,7 +359,7 @@ export function DeviceConnectorsGrid({
               <div className="mt-4 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
                 {c.setupHint}
                 {c.authKind === "oauth" && (
-                  <div className="mt-1.5 font-mono text-[10px] text-[var(--ink-muted)]">
+                  <div className="mt-1.5 font-mono text-[11px] text-[var(--ink-muted)]">
                     Callback: {baseUrl}/api/integrations/{c.id}/callback
                   </div>
                 )}

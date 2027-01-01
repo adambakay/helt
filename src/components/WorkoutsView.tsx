@@ -100,7 +100,7 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
   return (
     <div className="space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[32px] font-light tracking-[-0.025em] text-[var(--ink-primary)]">
+        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
           Workouts
         </h1>
 

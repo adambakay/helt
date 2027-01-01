@@ -88,7 +88,7 @@ export function MuscleMap({
             border="#4b5362"
             hiddenParts={["hair"]}
           />
-          <span className="text-[10px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+          <span className="text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
             Front
           </span>
         </div>
@@ -106,7 +106,7 @@ export function MuscleMap({
             border="#4b5362"
             hiddenParts={["hair"]}
           />
-          <span className="text-[10px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+          <span className="text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
             Back
           </span>
         </div>

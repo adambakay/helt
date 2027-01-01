@@ -228,7 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`btn-tactile flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-[5px] px-1 py-1 text-[10px] font-medium ${
+                className={`btn-tactile flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-[5px] px-1 py-1 text-[11px] font-medium ${
                   active
                     ? "text-[var(--ink-primary)]"
                     : "text-[var(--ink-muted)]"

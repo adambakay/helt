@@ -1,27 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { TimeRangeProvider } from "@/components/TimeRangeProvider";
 
-const geistSans = localFont({
-  src: [
-    { path: "../assets/fonts/Geist-Regular.woff2", weight: "400" },
-    { path: "../assets/fonts/Geist-Medium.woff2", weight: "500" },
-    { path: "../assets/fonts/Geist-Bold.woff2", weight: "700" },
-  ],
-  variable: "--font-geist-sans",
+const heltSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-helt-sans",
   display: "swap",
 });
 
-const geistMono = localFont({
-  src: [
-    { path: "../assets/fonts/GeistMono-Regular.woff2", weight: "400" },
-    { path: "../assets/fonts/GeistMono-Medium.woff2", weight: "500" },
-    { path: "../assets/fonts/GeistMono-Bold.woff2", weight: "700" },
-  ],
-  variable: "--font-geist-mono",
+const heltMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-helt-mono",
   display: "swap",
 });
 
@@ -50,7 +44,7 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f4f5f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#050505" },
+    { media: "(prefers-color-scheme: dark)", color: "#060709" },
   ],
 };
 
@@ -62,7 +56,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark`}
+      className={`${heltSans.variable} ${heltMono.variable} dark`}
       suppressHydrationWarning
     >
       <head>

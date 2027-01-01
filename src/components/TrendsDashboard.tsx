@@ -249,13 +249,13 @@ function OvernightVitalsRow({
                 {o.unit}
               </span>
             </div>
-            <span className="mt-0.5 text-[10px] leading-none text-[var(--ink-muted)] sm:hidden">
+            <span className="mt-0.5 text-[11px] leading-none text-[var(--ink-muted)] sm:hidden">
               {o.unit}
             </span>
 
             {o.zScore !== null && (
               <span
-                className="mt-1 text-[10.5px] leading-none sm:mt-1.5 sm:text-[11px]"
+                className="mt-1 text-[11px] leading-none sm:mt-1.5"
                 style={{
                   color: o.isOutlier ? "var(--accent-danger)" : "var(--ink-muted)",
                 }}
@@ -480,7 +480,7 @@ function OverviewMacroDots({
         <div className="text-[14px] font-medium leading-tight text-[var(--ink-primary)] sm:text-[15px]">
           {mode === "g" ? `${round1(valueG)}g` : `${pctOfCalories}%`}
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-1 text-[10.5px] sm:text-[11px]">
+        <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-1 text-[11px]">
           <span style={{ color }}>{label}</span>
           <span className="text-[var(--ink-muted)]">
             {remaining >= 0 ? `${remaining}g left` : `+${Math.abs(remaining)}g`}
@@ -920,7 +920,7 @@ export function TrendsDashboard({
     <div className="space-y-6 sm:space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-[32px] font-light tracking-[-0.025em] text-[var(--ink-primary)]">
+          <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
             Overview
           </h1>
           <HealthStatusBadge initialStatus={initialUserStatus} />
@@ -1029,7 +1029,7 @@ export function TrendsDashboard({
                   </div>
                   <div className="mt-2.5 flex items-baseline gap-1 tabular-nums sm:mt-3.5">
                     <span
-                      className="text-[30px] font-light leading-none tracking-[-0.025em] sm:text-[36px]"
+                      className="text-[30px] font-medium leading-none tracking-[-0.03em] sm:text-[36px]"
                       style={{ color: sleep !== null ? sleepColor : "var(--ink-primary)" }}
                     >
                       {sleep ?? "—"}
@@ -1070,7 +1070,7 @@ export function TrendsDashboard({
                   </div>
                   <div className="mt-2.5 flex items-baseline gap-1 tabular-nums sm:mt-3.5">
                     <span
-                      className="text-[30px] font-light leading-none tracking-[-0.025em] sm:text-[36px]"
+                      className="text-[30px] font-medium leading-none tracking-[-0.03em] sm:text-[36px]"
                       style={{ color: rec !== null ? recColor : "var(--ink-primary)" }}
                     >
                       {rec ?? "—"}
@@ -1111,7 +1111,7 @@ export function TrendsDashboard({
                   </div>
                   <div className="mt-2.5 flex items-baseline gap-1 tabular-nums sm:mt-3.5">
                     <span
-                      className="text-[30px] font-light leading-none tracking-[-0.025em] sm:text-[36px]"
+                      className="text-[30px] font-medium leading-none tracking-[-0.03em] sm:text-[36px]"
                       style={{ color: strain !== null ? strainColor : "var(--ink-primary)" }}
                     >
                       {strain ?? "—"}
@@ -1253,7 +1253,7 @@ export function TrendsDashboard({
               Overnight Vitals
             </h2>
             {earlyWarning.nightSignalStatus === "alert" && (
-              <span className="whitespace-nowrap rounded-[4px] bg-[var(--accent-danger-soft)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--accent-danger)] sm:text-[11px]">
+              <span className="whitespace-nowrap rounded-[4px] bg-[var(--accent-danger-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-danger)]">
                 <span className="sm:hidden">{earlyWarning.consecutiveElevatedRhrNights}n RHR ↑</span>
                 <span className="hidden sm:inline">
                   {earlyWarning.consecutiveElevatedRhrNights} nights elevated RHR
@@ -1565,7 +1565,7 @@ export function TrendsDashboard({
                   style={{ left: `${selectedNutrition.netMarkerPct}%` }}
                 />
               </div>
-              <div className="mt-1.5 flex items-center justify-between text-[10px] tabular-nums text-[var(--ink-muted)]">
+              <div className="mt-1.5 flex items-center justify-between text-[11px] tabular-nums text-[var(--ink-muted)]">
                 <span>-1.2k</span>
                 <span>0</span>
                 <span>+1.2k</span>
