@@ -393,34 +393,20 @@ function SleepHypnogram({
         role="img"
         aria-label="Nightly sleep stage timeline"
       >
-        {/* Lane labels and rounded pill tracks */}
+        {/* Layer 1: Rounded pill tracks */}
         {lanes.map((lane) => (
-          <g key={lane.key}>
-            <text
-              x={0}
-              y={lane.y - 6}
-              fill="var(--ink-primary)"
-              fontSize="11"
-              fontWeight="500"
-            >
-              {lane.label}
-              <tspan fill="var(--ink-muted)" fontWeight="400">
-                {" · "}
-                {formatHoursMinWords(lane.min)}
-              </tspan>
-            </text>
-            <rect
-              x={0}
-              y={lane.y}
-              width={svgW}
-              height={trackH}
-              rx={trackH / 2}
-              fill="var(--bg-elevated)"
-            />
-          </g>
+          <rect
+            key={`track-${lane.key}`}
+            x={0}
+            y={lane.y}
+            width={svgW}
+            height={trackH}
+            rx={trackH / 2}
+            fill="var(--bg-elevated)"
+          />
         ))}
 
-        {/* Vertical transition connectors between consecutive segments */}
+        {/* Layer 2: Vertical transition connectors behind pills and labels */}
         {segments.slice(0, -1).map((seg, i) => {
           const next = segments[i + 1];
           if (seg.stage === next.stage) return null;
@@ -441,7 +427,7 @@ function SleepHypnogram({
           );
         })}
 
-        {/* Colored rounded stage pills */}
+        {/* Layer 3: Colored rounded stage pills */}
         {segments.map((seg, i) => {
           const x = (seg.startPct / 100) * svgW;
           const w = Math.max(4, (seg.widthPct / 100) * svgW);
@@ -458,6 +444,28 @@ function SleepHypnogram({
             />
           );
         })}
+
+        {/* Layer 4: Lane labels on top with card-colored halo so connectors break cleanly behind text */}
+        {lanes.map((lane) => (
+          <text
+            key={`label-${lane.key}`}
+            x={0}
+            y={lane.y - 6}
+            fill="var(--ink-primary)"
+            stroke="var(--glass-card-bg)"
+            strokeWidth="6"
+            strokeLinejoin="round"
+            paintOrder="stroke"
+            fontSize="11"
+            fontWeight="500"
+          >
+            {lane.label}
+            <tspan fill="var(--ink-muted)" fontWeight="400">
+              {" · "}
+              {formatHoursMinWords(lane.min)}
+            </tspan>
+          </text>
+        ))}
       </svg>
 
       {bedtimeMin !== null && wakeMin !== null && (
