@@ -277,7 +277,7 @@
     }
     .preview-stage {
       position: relative;
-      background: #050505;
+      background: var(--ink);
     }
     .preview-shot {
       width: 100%;
@@ -470,12 +470,12 @@
         <div class="preview-shell" aria-label="Helt dashboard screenshots">
           <div class="preview-bar">
             <div class="preview-tabs" role="tablist" aria-label="Dashboard views">
-              <button type="button" class="preview-tab active" data-shot="/media/overview.png" data-alt="Helt Overview screen with Sleep, Recovery, Strain, vitals, and Health Age">Overview</button>
-              <button type="button" class="preview-tab" data-shot="/media/health.png" data-alt="Helt Health screen with Personal Recovery Drivers and long-term vital trends">Health</button>
-              <button type="button" class="preview-tab" data-shot="/media/sleep.png" data-alt="Helt Sleep screen with stages, efficiency, consistency, and duration vs need">Sleep</button>
-              <button type="button" class="preview-tab" data-shot="/media/fitness.png" data-alt="Helt Fitness screen with HR zones, lift progression, and workout sessions">Fitness</button>
-              <button type="button" class="preview-tab" data-shot="/media/nutrition.png" data-alt="Helt Nutrition screen with AHEI Food Quality score, Macro Dot Matrix, and Net Energy">Nutrition</button>
-              <button type="button" class="preview-tab" data-shot="/media/ageing.png" data-alt="Helt Ageing screen with Health Age, Pace of Aging, and metric contributors">Ageing</button>
+              <button type="button" class="preview-tab active" data-shot="overview" data-alt="Helt Overview screen with Sleep, Recovery, Strain, vitals, and Health Age">Overview</button>
+              <button type="button" class="preview-tab" data-shot="health" data-alt="Helt Health screen with Personal Recovery Drivers and long-term vital trends">Health</button>
+              <button type="button" class="preview-tab" data-shot="sleep" data-alt="Helt Sleep screen with stages, efficiency, consistency, and duration vs need">Sleep</button>
+              <button type="button" class="preview-tab" data-shot="fitness" data-alt="Helt Fitness screen with HR zones, lift progression, and workout sessions">Fitness</button>
+              <button type="button" class="preview-tab" data-shot="nutrition" data-alt="Helt Nutrition screen with AHEI Food Quality score, Macro Dot Matrix, and Net Energy">Nutrition</button>
+              <button type="button" class="preview-tab" data-shot="ageing" data-alt="Helt Ageing screen with Health Age, Pace of Aging, and metric contributors">Ageing</button>
             </div>
             <span class="preview-badge">Demo data</span>
           </div>
@@ -604,6 +604,35 @@ docker compose up -d</pre>
 
   <script>
     (function () {
+      var previewImg = document.getElementById('preview-img');
+      var tabs = document.querySelectorAll('.preview-tab');
+      var currentShot = 'overview';
+
+      function getShotUrl(name) {
+        var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        return isLight ? '/media/light/' + name + '.png' : '/media/' + name + '.png';
+      }
+
+      function applyShot(name, alt, fade) {
+        if (!previewImg) return;
+        currentShot = name;
+        var nextUrl = getShotUrl(name);
+        if (!fade) {
+          previewImg.setAttribute('src', nextUrl);
+          if (alt) previewImg.setAttribute('alt', alt);
+          return;
+        }
+        previewImg.style.opacity = '0.25';
+        setTimeout(function () {
+          previewImg.setAttribute('src', nextUrl);
+          if (alt) previewImg.setAttribute('alt', alt);
+          previewImg.style.opacity = '1';
+        }, 90);
+      }
+
+      // Sync initial screenshot to stored theme immediately
+      applyShot(currentShot, null, false);
+
       var btn = document.getElementById('theme-toggle');
       if (btn) {
         btn.addEventListener('click', function () {
@@ -615,8 +644,10 @@ docker compose up -d</pre>
             document.documentElement.setAttribute('data-theme', 'light');
             try { localStorage.setItem('helt-landing-theme', 'light'); } catch (e) {}
           }
+          applyShot(currentShot, null, true);
         });
       }
+
       var copyBtn = document.getElementById('copy-btn');
       if (copyBtn) {
         copyBtn.addEventListener('click', function () {
@@ -627,21 +658,15 @@ docker compose up -d</pre>
           });
         });
       }
-      var previewImg = document.getElementById('preview-img');
-      var tabs = document.querySelectorAll('.preview-tab');
+
       tabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
-          var src = tab.getAttribute('data-shot');
+          var name = tab.getAttribute('data-shot');
           var alt = tab.getAttribute('data-alt') || '';
-          if (!previewImg || !src) return;
+          if (!name) return;
           tabs.forEach(function (t) { t.classList.remove('active'); });
           tab.classList.add('active');
-          previewImg.style.opacity = '0.25';
-          setTimeout(function () {
-            previewImg.setAttribute('src', src);
-            previewImg.setAttribute('alt', alt);
-            previewImg.style.opacity = '1';
-          }, 90);
+          applyShot(name, alt, true);
         });
       });
     })();
