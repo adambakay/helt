@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
-  ArrowRight,
   BedDouble,
   Droplets,
   Dumbbell,
@@ -24,7 +23,6 @@ import {
   computeDailyHealthScores,
   computeEarlyWarningStatus,
   computeHealthAge,
-  computeMetricStats,
   formatClockMinutes,
   mean,
   round1,
@@ -42,19 +40,12 @@ import {
 import type {
   DailyVital,
   FoodLog,
-  MetricTrendStats,
   UserHealthStatus,
   UserProfile,
   Workout,
 } from "@/types/health";
 
 type ActiveBreakdown = "sleep" | "recovery" | "strain" | null;
-
-function formatDelta(stats: MetricTrendStats): string {
-  if (stats.delta30dVsPrior30d === null) return "—";
-  const sign = stats.delta30dVsPrior30d > 0 ? "+" : "";
-  return `${sign}${stats.delta30dVsPrior30d} ${stats.unit}`;
-}
 
 function formatMinHm(mins: number): string {
   const m = Math.max(0, Math.round(mins));
@@ -101,53 +92,6 @@ function computeSingleWorkoutStrain(w: Workout): number {
   const totalLoad = trimp + muscularLoad;
   if (totalLoad <= 0) return 0;
   return round1(Math.max(0.1, Math.min(21, 21 * (1 - Math.exp(-totalLoad / 160)))));
-}
-
-function StatCard({
-  stats,
-  accent,
-}: {
-  stats: MetricTrendStats;
-  accent: string;
-}) {
-  return (
-    <div
-      className="glass-card glass-card-interactive overflow-hidden rounded-[7px] p-4 sm:rounded-[7px] sm:p-6"
-      style={{
-        backgroundImage: `radial-gradient(140px 90px at 94% 12%, color-mix(in oklab, ${accent} 16%, transparent), transparent 72%), var(--glass-card-bg)`,
-      }}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-[12px] font-medium text-[var(--ink-secondary)]">
-          {stats.metric}
-        </span>
-        <span
-          className="h-2 w-2 shrink-0 rounded-full shadow-[0_0_8px_currentColor]"
-          style={{ backgroundColor: accent, color: accent }}
-          aria-hidden="true"
-        />
-      </div>
-
-      <div className="mt-2.5 flex items-baseline gap-1 tabular-nums sm:mt-3.5 sm:gap-1.5">
-        <span className="text-[26px] font-light leading-none tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[34px]">
-          {stats.avg30d ?? "—"}
-        </span>
-        <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">
-          {stats.unit}
-        </span>
-        <span className="ml-auto hidden text-[11px] text-[var(--ink-muted)] sm:inline">
-          30d avg
-        </span>
-      </div>
-
-      <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5 text-[11px] tabular-nums text-[var(--ink-secondary)] sm:mt-4 sm:pt-3 sm:text-[12px]">
-        <span>
-          {stats.baselineP10 ?? "—"}–{stats.baselineP90 ?? "—"}
-        </span>
-        <span>{formatDelta(stats)}</span>
-      </div>
-    </div>
-  );
 }
 
 function TierPill({ tier }: { tier: "poor" | "sufficient" | "optimal" }) {
@@ -251,7 +195,7 @@ function MobileScoreRing({
   );
 }
 
-function MobileVitalCapsule({
+function VitalCapsule({
   label,
   value,
   unit,
@@ -273,11 +217,23 @@ function MobileVitalCapsule({
 
   return (
     <div
-      className="glass-card flex flex-col items-center justify-between rounded-[14px] px-1.5 py-3"
+      className="glass-card flex flex-col items-center justify-between rounded-[14px] px-1.5 py-3 sm:rounded-[7px] sm:px-4 sm:py-4"
       aria-label={`${label}: ${value} ${unit}`}
     >
+      {/* Desktop label + icon row */}
+      <div className="mb-3 hidden w-full items-center justify-between gap-1.5 sm:flex">
+        <span className="truncate text-[12px] font-medium text-[var(--ink-secondary)]">
+          {label}
+        </span>
+        <Icon
+          className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]"
+          strokeWidth={1.7}
+          aria-hidden="true"
+        />
+      </div>
+
       {/* Vertical range bar with glowing dot */}
-      <div className="relative h-[68px] w-2.5 rounded-full bg-[var(--bg-elevated)]">
+      <div className="relative h-[68px] w-2.5 rounded-full bg-[var(--bg-elevated)] sm:h-[76px]">
         {/* Normal central band */}
         <div
           className="absolute inset-x-0 rounded-full opacity-80"
@@ -298,15 +254,30 @@ function MobileVitalCapsule({
         />
       </div>
 
-      <div className="mt-3 text-center tabular-nums">
-        <div className="text-[13.5px] font-medium leading-none text-[var(--ink-primary)]">
-          {value}
+      <div className="mt-3 text-center tabular-nums sm:mt-3.5">
+        <div className="flex items-baseline justify-center gap-0.5 sm:gap-1">
+          <span className="text-[13.5px] font-medium leading-none text-[var(--ink-primary)] sm:text-[19px] sm:font-light sm:tracking-[-0.02em]">
+            {value}
+          </span>
+          <span className="hidden text-[11px] leading-none text-[var(--ink-muted)] sm:inline">
+            {unit}
+          </span>
         </div>
-        <div className="mt-1 text-[10px] leading-none text-[var(--ink-muted)]">{unit}</div>
+        <div className="mt-1 text-[10px] leading-none text-[var(--ink-muted)] sm:hidden">
+          {unit}
+        </div>
+        {zScore !== null && (
+          <div
+            className="mt-1.5 hidden text-[11px] leading-none sm:block"
+            style={{ color: isOutlier ? "var(--accent-danger)" : "var(--ink-muted)" }}
+          >
+            {zScore > 0 ? `+${zScore}` : zScore}σ
+          </div>
+        )}
       </div>
 
       <Icon
-        className="mt-2 h-3.5 w-3.5 text-[var(--ink-muted)]"
+        className="mt-2 h-3.5 w-3.5 text-[var(--ink-muted)] sm:hidden"
         strokeWidth={1.7}
         aria-hidden="true"
       />
@@ -954,39 +925,12 @@ export function TrendsDashboard({
     selectedDayScores.sleepPct,
   ]);
 
-  const hrvStats = useMemo(
-    () => computeMetricStats(initialVitals, "HRV", "ms", (v) => v.hrvRmssdMs),
-    [initialVitals],
-  );
-  const rhrStats = useMemo(
-    () => computeMetricStats(initialVitals, "Resting HR", "bpm", (v) => v.restingHrBpm),
-    [initialVitals],
-  );
-  const respStats = useMemo(
-    () =>
-      computeMetricStats(initialVitals, "Respiratory rate", "rpm", (v) => v.respiratoryRateRpm),
-    [initialVitals],
-  );
-  const spo2Stats = useMemo(
-    () => computeMetricStats(initialVitals, "SpO2", "%", (v) => v.spo2Pct),
-    [initialVitals],
-  );
-
   const alertColor =
     earlyWarning.alertLevel === "warning"
       ? "var(--accent-danger)"
       : earlyWarning.alertLevel === "watch"
         ? "var(--accent-mustard)"
         : "var(--accent-olive)";
-
-  const alertHeadline =
-    earlyWarning.outlierCount >= 2
-      ? `${earlyWarning.outlierCount} vitals outside 60d range`
-      : earlyWarning.autonomicState === "suppressed"
-        ? "7d ln(RMSSD) below 60d SWC range"
-        : earlyWarning.outlierCount === 1
-          ? "1 vital outside 60d range"
-          : "All vitals within 60d range";
 
   const toggleBreakdown = (key: "sleep" | "recovery" | "strain") => {
     setActiveBreakdown((prev) => (prev === key ? null : key));
@@ -1015,72 +959,6 @@ export function TrendsDashboard({
           dayDots={dayDots}
         />
       </header>
-
-      {/* Early-Warning Outlier Strip (Desktop & Tablet) */}
-      <section
-        aria-label="Early warning status"
-        className="glass-card hidden rounded-[7px] px-6 py-4 sm:block"
-        style={{
-          backgroundImage: `radial-gradient(280px 120px at 4% 50%, color-mix(in oklab, ${alertColor} 15%, transparent), transparent 72%), var(--glass-card-bg)`,
-        }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <span
-              className="h-2.5 w-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: alertColor }}
-              aria-hidden="true"
-            />
-            <span className="text-[15px] font-medium text-[var(--ink-primary)]">
-              {alertHeadline}
-            </span>
-            {earlyWarning.nightSignalStatus === "alert" && (
-              <span className="rounded-[4px] bg-[var(--accent-danger-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-danger)]">
-                {earlyWarning.consecutiveElevatedRhrNights} nights elevated RHR
-              </span>
-            )}
-            {earlyWarning.nightSignalStatus === "watch" && (
-              <span className="rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--accent-mustard)]">
-                1 night elevated RHR
-              </span>
-            )}
-            {earlyWarning.lnRmssd7d !== null &&
-              earlyWarning.lnRmssdSwcLow !== null &&
-              earlyWarning.lnRmssdSwcHigh !== null && (
-                <span className="text-[12px] tabular-nums text-[var(--ink-secondary)]">
-                  ln(RMSSD) 7d: {earlyWarning.lnRmssd7d} (SWC{" "}
-                  {earlyWarning.lnRmssdSwcLow}–{earlyWarning.lnRmssdSwcHigh})
-                  {multivariateAnomaly.mahalanobisDistance !== null
-                    ? ` · Dₘ ${multivariateAnomaly.mahalanobisDistance.toFixed(1)}`
-                    : ""}
-                </span>
-              )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {earlyWarning.outliers.map((o) => (
-              <span
-                key={o.key}
-                className={`rounded-full px-3 py-1 text-[12px] tabular-nums ${
-                  o.isOutlier
-                    ? "bg-[var(--accent-danger-soft)] font-medium text-[var(--accent-danger)]"
-                    : "bg-[var(--bg-surface)] text-[var(--ink-secondary)]"
-                }`}
-              >
-                {o.label}{" "}
-                <strong className="font-medium text-[var(--ink-primary)]">
-                  {o.latest ?? "—"}
-                </strong>
-                {o.zScore !== null && (
-                  <span className="ml-1 text-[11px] opacity-75">
-                    ({o.zScore > 0 ? `+${o.zScore}` : o.zScore}σ)
-                  </span>
-                )}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Clickable Sleep, Recovery & Strain Cards + Expandable Metric Breakdown */}
       <section aria-label="Sleep, recovery, and strain" className="space-y-3">
@@ -1379,10 +1257,10 @@ export function TrendsDashboard({
         )}
       </section>
 
-      {/* Mobile Health Monitor — 5 vertical vital capsules */}
-      <section aria-label="Health monitor" className="space-y-3 sm:hidden">
+      {/* Health Monitor — 5 vertical vital capsules (Phone & Desktop) */}
+      <section aria-label="Health monitor" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <span
               className="h-2 w-2 shrink-0 rounded-full"
               style={{ backgroundColor: alertColor }}
@@ -1391,24 +1269,45 @@ export function TrendsDashboard({
             <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
               Health Monitor
             </h2>
-          </div>
-          <div className="flex items-center gap-1.5">
             {earlyWarning.nightSignalStatus === "alert" && (
-              <span className="whitespace-nowrap rounded-[4px] bg-[var(--accent-danger-soft)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--accent-danger)]">
-                {earlyWarning.consecutiveElevatedRhrNights}n RHR ↑
+              <span className="whitespace-nowrap rounded-[4px] bg-[var(--accent-danger-soft)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--accent-danger)] sm:text-[11px]">
+                <span className="sm:hidden">{earlyWarning.consecutiveElevatedRhrNights}n RHR ↑</span>
+                <span className="hidden sm:inline">
+                  {earlyWarning.consecutiveElevatedRhrNights} nights elevated RHR
+                </span>
               </span>
             )}
-            <Link
-              href="/health"
-              className="inline-flex items-center gap-1 text-[12px] text-[var(--ink-secondary)]"
-            >
-              <span>{earlyWarning.outlierCount > 0 ? `${earlyWarning.outlierCount} outside` : "All normal"}</span>
-              <ArrowRight className="h-3 w-3" strokeWidth={1.7} />
-            </Link>
+            {earlyWarning.nightSignalStatus === "watch" && (
+              <span className="hidden whitespace-nowrap rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--accent-mustard)] sm:inline">
+                1 night elevated RHR
+              </span>
+            )}
+            {earlyWarning.lnRmssd7d !== null &&
+              earlyWarning.lnRmssdSwcLow !== null &&
+              earlyWarning.lnRmssdSwcHigh !== null && (
+                <span className="hidden text-[12px] tabular-nums text-[var(--ink-muted)] md:inline">
+                  ln(RMSSD) 7d: {earlyWarning.lnRmssd7d} (SWC{" "}
+                  {earlyWarning.lnRmssdSwcLow}–{earlyWarning.lnRmssdSwcHigh})
+                  {multivariateAnomaly.mahalanobisDistance !== null
+                    ? ` · Dₘ ${multivariateAnomaly.mahalanobisDistance.toFixed(1)}`
+                    : ""}
+                </span>
+              )}
           </div>
+          <span
+            className="text-[12px] tabular-nums"
+            style={{
+              color:
+                earlyWarning.outlierCount > 0 ? alertColor : "var(--ink-secondary)",
+            }}
+          >
+            {earlyWarning.outlierCount > 0
+              ? `${earlyWarning.outlierCount} outside 60d range`
+              : "All vitals in range"}
+          </span>
         </div>
 
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-5 gap-2 sm:gap-3.5">
           {earlyWarning.outliers.map((o) => {
             const iconMap: Record<string, typeof Activity> = {
               hrv: Activity,
@@ -1424,7 +1323,7 @@ export function TrendsDashboard({
                   ? `${o.latest > 0 ? "+" : ""}${o.latest.toFixed(1)}`
                   : String(o.latest);
             return (
-              <MobileVitalCapsule
+              <VitalCapsule
                 key={o.key}
                 label={o.label}
                 value={valStr}
@@ -1436,17 +1335,6 @@ export function TrendsDashboard({
             );
           })}
         </div>
-      </section>
-
-      {/* 30-day rolling vital summary cards (Desktop & Tablet) */}
-      <section
-        aria-label="30-day rolling baseline summary"
-        className="hidden grid-cols-2 gap-3 sm:grid sm:gap-4 xl:grid-cols-4"
-      >
-        <StatCard stats={hrvStats} accent="var(--accent-olive)" />
-        <StatCard stats={rhrStats} accent="var(--ink-primary)" />
-        <StatCard stats={respStats} accent="var(--accent-mustard)" />
-        <StatCard stats={spo2Stats} accent="var(--accent-indigo)" />
       </section>
 
       {/* Daily Tracked Overview: Sleep + Activities with Strain */}
