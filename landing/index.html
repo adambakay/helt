@@ -278,12 +278,46 @@
     .preview-stage {
       position: relative;
       background: var(--ink);
+      aspect-ratio: 1440 / 860;
+      overflow: hidden;
     }
     .preview-shot {
       width: 100%;
-      height: auto;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
       display: block;
       transition: opacity 180ms var(--ease);
+    }
+    .preview-highlights {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--rule);
+      background: var(--ink);
+    }
+    .preview-hl {
+      padding: 11px 14px;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .preview-hl:last-child { border-right: none; }
+    .preview-hl-k {
+      font-size: 10.5px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3);
+    }
+    .preview-hl-v {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    @media (max-width: 720px) {
+      .preview-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .preview-hl { border-bottom: 1px solid var(--rule); }
     }
 
     /* Sections */
@@ -487,6 +521,7 @@
               class="preview-shot"
             />
           </div>
+          <div class="preview-highlights" id="preview-highlights" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -605,8 +640,56 @@ docker compose up -d</pre>
   <script>
     (function () {
       var previewImg = document.getElementById('preview-img');
+      var highlightsEl = document.getElementById('preview-highlights');
       var tabs = document.querySelectorAll('.preview-tab');
       var currentShot = 'overview';
+
+      var HIGHLIGHTS = {
+        overview: [
+          ['Daily scores', 'Sleep · Recovery · Strain'],
+          ['Early warning', '60d ln(RMSSD) & Mahalanobis'],
+          ['Overnight vitals', 'HRV · RHR · Resp · SpO2'],
+          ['Daily log', 'Sleep stages · Workouts · Naps']
+        ],
+        health: [
+          ['Personal drivers', 'Ridge recovery weights'],
+          ['Baselines', 'p10–p90 rolling 30d bands'],
+          ['Lookback', 'Unified 30D · 90D · 180D · ALL'],
+          ['Long-term vitals', 'HRV · RHR · Temp · Steps · Weight']
+        ],
+        sleep: [
+          ['Architecture', 'Deep · REM · Light · Awake'],
+          ['Efficiency', 'Asleep vs. time in bed'],
+          ['Regularity', 'Bedtime & wake consistency'],
+          ['Sleep need', 'Adaptive from recovery history']
+        ],
+        fitness: [
+          ['Intensity', 'Custom 5-zone HR distribution'],
+          ['Strength', 'Progressive overload targets'],
+          ['Cardio', 'HR timelines · Splits · Pace'],
+          ['Anatomy', 'Per-session muscle load map']
+        ],
+        nutrition: [
+          ['Food quality', 'AHEI-2010 radial score (0–100)'],
+          ['Macros', 'Dot matrix in grams & %'],
+          ['Energy balance', 'Intake vs. Adaptive TDEE'],
+          ['Logging', 'USDA 400k+ · Barcode · MCP']
+        ],
+        ageing: [
+          ['Health Age', 'Weekly biological age estimate'],
+          ['Pace of Aging', '30d vs. 6m rate gauge'],
+          ['Cardio fitness', 'VO2 max · RHR · HRV · Zones'],
+          ['Transparency', '9 open-formula contributors']
+        ]
+      };
+
+      function renderHighlights(name) {
+        if (!highlightsEl) return;
+        var items = HIGHLIGHTS[name] || HIGHLIGHTS.overview;
+        highlightsEl.innerHTML = items.map(function (pair) {
+          return '<div class="preview-hl"><span class="preview-hl-k">' + pair[0] + '</span><span class="preview-hl-v">' + pair[1] + '</span></div>';
+        }).join('');
+      }
 
       function getShotUrl(name) {
         var isLight = document.documentElement.getAttribute('data-theme') === 'light';
@@ -616,6 +699,7 @@ docker compose up -d</pre>
       function applyShot(name, alt, fade) {
         if (!previewImg) return;
         currentShot = name;
+        renderHighlights(name);
         var nextUrl = getShotUrl(name);
         if (!fade) {
           previewImg.setAttribute('src', nextUrl);
