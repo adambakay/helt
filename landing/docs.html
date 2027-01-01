@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('helt-landing-theme'); } catch (e) {}
+      if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    })();
+  </script>
+  <title>Documentation — Helt</title>
+  <meta name="description" content="Complete documentation for Helt: how every score, peer-reviewed formula, N-of-1 ML model, wearable connector, MCP tool, and self-hosted deployment works." />
+  <meta name="theme-color" content="#050505" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="canonical" href="https://helt.dev/docs" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --fg: 236, 236, 236;
+      --ink: #050505;
+      --panel: #090909;
+      --raised: #111111;
+      --rule: rgba(255, 255, 255, 0.08);
+      --edge: rgba(255, 255, 255, 0.15);
+      --highlight: rgba(255, 255, 255, 0.035);
+      --text: rgb(var(--fg));
+      --text-2: rgba(var(--fg), 0.74);
+      --text-3: rgba(var(--fg), 0.52);
+      --cta-bg: #ececec;
+      --cta-text: #050505;
+      --pos: #22a176;
+      --pos-soft: rgba(34, 161, 118, 0.14);
+      --accent: #7c96d6;
+      --warn: #d9ae51;
+      --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    :root[data-theme="light"] {
+      --fg: 24, 26, 30;
+      --ink: #f4f5f7;
+      --panel: #ffffff;
+      --raised: #e9ebef;
+      --rule: rgba(24, 26, 30, 0.11);
+      --edge: rgba(24, 26, 30, 0.22);
+      --highlight: rgba(255, 255, 255, 0.9);
+      --text-2: rgba(var(--fg), 0.74);
+      --text-3: rgba(var(--fg), 0.58);
+      --cta-bg: #181a1e;
+      --cta-text: #f4f5f7;
+      --pos: #01827d;
+      --pos-soft: rgba(1, 130, 125, 0.12);
+      --accent: #2563eb;
+      --warn: #b45309;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background: var(--ink);
+      color: var(--text);
+      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--ink);
+      border-bottom: 1px solid var(--rule);
+      box-shadow: 0 1px 0 var(--highlight);
+    }
+    .nav-inner {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-link {
+      font-size: 13px;
+      color: var(--text-2);
+      padding: 6px 11px;
+      border-radius: 5px;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: var(--raised);
+      color: var(--text);
+    }
+    .theme-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 5px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      color: var(--text-2);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+    }
+    .theme-btn:hover {
+      border-color: var(--edge);
+      background: var(--raised);
+      color: var(--text);
+    }
+
+    /* Docs layout */
+    .docs-layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 44px;
+      padding: 44px 0 80px;
+      align-items: start;
+    }
+
+    /* Sidebar TOC */
+    .toc {
+      position: sticky;
+      top: 84px;
+      border-right: 1px solid var(--rule);
+      padding-right: 20px;
+    }
+    .toc-group {
+      margin-bottom: 18px;
+    }
+    .toc-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-3);
+      margin-bottom: 6px;
+    }
+    .toc a {
+      display: block;
+      font-size: 13px;
+      color: var(--text-2);
+      padding: 4px 8px;
+      margin: 1px 0;
+      border-radius: 4px;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .toc a:hover {
+      background: var(--raised);
+      color: var(--text);
+    }
+
+    /* Mobile TOC bar */
+    .mobile-toc {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 28px;
+    }
+    .mobile-toc a {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      color: var(--text-2);
+    }
+
+    /* Content */
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-3);
+    }
+    .docs-content h1 {
+      margin-top: 10px;
+      font-size: clamp(1.85rem, 3.8vw, 2.6rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .docs-content .lede {
+      margin-top: 14px;
+      font-size: 15.5px;
+      color: var(--text-2);
+      max-width: 680px;
+    }
+
+    .doc-section {
+      margin-top: 52px;
+      padding-top: 40px;
+      border-top: 1px solid var(--rule);
+      scroll-margin-top: 84px;
+    }
+    .doc-section h2 {
+      font-size: 21px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+    .doc-section h3 {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      margin-top: 22px;
+      margin-bottom: 8px;
+    }
+    .doc-section p {
+      font-size: 14px;
+      color: var(--text-2);
+      margin-bottom: 12px;
+    }
+    .doc-section ul {
+      margin: 10px 0 14px 18px;
+      color: var(--text-2);
+      font-size: 14px;
+    }
+    .doc-section li {
+      margin-bottom: 6px;
+    }
+    .doc-section strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Cards & grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .panel {
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      box-shadow: inset 0 1px 0 var(--highlight);
+      padding: 16px 18px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .panel-title {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-3);
+      border: 1px solid var(--rule);
+      background: var(--ink);
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .badge.pos {
+      color: var(--pos);
+      border-color: rgba(34, 161, 118, 0.35);
+      background: var(--pos-soft);
+    }
+    .panel p {
+      font-size: 13.5px;
+      color: var(--text-2);
+      margin-bottom: 8px;
+    }
+    .panel p:last-child { margin-bottom: 0; }
+
+    /* Formula callout */
+    .formula-card {
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      padding: 18px;
+      margin-top: 14px;
+    }
+    .formula-math {
+      margin: 10px 0;
+      padding: 10px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--rule);
+      background: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+    .cite {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+    }
+    .cite a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* Code blocks */
+    pre.code {
+      margin: 12px 0 16px;
+      padding: 14px 16px;
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--text);
+      overflow-x: auto;
+    }
+    code.inline {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin-top: 14px;
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+    th {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3);
+      background: var(--ink);
+    }
+    tr:last-child td { border-bottom: none; }
+    td { color: var(--text-2); }
+    td:first-child { color: var(--text); font-weight: 500; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--rule);
+      padding: 28px 0 40px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 18px;
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 900px) {
+      .docs-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 32px 0 60px;
+      }
+      .toc { display: none; }
+      .mobile-toc { display: flex; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-link.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <img src="/icon.svg" alt="Helt" class="brand-mark" />
+        <span>Helt</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#data" class="nav-link hide-sm">Data</a>
+        <a href="/#science" class="nav-link hide-sm">Science</a>
+        <a href="/#devices" class="nav-link hide-sm">Devices</a>
+        <a href="/docs" class="nav-link active">Docs</a>
+        <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub ↗</a>
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle theme" title="Toggle theme">◐</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="docs-layout">
+      <aside class="toc" aria-label="Documentation sections">
+        <div class="toc-group">
+          <div class="toc-label">Start</div>
+          <a href="#overview">Architecture &amp; Privacy</a>
+          <a href="#pages">How to Use Each Tab</a>
+        </div>
+        <div class="toc-group">
+          <div class="toc-label">Science &amp; Formulas</div>
+          <a href="#sleep-metrics">Sleep &amp; Regularity (SRI)</a>
+          <a href="#recovery-metrics">Recovery &amp; Early Warning</a>
+          <a href="#strain-metrics">Strain, ACWR &amp; 80/20</a>
+          <a href="#nutrition-metrics">Food Quality, Protein &amp; Fiber</a>
+          <a href="#ageing-metrics">Health Age &amp; Pace of Aging</a>
+        </div>
+        <div class="toc-group">
+          <div class="toc-label">Intelligence</div>
+          <a href="#ml-models">N-of-1 Machine Learning</a>
+        </div>
+        <div class="toc-group">
+          <div class="toc-label">Setup</div>
+          <a href="#devices">Wearables &amp; Sync</a>
+          <a href="#mcp">Built-in MCP Server</a>
+          <a href="#self-host">Self-Hosting &amp; Security</a>
+        </div>
+      </aside>
+
+      <article class="docs-content">
+        <div class="mobile-toc" aria-label="Jump to section">
+          <a href="#overview">Architecture</a>
+          <a href="#pages">Tabs</a>
+          <a href="#sleep-metrics">Sleep</a>
+          <a href="#recovery-metrics">Recovery</a>
+          <a href="#strain-metrics">Strain</a>
+          <a href="#nutrition-metrics">Nutrition</a>
+          <a href="#ageing-metrics">Ageing</a>
+          <a href="#ml-models">ML Models</a>
+          <a href="#devices">Devices</a>
+          <a href="#mcp">MCP</a>
+          <a href="#self-host">Self-Host</a>
+        </div>
+
+        <div class="eyebrow">Documentation</div>
+        <h1>How Helt works under the hood.</h1>
+        <p class="lede">
+          Every score, baseline, adaptive model, wearable connector, and MCP endpoint in Helt is open source. This guide explains what each screen shows, how every metric is calculated, which peer-reviewed papers it comes from, and how to run your own private instance.
+        </p>
+
+        <!-- 1. ARCHITECTURE -->
+        <section id="overview" class="doc-section">
+          <div class="eyebrow">01 · Architecture</div>
+          <h2>Self-hosted, single-owner, zero telemetry</h2>
+          <p>
+            Helt is a full-stack <strong>Next.js 15</strong> application backed by <strong>PostgreSQL</strong>. It runs on your own laptop, home server, or any cloud container host. No data leaves your database unless you explicitly connect a wearable API or query your own MCP endpoint.
+          </p>
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head"><span class="panel-title">Demo mode vs. Production DB</span><span class="badge">Zero config</span></div>
+              <p>Start Helt without <code class="inline">DATABASE_URL</code> and it automatically generates 180 days of synthetic sample data so you can explore every screen safely. Add a PostgreSQL connection string to persist your real history.</p>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span class="panel-title">Private-by-default security</span><span class="badge pos">Hardened</span></div>
+              <p>Set <code class="inline">APP_PASSWORD</code> and <code class="inline">SESSION_SECRET</code> to lock the entire dashboard behind an HMAC-SHA256 HttpOnly cookie session with rate-limited login, <code class="inline">robots.txt</code> disallow, and <code class="inline">X-Robots-Tag: noindex</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. PAGES -->
+        <section id="pages" class="doc-section">
+          <div class="eyebrow">02 · Interface guide</div>
+          <h2>How to use each tab</h2>
+          <p>All time-series pages share a unified lookback window (<code class="inline">30D · 90D · 180D · ALL</code>) so switching between Health, Sleep, and Fitness keeps your exact timeframe in view.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Tab</th><th>What it shows</th><th>Best used for</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Overview</td>
+                  <td>Day calendar picker, Sleep / Recovery / Strain scores with expandable drivers, overnight vitals, daily activity &amp; nap log, Health Age summary, and auto-expiring status (<code class="inline">Active · Sick · Injured · On Break</code>).</td>
+                  <td>Your 30-second morning check-in and deciding how hard to train today.</td>
+                </tr>
+                <tr>
+                  <td>Health</td>
+                  <td>Early Warning strip (60d ln(RMSSD) SWC, Mahalanobis <code class="inline">Dₘ</code>, Stanford NightSignal), Personal Recovery Drivers (Ridge), and long-term HRV, RHR, skin temp, respiratory rate, SpO2, steps, and weight charts with <code class="inline">p10–p90</code> baselines.</td>
+                  <td>Spotting multi-week trends, early illness signals, and which habits move your recovery most.</td>
+                </tr>
+                <tr>
+                  <td>Sleep</td>
+                  <td>Sleep duration vs. adaptive need, Sleep Regularity Index (<code class="inline">SRI</code>) &amp; social jetlag, efficiency, Deep/REM/Light/Awake architecture, and bedtime/wake consistency.</td>
+                  <td>Tightening circadian regularity and tracking restorative stage ratios.</td>
+                </tr>
+                <tr>
+                  <td>Fitness</td>
+                  <td>Training Balance (EWMA 7d:28d Workload Ratio &amp; Seiler 80/20 Intensity), VO2 max trend, custom 5-zone HR distribution, Latest Lifts with progressive overload targets, workout HR timelines, km splits, and per-session anatomical muscle maps.</td>
+                  <td>Avoiding overtraining spikes, hitting 80/20 cardio balance, and progressing strength lifts.</td>
+                </tr>
+                <tr>
+                  <td>Nutrition</td>
+                  <td>AHEI-2010 Food Quality radial gauge (<code class="inline">0–100</code>), Macro Dot Matrix (<code class="inline">g | %</code>), Protein <code class="inline">g/kg</code> + 30g Fiber progress, Net Energy vs. Adaptive TDEE, USDA + Open Food Facts search, and mobile camera barcode scanner.</td>
+                  <td>Logging meals quickly and improving both macro targets and diet quality.</td>
+                </tr>
+                <tr>
+                  <td>Ageing</td>
+                  <td>Weekly Health Age, Pace of Aging gauge (<code class="inline">−1.0×</code> to <code class="inline">3.0×</code>), historical trend charts, and all 9 open-formula metric contributors.</td>
+                  <td>Tracking long-term cardiovascular, autonomic, and sleep longevity progress week to week.</td>
+                </tr>
+                <tr>
+                  <td>Settings</td>
+                  <td>Birth date, sex, height, custom HR zones, nutrition targets (with auto-balance macros), wearable connections, GPX/TCX import, and MCP server config.</td>
+                  <td>Initial calibration and managing connected hardware.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. SLEEP -->
+        <section id="sleep-metrics" class="doc-section">
+          <div class="eyebrow">03 · Sleep science</div>
+          <h2>Sleep score, Sleep Regularity Index (SRI) &amp; Social Jetlag</h2>
+
+          <div class="formula-card">
+            <div class="panel-head"><span class="panel-title">Daily Sleep Score (0–100)</span><span class="badge">src/lib/analytics.ts</span></div>
+            <p>Combines five components: duration relative to your adaptive sleep need (convex curve so short nights drop steeply), restorative stages (Deep + REM as both share and absolute minutes), sleep efficiency, bedtime consistency, and overnight HR restlessness.</p>
+            <div class="formula-math">Sleep = 0.45·Duration(ratio^1.35) + 0.25·Restorative(Deep+REM) + 0.15·Efficiency + 0.10·Consistency − RestlessnessPenalty</div>
+            <p><strong>Adaptive Sleep Need:</strong> Rather than using a fixed 8h target, Helt derives your personal sleep need from your rolling 60–90 day recovery history — looking at how much sleep you averaged on high-recovery nights.</p>
+          </div>
+
+          <div class="formula-card">
+            <div class="panel-head"><span class="panel-title">Sleep Regularity Index (SRI) &amp; Social Jetlag</span><span class="badge pos">Peer-reviewed</span></div>
+            <p><strong>What it means:</strong> SRI measures how consistently you are asleep and awake at the same clock times from day to day on a 0–100 scale. Recent UK Biobank research (60,977 participants) found sleep regularity is a stronger predictor of all-cause mortality than sleep duration alone. <strong>Social Jetlag</strong> measures the shift in your sleep midpoint between weekdays and weekends.</p>
+            <div class="formula-math">SRI = clamp(0, 100, 100 − 1.65·SD(bedtime_min) − 1.35·SD(wake_min))
+SocialJetlag = |median_midpoint(Sat–Sun) − median_midpoint(Mon–Fri)|</div>
+            <p class="cite">Target: SRI ≥ 80 (Consistent) · Social Jetlag &lt; 60 min — Windred et al., <em>SLEEP</em> (2024); Roenneberg et al., <em>Current Biology</em> (2012).</p>
+          </div>
+        </section>
+
+        <!-- 4. RECOVERY -->
+        <section id="recovery-metrics" class="doc-section">
+          <div class="eyebrow">04 · Autonomic recovery &amp; early warning</div>
+          <h2>Recovery score, Mahalanobis Dₘ &amp; Stanford NightSignal</h2>
+
+          <div class="formula-card">
+            <div class="panel-head"><span class="panel-title">Daily Recovery Score (0–100)</span><span class="badge pos">Peer-reviewed</span></div>
+            <p>Benchmarks your overnight vitals against your own rolling 60-day personal baseline using log-transformed HRV (<code class="inline">ln(RMSSD)</code>), resting heart rate, wrist/skin temperature deviation, respiratory rate, and SpO2. Each z-score is clamped to <code class="inline">[−2.5, +2.5]</code> so one noisy sensor reading cannot distort the score, while multi-vital illness drops are amplified.</p>
+            <div class="formula-math">z_hrv = (ln(HRV) − μ60) / σ60   |   z_rhr = (μ60 − RHR) / σ60
+Recovery = 50 + 22·(0.50·z_hrv + 0.30·z_rhr + 0.10·z_sleep + 0.10·z_vitals) − AcuteStressPenalty</div>
+            <p class="cite">Plews et al., <em>Sports Medicine</em> (2013) — 60-day rolling ln(RMSSD) smallest worthwhile change (±0.5 SD).</p>
+          </div>
+
+          <div class="formula-card">
+            <div class="panel-head"><span class="panel-title">Stanford NightSignal (Multi-Night Persistence)</span><span class="badge pos">Peer-reviewed</span></div>
+            <p><strong>What it means:</strong> A single elevated resting heart rate night can just be a late dinner or poor sleep. Stanford's NightSignal algorithm tracks <em>consecutive nights</em> where your resting HR stays elevated above your personal 28-day median: <strong>2+ consecutive nights</strong> triggers an early-warning alert, catching physiological strain or oncoming illness days before symptoms peak.</p>
+            <div class="formula-math">Elevated night: RHR ≥ median_28d(RHR) + max(3 bpm, 1.0·SD_28d)
+Alert = consecutive_elevated_nights ≥ 2   |   Watch = 1 night</div>
+            <p class="cite">Mishra et al., <em>Nature Biomedical Engineering</em> (2020) — Stanford NightSignal prospective wearable study.</p>
+          </div>
+        </section>
+
+        <!-- 5. STRAIN & TRAINING BALANCE -->
+        <section id="strain-metrics" class="doc-section">
+          <div class="eyebrow">05 · Load &amp; training science</div>
+          <h2>Daily Strain, EWMA Workload Ratio (ACWR) &amp; Seiler 80/20</h2>
+
+          <div class="formula-card">
+            <div class="panel-head"><span class="panel-title">Daily Strain (0–21 logarithmic scale)</span><span class="badge">src/lib/analytics.ts</span></div>
+            <p>Combines cardiovascular workout load (<strong>Edwards HR-Zone TRIMP</strong>), strength muscular load (<strong>Hristov INOL</strong> from set volume and relative intensity), plus a lighter baseline contribution from daily steps and active calories — mapped onto a 0–21 logarithmic curve where each additional point requires progressively more work.</p>
+            <div class="formula-math">TRIMP = Σ(minutes_in_zone_i × zone_weight_i)   |   INOL = Σ(reps / (100 − %1RM))
+Strain = 21 × (1 − exp(−total_load / k))</div>
+            <p class="cite">Edwards (1993) HR-Zone TRIMP; Hristov INOL strength load model.</p>
+          </div>
+
+          <div class="formula-card">
+            <div class="panel-head"><span class="panel-title">Workload Ratio — EWMA ACWR (7d vs. 28d)</span><span class="badge pos">Peer-reviewed</span></div>
+            <p><strong>What it means:</strong> Compares your recent 7-day training strain (acute load) against your 28-day fitness base (chronic load) using exponentially weighted moving averages, which weight recent sessions more heavily than older ones. Staying between <strong>0.80 and 1.30</strong> is the sweet spot for steady adaptation; spiking above <strong>1.50</strong> significantly increases overuse injury risk.</p>
+            <div class="formula-math">EWMA_t = Load_t · λ + EWMA_(t−1) · (1 − λ),   λ_acute = 2/(7+1),  λ_chronic = 2/(28+1)
+ACWR = EWMA_7d / EWMA_28d   (Sweet spot: 0.80–1.30 · Caution: 1.30–1.50 · Spike: &gt;1.50)</div>
+            <p class="cite">Williams et al., <em>British Journal of Sports Medicine</em> (2017) — EWMA ACWR vs. rolling averages.</p>
+          </div>
+
+          <div class="formula-card">
+            <div class="panel-head"><span class="panel-title">Cardio Intensity Balance — Seiler 80/20 Polarized</span><span class="badge pos">Peer-reviewed</span></div>
+            <p><strong>What it means:</strong> Groups your last 30 days of cardio heart-rate time into three simple buckets: <strong>Easy (Z1–Z2)</strong>, <strong>Moderate / Grey Zone (Z3)</strong>, and <strong>Hard (Z4–Z5)</strong>. Endurance research shows that spending ~80% of training time easy and ~15–20% truly hard — while keeping moderate "junk miles" under 20% — produces superior aerobic gains with less fatigue.</p>
+            <div class="formula-math">Easy% = (Z1 + Z2) / Total   |   Grey% = Z3 / Total   |   Hard% = (Z4 + Z5) / Total
+Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
+            <p class="cite">Seiler, <em>International Journal of Sports Physiology and Performance</em> (2010).</p>
+          </div>
+        </section>
+
+        <!-- 6. NUTRITION -->
+        <section id="nutrition-metrics" class="doc-section">
+          <div class="eyebrow">06 · Nutrition science</div>
+          <h2>AHEI-2010 Food Quality, Protein g/kg &amp; Daily Fiber Floor</h2>
+
+          <div class="formula-card">
+            <div class="panel-head"><span class="panel-title">Food Quality Score (0–100)</span><span class="badge pos">Peer-reviewed</span></div>
+            <p>Modeled on Harvard's Alternative Healthy Eating Index (<strong>AHEI-2010</strong>). Rather than judging food by calories alone, every logged day is scored on nutrient density: fiber, whole-food protein ratio, healthy unsaturated fats, and whole-food ingredients add points, while added sugars, excess saturated fat, high sodium, and ultra-processed items reduce the score.</p>
+            <p class="cite">Chiuve et al., <em>Journal of Nutrition</em> (2012) — Harvard AHEI-2010. Implemented in <code class="inline">src/lib/nutrition-quality.ts</code>.</p>
+          </div>
+
+          <div class="formula-card">
+            <div class="panel-head"><span class="panel-title">Protein per kg &amp; 30g Daily Fiber Floor</span><span class="badge pos">Peer-reviewed</span></div>
+            <p><strong>Protein / kg:</strong> Automatically divides your daily protein intake by your latest recorded body weight. Meta-analysis of 49 resistance-training studies identifies <strong>1.6 g/kg/day</strong> as the evidence-based threshold for maximizing muscle retention and hypertrophy.</p>
+            <p><strong>Daily Fiber:</strong> Tracks daily fiber against a <strong>30g target</strong>, where large-scale clinical meta-analyses show the strongest reductions in cardiometabolic risk and all-cause mortality.</p>
+            <p class="cite">Morton et al., <em>British Journal of Sports Medicine</em> (2018); Reynolds et al., <em>The Lancet</em> (2019).</p>
+          </div>
+        </section>
+
+        <!-- 7. AGEING -->
+        <section id="ageing-metrics" class="doc-section">
+          <div class="eyebrow">07 · Longevity</div>
+          <h2>Health Age &amp; Pace of Aging</h2>
+          <p>
+            Updated once per week to filter out daily noise, <strong>Health Age</strong> estimates your biological age relative to your chronological age using 9 transparent contributors: <strong>VO2 max</strong>, <strong>Resting HR</strong>, <strong>Age-normed HRV</strong>, <strong>Sleep duration</strong>, <strong>Sleep consistency</strong>, <strong>Daily steps</strong>, <strong>Weekly Z1–Z3 volume</strong>, <strong>Weekly Z4–Z5 volume</strong>, and <strong>Strength training</strong>.
+          </p>
+          <p>
+            <strong>Pace of Aging</strong> compares your recent 30-day physiological trajectory against your 6-month baseline on a <code class="inline">−1.0×</code> to <code class="inline">3.0×</code> scale, where <code class="inline">1.0×</code> is ageing at chronological pace and values below <code class="inline">1.0×</code> indicate slower biological ageing.
+          </p>
+          <p class="cite">Sources: HUNT Study VO2 max longevity (Nes et al., 2014); Copenhagen Male Study RHR mortality (Jensen et al., 2013); UK Biobank sleep &amp; activity cohorts.</p>
+        </section>
+
+        <!-- 8. ML MODELS -->
+        <section id="ml-models" class="doc-section">
+          <div class="eyebrow">08 · Adaptive intelligence</div>
+          <h2>N-of-1 machine learning that learns your habits</h2>
+          <p>
+            Population averages only go so far. Helt runs four lightweight, interpretable <strong>N-of-1 machine learning models</strong> directly on your own PostgreSQL history in <code class="inline">src/lib/ml-engine.ts</code>. Every model uses shrinkage priors so it works gracefully from week one and becomes increasingly personalized over months of data.
+          </p>
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head"><span class="panel-title">1. Personal Recovery Drivers</span><span class="badge">Ridge Regression</span></div>
+              <p>Fits a Bayesian-shrunk Ridge regression predicting next-morning HRV/recovery from your sleep hours, bedtime shift, prior-day strain, late meals, and steps — showing in plain English which habits actually raise or lower <em>your</em> recovery.</p>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span class="panel-title">2. Multivariate Anomaly Detection</span><span class="badge">Mahalanobis Dₘ</span></div>
+              <p>Computes the Ledoit-Wolf regularized covariance matrix across 5 overnight vitals (HRV, RHR, skin temp, respiratory rate, SpO2) to measure how unusual today's combined vital signature is compared to your normal cluster.</p>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span class="panel-title">3. Adaptive Strain Target</span><span class="badge">Banister Model</span></div>
+              <p>Models your personal fitness and fatigue decay curves (Banister impulse-response) and pairs them with your current status (<code class="inline">Active / Sick / Injured / On Break</code>) to display a realistic daily strain target band right on your Strain card.</p>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span class="panel-title">4. Adaptive Energy Balance</span><span class="badge">Hall / Kalman</span></div>
+              <p>Combines Kalman-smoothed body weight trends with your logged caloric intake to back-calculate your real Total Daily Energy Expenditure (TDEE) instead of relying on static Mifflin-St Jeor guesses.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. DEVICES -->
+        <section id="devices" class="doc-section">
+          <div class="eyebrow">09 · Hardware &amp; sync</div>
+          <h2>Connecting wearables &amp; automatic deduplication</h2>
+          <p>
+            Configure devices in <strong>Settings → Connections</strong>. Helt syncs automatically every 15 minutes in the background and deduplicates overlapping workouts within a <code class="inline">±15 minute</code> window — keeping the richer HR/GPS stream so wearing two devices never double-counts strain.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Device / Platform</th><th>Connection method</th><th>Data synced</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Google Health / Fitbit</td><td>OAuth 2.0 (15m auto-sync)</td><td>Sleep, daytime naps, HRV, RHR, temp, SpO2, steps, weight, cardio</td></tr>
+                <tr><td>Apple Watch / Apple Health</td><td>REST webhook (iOS Shortcuts / Health Auto Export) + XML</td><td>HRV, RHR, VO2 max, sleep, workouts, HR streams, splits, weight</td></tr>
+                <tr><td>Oura Ring</td><td>Personal Access Token (Cloud API v2)</td><td>Sleep stages, HRV, RHR, temperature deviation, steps, workouts</td></tr>
+                <tr><td>WHOOP</td><td>OAuth 2.0 (API v1)</td><td>Sleep, HRV, RHR, SpO2, respiratory rate, workouts</td></tr>
+                <tr><td>Polar</td><td>AccessLink v3 OAuth 2.0</td><td>Nightly recharge, sleep, cardio sessions, HR zones</td></tr>
+                <tr><td>Strava</td><td>OAuth 2.0</td><td>Runs, rides, swims, distance, pace, HR, elevation</td></tr>
+                <tr><td>Withings</td><td>OAuth 2.0</td><td>Smart scale weight, body composition, sleep</td></tr>
+                <tr><td>Ultrahuman Ring AIR</td><td>Personal API key</td><td>HRV, RHR, skin temp, sleep, steps</td></tr>
+                <tr><td>Hevy</td><td>Pro API key</td><td>Strength workouts, exercises, sets, reps, weight (for e1RM &amp; muscle maps)</td></tr>
+                <tr><td>Garmin · Amazfit · Samsung · Coros · Suunto</td><td>Apple Health / Health Connect / Strava bridge or <code class="inline">.gpx/.tcx</code> upload</td><td>Workouts, HR timelines, splits, vitals</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 10. MCP -->
+        <section id="mcp" class="doc-section">
+          <div class="eyebrow">10 · AI &amp; MCP</div>
+          <h2>Built-in Streamable HTTP MCP server</h2>
+          <p>
+            Helt exposes a standards-compliant <strong>Model Context Protocol</strong> server at <code class="inline">/api/mcp</code>. Connect Claude Desktop, Cursor, ChatGPT, or mobile AI apps to ask questions about your trends or log meals by voice or photo — even when your laptop is off.
+          </p>
+
+          <h3>Desktop client config (Claude Desktop / Cursor)</h3>
+<pre class="code">{
+  "mcpServers": {
+    "helt": {
+      "type": "http",
+      "url": "https://your-domain.com/api/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_MCP_API_KEY"
+      }
+    }
+  }
+}</pre>
+          <p>For mobile clients that do not support custom headers, Helt also accepts <code class="inline">https://your-domain.com/api/mcp?key=YOUR_MCP_API_KEY</code> over HTTPS.</p>
+
+          <h3>Available MCP tools</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Tool</th><th>Purpose</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code class="inline">get_vitals_trends</code></td><td>Rolling 7d/30d/90d averages, early-warning SWC &amp; NightSignal status, Health Age, SRI, and daily vitals.</td></tr>
+                <tr><td><code class="inline">compare_periods</code></td><td>Compare any two date ranges across vitals, workouts, and nutrition.</td></tr>
+                <tr><td><code class="inline">get_recent_workouts</code></td><td>Recent strength &amp; cardio sessions, weekly volume, and lift progression (e1RM).</td></tr>
+                <tr><td><code class="inline">get_nutrition_summary</code></td><td>Daily calories, macros, fiber, AHEI food quality score, and logged meals.</td></tr>
+                <tr><td><code class="inline">search_food</code></td><td>Look up verified nutrition from USDA FoodData Central (400k+ foods) and Open Food Facts (or barcode).</td></tr>
+                <tr><td><code class="inline">log_food</code></td><td>Log a meal directly into your Helt database from Claude, ChatGPT, or Cursor.</td></tr>
+                <tr><td><code class="inline">delete_food_log</code></td><td>Remove a food entry by ID.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 11. SELF-HOST -->
+        <section id="self-host" class="doc-section">
+          <div class="eyebrow">11 · Deployment</div>
+          <h2>Self-hosting &amp; environment variables</h2>
+          <p>Run Helt locally or on any VPS or container host with Docker Compose:</p>
+<pre class="code">git clone https://github.com/adambakay/helt.git
+cd helt
+cp .env.example .env
+# Set APP_PASSWORD, SESSION_SECRET, and MCP_API_KEY in .env
+docker compose up -d</pre>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Variable</th><th>Required</th><th>Description</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code class="inline">DATABASE_URL</code></td><td>Production</td><td>PostgreSQL connection string. Omit to run in 180-day synthetic demo mode.</td></tr>
+                <tr><td><code class="inline">APP_PASSWORD</code></td><td>Recommended</td><td>Enables password-protected login for the web UI and private API routes.</td></tr>
+                <tr><td><code class="inline">SESSION_SECRET</code></td><td>Recommended</td><td>Random 32+ byte hex secret used to sign HMAC-SHA256 session cookies.</td></tr>
+                <tr><td><code class="inline">MCP_API_KEY</code></td><td>For MCP</td><td>Bearer token (or <code class="inline">?key=</code>) protecting <code class="inline">/api/mcp</code>.</td></tr>
+                <tr><td><code class="inline">APPLE_HEALTH_INGEST_KEY</code></td><td>Optional</td><td>Webhook secret for pushing Apple Health data from iOS.</td></tr>
+                <tr><td><code class="inline">USDA_API_KEY</code></td><td>Optional</td><td>Free USDA FoodData Central API key for faster food database lookups.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>License</h3>
+          <p>
+            Helt is licensed under the <strong>PolyForm Noncommercial License 1.0.0</strong> — free to inspect, modify, and self-host for personal, educational, and non-commercial use. Commercial use is strictly prohibited.
+          </p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Helt · PolyForm Noncommercial 1.0.0 — free for personal use, commercial use prohibited.</span>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/adambakay/helt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+          if (isLight) {
+            document.documentElement.removeAttribute('data-theme');
+            try { localStorage.setItem('helt-landing-theme', 'dark'); } catch (e) {}
+          } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+            try { localStorage.setItem('helt-landing-theme', 'light'); } catch (e) {}
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

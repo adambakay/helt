@@ -477,7 +477,7 @@
         <a href="#data" class="nav-link hide-sm">Data</a>
         <a href="#science" class="nav-link hide-sm">Science</a>
         <a href="#devices" class="nav-link hide-sm">Devices</a>
-        <a href="#self-host" class="nav-link hide-sm">Self-host</a>
+        <a href="/docs" class="nav-link">Docs</a>
         <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub ↗</a>
         <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle theme" title="Toggle theme">◐</button>
       </nav>
@@ -495,6 +495,9 @@
         <div class="btn-row">
           <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer" class="btn-primary">
             View on GitHub ↗
+          </a>
+          <a href="/docs" class="btn-secondary">
+            Read the Docs
           </a>
           <a href="#self-host" class="btn-secondary">
             Self-host with Docker
@@ -607,30 +610,30 @@
 
           <div class="card">
             <div class="card-num">EARLY WARNING</div>
-            <h3>Multivariate Mahalanobis &amp; TemPredict</h3>
-            <p>Regularized Ledoit-Wolf covariance distance across 5 overnight vitals detects correlated physiological strain and illness onset earlier than single-metric thresholds.</p>
-            <div class="tags"><span class="tag">UCSF TemPredict 2020</span><span class="tag">ml-engine.ts</span></div>
+            <h3>Mahalanobis &amp; Stanford NightSignal</h3>
+            <p>Regularized Ledoit-Wolf covariance distance across 5 overnight vitals paired with multi-night elevated RHR persistence flags physiological strain and illness early.</p>
+            <div class="tags"><span class="tag">Mishra et al. 2020</span><span class="tag">TemPredict 2020</span></div>
           </div>
 
           <div class="card">
-            <div class="card-num">STRAIN &amp; FATIGUE</div>
-            <h3>Edwards TRIMP · INOL · Banister</h3>
-            <p>Cardio HR-zone TRIMP and strength muscular INOL combined on a logarithmic strain curve, paired with Banister impulse-response fatigue decay modeling.</p>
-            <div class="tags"><span class="tag">Banister 1975</span><span class="tag">Edwards 1993</span></div>
+            <div class="card-num">STRAIN &amp; BALANCE</div>
+            <h3>TRIMP · EWMA ACWR · Seiler 80/20</h3>
+            <p>Cardio HR-zone TRIMP and strength INOL paired with Banister fatigue decay, 7d:28d EWMA workload ratio, and Seiler polarized intensity distribution.</p>
+            <div class="tags"><span class="tag">Williams et al. 2017</span><span class="tag">Seiler 2010</span></div>
           </div>
 
           <div class="card">
-            <div class="card-num">AGEING</div>
-            <h3>HUNT · Copenhagen · UK Biobank</h3>
-            <p>Weekly Health Age and Pace of Aging derived from published epidemiology on VO2 max longevity, resting heart rate mortality, age-normed HRV, and sleep.</p>
-            <div class="tags"><span class="tag">Nes et al. 2014</span><span class="tag">Jensen et al. 2013</span></div>
+            <div class="card-num">SLEEP &amp; AGEING</div>
+            <h3>Sleep Regularity (SRI) &amp; Health Age</h3>
+            <p>Sleep Regularity Index (0–100) and social jetlag alongside weekly Health Age derived from HUNT VO2 max longevity, Copenhagen RHR, and UK Biobank cohorts.</p>
+            <div class="tags"><span class="tag">Windred et al. 2024</span><span class="tag">Nes et al. 2014</span></div>
           </div>
 
           <div class="card">
             <div class="card-num">FOOD QUALITY</div>
-            <h3>Harvard AHEI-2010</h3>
-            <p>Transparent 0–100 nutrition quality scoring modeled on the Alternative Healthy Eating Index, rewarding whole foods, fiber, and healthy fats while penalizing ultra-processed load.</p>
-            <div class="tags"><span class="tag">Chiuve et al. 2012</span><span class="tag">nutrition-quality.ts</span></div>
+            <h3>Harvard AHEI-2010 · Protein · Fiber</h3>
+            <p>Transparent 0–100 diet quality scoring alongside body-weight protein targets (≥1.6 g/kg) and the clinical 30g daily fiber floor for gut and metabolic health.</p>
+            <div class="tags"><span class="tag">Chiuve et al. 2012</span><span class="tag">Morton 2018</span><span class="tag">Reynolds 2019</span></div>
           </div>
 
           <div class="card">
@@ -693,6 +696,7 @@ docker compose up -d</pre>
     <div class="container footer-inner">
       <span>Helt · PolyForm Noncommercial 1.0.0 — free for personal use, commercial use prohibited.</span>
       <div class="footer-links">
+        <a href="/docs">Docs</a>
         <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/adambakay/helt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
       </div>

@@ -22,6 +22,7 @@ import {
   buildTrainingLoadVsRecovery,
   computeCardioStats,
   computeLiftProgressionTargets,
+  computeTrainingBalance,
   filterByRange,
 } from "@/lib/analytics";
 import { HR_ZONES, hrZoneColor } from "@/lib/hr-zones";
@@ -404,6 +405,10 @@ export function FitnessView({
       : null;
 
   const cardioStats = useMemo(() => computeCardioStats(workouts), [workouts]);
+  const trainingBalance = useMemo(
+    () => computeTrainingBalance(initialVitals, workouts),
+    [initialVitals, workouts],
+  );
   const liftTargets = useMemo(
     () => computeLiftProgressionTargets(workouts, 12),
     [workouts],
@@ -515,6 +520,121 @@ export function FitnessView({
           <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] tabular-nums text-[var(--ink-secondary)] sm:mt-4 sm:pt-3 sm:text-[12px]">
             {liftTargets.length} tracked lifts
           </div>
+        </div>
+      </section>
+
+      {/* Training Balance: EWMA Workload Ratio + Seiler Polarized Intensity Split */}
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <div className="glass-card rounded-[7px] p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] font-medium text-[var(--ink-secondary)]">
+              Workload ratio (7d vs. 28d)
+            </span>
+            <span
+              className={`rounded-[4px] px-2 py-0.5 text-[11px] font-medium ${
+                trainingBalance.acwr.zone === "sweet_spot"
+                  ? "bg-[var(--accent-olive-soft)] text-[var(--accent-olive)]"
+                  : trainingBalance.acwr.zone === "spike"
+                    ? "bg-[var(--accent-danger-soft)] text-[var(--accent-danger)]"
+                    : "border border-[var(--border-line)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]"
+              }`}
+            >
+              {trainingBalance.acwr.label}
+            </span>
+          </div>
+          <div className="mt-3 flex items-baseline justify-between gap-3 tabular-nums">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-[28px] font-light leading-none text-[var(--ink-primary)]">
+                {trainingBalance.acwr.ratio !== null
+                  ? `${trainingBalance.acwr.ratio.toFixed(2)}×`
+                  : "—"}
+              </span>
+              <span className="text-[12px] text-[var(--ink-muted)]">sweet spot 0.8–1.3×</span>
+            </div>
+            <span className="text-[12px] text-[var(--ink-muted)]">
+              7d {trainingBalance.acwr.acuteLoad} · 28d {trainingBalance.acwr.chronicLoad}
+            </span>
+          </div>
+          <div className="relative mt-3.5 h-2 w-full overflow-hidden rounded-[2px] bg-[var(--bg-elevated)]">
+            <div
+              className="absolute inset-y-0 bg-[var(--accent-olive-soft)]"
+              style={{ left: "40%", width: "25%" }}
+            />
+            {trainingBalance.acwr.ratio !== null && (
+              <div
+                className="absolute inset-y-0 w-1 rounded-[1px]"
+                style={{
+                  left: `${Math.min(98, Math.max(2, (trainingBalance.acwr.ratio / 2.0) * 100))}%`,
+                  backgroundColor:
+                    trainingBalance.acwr.zone === "spike"
+                      ? "var(--accent-danger)"
+                      : trainingBalance.acwr.zone === "sweet_spot"
+                        ? "var(--accent-olive)"
+                        : "var(--accent-mustard)",
+                }}
+              />
+            )}
+          </div>
+          <p className="mt-3 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
+            {trainingBalance.acwr.summary}
+          </p>
+        </div>
+
+        <div className="glass-card rounded-[7px] p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] font-medium text-[var(--ink-secondary)]">
+              Cardio intensity balance (30d)
+            </span>
+            <span
+              className={`rounded-[4px] px-2 py-0.5 text-[11px] font-medium ${
+                trainingBalance.polarization.style === "polarized"
+                  ? "bg-[var(--accent-olive-soft)] text-[var(--accent-olive)]"
+                  : trainingBalance.polarization.style === "threshold_heavy"
+                    ? "bg-[var(--accent-danger-soft)] text-[var(--accent-mustard)]"
+                    : "border border-[var(--border-line)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]"
+              }`}
+            >
+              {trainingBalance.polarization.label}
+            </span>
+          </div>
+          <div className="mt-3 flex items-baseline gap-4 text-[13px] tabular-nums">
+            <span className="text-[var(--accent-olive)]">
+              Easy Z1–2 <strong>{trainingBalance.polarization.easyPct}%</strong>
+            </span>
+            <span className="text-[var(--accent-mustard)]">
+              Grey Z3 <strong>{trainingBalance.polarization.moderatePct}%</strong>
+            </span>
+            <span className="text-[var(--accent-danger)]">
+              Hard Z4–5 <strong>{trainingBalance.polarization.hardPct}%</strong>
+            </span>
+          </div>
+          <div className="mt-3.5 flex h-2 w-full overflow-hidden rounded-[2px] bg-[var(--bg-elevated)]">
+            {trainingBalance.polarization.totalZoneMin > 0 && (
+              <>
+                <div
+                  style={{
+                    width: `${trainingBalance.polarization.easyPct}%`,
+                    backgroundColor: "var(--accent-olive)",
+                  }}
+                />
+                <div
+                  style={{
+                    width: `${trainingBalance.polarization.moderatePct}%`,
+                    backgroundColor: "var(--accent-mustard)",
+                  }}
+                />
+                <div
+                  style={{
+                    width: `${trainingBalance.polarization.hardPct}%`,
+                    backgroundColor: "var(--accent-danger)",
+                  }}
+                />
+              </>
+            )}
+          </div>
+          <p className="mt-3 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
+            {trainingBalance.polarization.summary}
+          </p>
         </div>
       </section>
 

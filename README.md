@@ -9,10 +9,12 @@ Every formula in Helt is cited and inspectable in source code — and the longer
 | Metric / Model | Research Basis | Implementation |
 |---|---|---|
 | **HRV & Recovery** | Plews et al. (2013) 60-day `ln(RMSSD)` smallest worthwhile change (`±0.5 SD`) + acute vital z-scores | [`src/lib/analytics.ts`](./src/lib/analytics.ts) |
-| **Multivariate Early Warning** | UCSF TemPredict (Smarr et al., 2020) + Ledoit-Wolf regularized Mahalanobis distance (`Dₘ`) across 5 overnight vitals | [`src/lib/ml-engine.ts`](./src/lib/ml-engine.ts) |
+| **Multivariate Early Warning & NightSignal** | UCSF TemPredict (Smarr et al., 2020), Ledoit-Wolf Mahalanobis distance (`Dₘ`), and Stanford NightSignal multi-night RHR persistence (Mishra et al., 2020) | [`src/lib/ml-engine.ts`](./src/lib/ml-engine.ts), [`src/lib/analytics.ts`](./src/lib/analytics.ts) |
+| **Sleep Regularity (SRI) & Social Jetlag** | Sleep Regularity Index (`0–100`) & circadian midpoint shift (Windred et al., 2024 *SLEEP*; Roenneberg et al.) | [`src/lib/analytics.ts`](./src/lib/analytics.ts) |
+| **Training Balance (EWMA ACWR & 80/20)** | EWMA Acute:Chronic Workload Ratio (Williams et al., 2017 *BJSM*) + Seiler 3-Zone Polarized Intensity Distribution (Seiler, 2010 *IJSPP*) | [`src/lib/analytics.ts`](./src/lib/analytics.ts) |
 | **Strain & Fatigue Decay** | Edwards HR-Zone TRIMP (1993), Hristov muscular INOL, and Banister Impulse-Response model (1975) | [`src/lib/analytics.ts`](./src/lib/analytics.ts), [`src/lib/ml-engine.ts`](./src/lib/ml-engine.ts) |
 | **Health Age & Pace of Aging** | HUNT VO2 max longevity (Nes et al., 2014), Copenhagen RHR mortality (Jensen et al., 2013), age-normed HRV & UK Biobank sleep | [`src/lib/analytics.ts`](./src/lib/analytics.ts) |
-| **Food Quality (`0–100`)** | Harvard Alternative Healthy Eating Index — **AHEI-2010** (Chiuve et al., 2012) | [`src/lib/nutrition-quality.ts`](./src/lib/nutrition-quality.ts) |
+| **Food Quality, Protein & Fiber** | Harvard **AHEI-2010** (Chiuve et al., 2012), protein `≥1.6 g/kg` (Morton et al., 2018 *BJSM*), and `30g` daily fiber floor (Reynolds et al., 2019 *Lancet*) | [`src/lib/nutrition-quality.ts`](./src/lib/nutrition-quality.ts), [`src/components/NutritionView.tsx`](./src/components/NutritionView.tsx) |
 | **Adaptive TDEE & Recovery Drivers** | Hall et al. (2011) energy-balance dynamics + Bayesian-shrunk Ridge regression | [`src/lib/ml-engine.ts`](./src/lib/ml-engine.ts) |
 
 ## Features

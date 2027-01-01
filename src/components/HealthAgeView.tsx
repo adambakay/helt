@@ -423,6 +423,7 @@ export function HealthAgeView({
                   stroke="var(--ink-primary)"
                   strokeWidth={2}
                   dot={false}
+                  isAnimationActive={false}
                 />
                 <Line
                   type="stepAfter"
@@ -431,6 +432,7 @@ export function HealthAgeView({
                   stroke={accent}
                   strokeWidth={2.5}
                   dot={false}
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -490,9 +492,10 @@ export function HealthAgeView({
                   type="monotone"
                   dataKey="paceOfAging"
                   name="Pace of aging"
-                  stroke="#5fa8ff"
+                  stroke="#7c96d6"
                   strokeWidth={2.2}
                   dot={false}
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>

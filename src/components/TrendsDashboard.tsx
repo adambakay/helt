@@ -579,6 +579,16 @@ export function TrendsDashboard({
             <span className="text-[15px] font-medium text-[var(--ink-primary)]">
               {alertHeadline}
             </span>
+            {earlyWarning.nightSignalStatus === "alert" && (
+              <span className="rounded-[4px] bg-[var(--accent-danger-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-danger)]">
+                {earlyWarning.consecutiveElevatedRhrNights} nights elevated RHR
+              </span>
+            )}
+            {earlyWarning.nightSignalStatus === "watch" && (
+              <span className="rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--accent-mustard)]">
+                1 night elevated RHR
+              </span>
+            )}
             {earlyWarning.lnRmssd7d !== null &&
               earlyWarning.lnRmssdSwcLow !== null &&
               earlyWarning.lnRmssdSwcHigh !== null && (

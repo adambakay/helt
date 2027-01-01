@@ -211,17 +211,39 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
         </div>
 
         <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
-          <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
-            Consistency (30d)
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
+              Sleep regularity (SRI)
+            </span>
+            {analytics.sleepRegularityIndex !== null && (
+              <span
+                className={`rounded-[4px] px-1.5 py-0.5 text-[10px] font-medium ${
+                  analytics.sleepRegularityIndex >= 80
+                    ? "bg-[var(--accent-olive-soft)] text-[var(--accent-olive)]"
+                    : analytics.sleepRegularityIndex >= 65
+                      ? "bg-[var(--bg-elevated)] text-[var(--accent-mustard)]"
+                      : "bg-[var(--accent-danger-soft)] text-[var(--accent-danger)]"
+                }`}
+              >
+                {analytics.sleepRegularityIndex >= 80
+                  ? "Consistent"
+                  : analytics.sleepRegularityIndex >= 65
+                    ? "Moderate"
+                    : "Irregular"}
+              </span>
+            )}
           </div>
           <div className="mt-2.5 flex items-baseline gap-1.5 tabular-nums sm:mt-3.5">
             <span className="text-[26px] font-light leading-none tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[34px]">
-              ±{analytics.bedtimeStdDevMin30d ?? "—"}
+              {analytics.sleepRegularityIndex ?? `±${analytics.bedtimeStdDevMin30d ?? "—"}`}
             </span>
-            <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">min</span>
+            <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">
+              {analytics.sleepRegularityIndex !== null ? "/ 100" : "min"}
+            </span>
           </div>
           <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] tabular-nums text-[var(--ink-secondary)] sm:mt-4 sm:pt-3 sm:text-[12px]">
             {analytics.avgBedtime ?? "—"} → {analytics.avgWakeTime ?? "—"}
+            {analytics.socialJetlagMin !== null ? ` · Jetlag ${analytics.socialJetlagMin}m` : ""}
           </div>
         </div>
 

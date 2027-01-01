@@ -163,6 +163,9 @@ export interface EarlyWarningReport {
   autonomicState: "within_normal" | "suppressed" | "elevated" | "insufficient_data";
   outlierCount: number;
   outliers: VitalOutlierCheck[];
+  /** Stanford NightSignal (Mishra et al., 2020): consecutive nights with RHR >= baseline + 3 bpm */
+  consecutiveElevatedRhrNights: number;
+  nightSignalStatus: "clear" | "watch" | "alert";
   alertLevel: "normal" | "watch" | "warning";
 }
 
@@ -178,6 +181,8 @@ export function computeEarlyWarningStatus(vitals: DailyVital[]): EarlyWarningRep
       autonomicState: "insufficient_data",
       outlierCount: 0,
       outliers: [],
+      consecutiveElevatedRhrNights: 0,
+      nightSignalStatus: "clear",
       alertLevel: "normal",
     };
   }
@@ -267,11 +272,34 @@ export function computeEarlyWarningStatus(vitals: DailyVital[]): EarlyWarningRep
     };
   });
 
+  // 3. Stanford NightSignal (Mishra et al., 2020): consecutive nights with RHR >= baseline median + 3 bpm
+  const baseRhrs = baselineSlice
+    .map((v) => v.restingHrBpm)
+    .filter((n): n is number => n !== null);
+  const baseRhrMedian = percentile(baseRhrs, 0.5);
+  let consecutiveElevatedRhrNights = 0;
+  if (baseRhrMedian !== null) {
+    for (let idx = sorted.length - 1; idx >= Math.max(0, sorted.length - 7); idx--) {
+      const r = sorted[idx].restingHrBpm;
+      if (r !== null && r >= baseRhrMedian + 3.0) {
+        consecutiveElevatedRhrNights += 1;
+      } else {
+        break;
+      }
+    }
+  }
+  const nightSignalStatus: EarlyWarningReport["nightSignalStatus"] =
+    consecutiveElevatedRhrNights >= 2
+      ? "alert"
+      : consecutiveElevatedRhrNights === 1
+        ? "watch"
+        : "clear";
+
   const outlierCount = outliers.filter((o) => o.isOutlier).length;
   const alertLevel: EarlyWarningReport["alertLevel"] =
-    outlierCount >= 2
+    outlierCount >= 2 || nightSignalStatus === "alert"
       ? "warning"
-      : outlierCount === 1 || autonomicState === "suppressed"
+      : outlierCount === 1 || autonomicState === "suppressed" || nightSignalStatus === "watch"
         ? "watch"
         : "normal";
 
@@ -284,6 +312,8 @@ export function computeEarlyWarningStatus(vitals: DailyVital[]): EarlyWarningRep
     autonomicState,
     outlierCount,
     outliers,
+    consecutiveElevatedRhrNights,
+    nightSignalStatus,
     alertLevel,
   };
 }
@@ -315,6 +345,10 @@ export interface SleepAnalyticsSummary {
   avgBedtime: string | null;
   avgWakeTime: string | null;
   bedtimeStdDevMin30d: number | null;
+  /** Windred et al. (2024, SLEEP): Sleep Regularity Index (0–100) from consecutive sleep/wake overlap */
+  sleepRegularityIndex: number | null;
+  /** Roenneberg: Social Jetlag (minutes difference between weekend and weekday sleep midpoints) */
+  socialJetlagMin: number | null;
   current14dDebtHours: number | null;
   series: SleepTimingPoint[];
 }
@@ -383,6 +417,58 @@ export function computeSleepAnalytics(
   const avgDur = mean(dur30);
   const avgEff = mean(eff30);
 
+  // Windred et al. (2024, SLEEP) Sleep Regularity Index (0–100) across consecutive nights
+  const nightWindows = last30
+    .filter((v) => v.bedtimeMinFromMidnight !== null && v.wakeMinFromMidnight !== null)
+    .map((v) => ({
+      date: v.date,
+      start: v.bedtimeMinFromMidnight!,
+      end: v.wakeMinFromMidnight!,
+    }));
+
+  let sleepRegularityIndex: number | null = null;
+  if (nightWindows.length >= 3) {
+    let totalAgreement = 0;
+    let pairs = 0;
+    for (let i = 1; i < nightWindows.length; i++) {
+      const a = nightWindows[i - 1];
+      const b = nightWindows[i];
+      // Evaluate 1440-minute day agreement (both asleep or both awake)
+      const aStart = a.start;
+      const aEnd = a.end > a.start ? a.end : a.end + 1440;
+      const bStart = b.start;
+      const bEnd = b.end > b.start ? b.end : b.end + 1440;
+      const overlapStart = Math.max(aStart, bStart);
+      const overlapEnd = Math.min(aEnd, bEnd);
+      const bothAsleep = Math.max(0, overlapEnd - overlapStart);
+      const unionAsleep = (aEnd - aStart) + (bEnd - bStart) - bothAsleep;
+      const mismatch = unionAsleep - bothAsleep;
+      const agree = Math.max(0, 1440 - mismatch) / 1440;
+      totalAgreement += agree;
+      pairs += 1;
+    }
+    if (pairs > 0) {
+      // Phillips / Windred formula: SRI = 200 * (mean_agreement - 0.5)
+      sleepRegularityIndex = Math.round(
+        Math.max(0, Math.min(100, 200 * (totalAgreement / pairs - 0.5))),
+      );
+    }
+  }
+
+  // Roenneberg Social Jetlag: |weekend midpoint - weekday midpoint| in minutes
+  const weekdayMids: number[] = [];
+  const weekendMids: number[] = [];
+  for (const nw of nightWindows) {
+    const dow = new Date(`${nw.date}T00:00:00Z`).getUTCDay(); // 0=Sun, 6=Sat
+    const mid = (nw.start + nw.end) / 2;
+    if (dow === 0 || dow === 6) weekendMids.push(mid);
+    else weekdayMids.push(mid);
+  }
+  const avgWd = mean(weekdayMids);
+  const avgWe = mean(weekendMids);
+  const socialJetlagMin =
+    avgWd !== null && avgWe !== null ? Math.round(Math.abs(avgWe - avgWd)) : null;
+
   return {
     avgDurationHours30d: avgDur !== null ? round1(avgDur) : null,
     avgEfficiency30d: avgEff !== null ? round1(avgEff) : null,
@@ -392,6 +478,8 @@ export function computeSleepAnalytics(
     avgBedtime: avgBed !== null ? formatClockMinutes(avgBed) : null,
     avgWakeTime: avgWake !== null ? formatClockMinutes(avgWake) : null,
     bedtimeStdDevMin30d: bedSd !== null ? Math.round(bedSd) : null,
+    sleepRegularityIndex,
+    socialJetlagMin,
     current14dDebtHours:
       series.length > 0 ? series[series.length - 1].rolling14dDebtHours : null,
     series,
@@ -1789,5 +1877,138 @@ export function computeHealthAge(
     factors,
     metrics,
     weeklyHistory,
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Training Balance:
+   1. EWMA Acute:Chronic Workload Ratio (Williams et al., 2017 BJSM)
+   2. Seiler Polarized Intensity Distribution (Seiler, 2010 IJSPP)
+   ═══════════════════════════════════════════════════════════════ */
+
+export interface TrainingBalanceReport {
+  acwr: {
+    ratio: number | null;
+    acuteLoad: number;
+    chronicLoad: number;
+    zone: "detraining" | "sweet_spot" | "caution" | "spike" | "insufficient";
+    label: string;
+    summary: string;
+  };
+  polarization: {
+    easyPct: number;
+    moderatePct: number;
+    hardPct: number;
+    totalZoneMin: number;
+    style: "polarized" | "pyramidal" | "threshold_heavy" | "insufficient";
+    label: string;
+    summary: string;
+  };
+}
+
+export function computeTrainingBalance(
+  vitals: DailyVital[],
+  workouts: Workout[],
+): TrainingBalanceReport {
+  // 1. EWMA ACWR (lambda_a = 2/(7+1) = 0.25, lambda_c = 2/(28+1) = 0.069)
+  const scores = computeDailyHealthScores(vitals, workouts);
+  const dailyLoads = scores.series.map((s) => s.cardioTrimp + s.muscularInol * 10);
+
+  let acute = 0;
+  let chronic = 0;
+  const lambdaA = 2 / (7 + 1);
+  const lambdaC = 2 / (28 + 1);
+
+  for (let i = 0; i < dailyLoads.length; i++) {
+    const load = dailyLoads[i];
+    if (i === 0) {
+      acute = load;
+      chronic = load;
+    } else {
+      acute = load * lambdaA + acute * (1 - lambdaA);
+      chronic = load * lambdaC + chronic * (1 - lambdaC);
+    }
+  }
+
+  let ratio: number | null = null;
+  let zone: TrainingBalanceReport["acwr"]["zone"] = "insufficient";
+  let acwrLabel = "Building baseline";
+  let acwrSummary = "Need at least 14 days of workouts to estimate workload balance.";
+
+  if (dailyLoads.length >= 14 && chronic >= 5) {
+    ratio = round2(acute / chronic);
+    if (ratio > 1.5) {
+      zone = "spike";
+      acwrLabel = "Load spike";
+      acwrSummary = "Recent training jumped well above your 4-week base — consider an easier day to lower injury risk.";
+    } else if (ratio > 1.3) {
+      zone = "caution";
+      acwrLabel = "Ramping fast";
+      acwrSummary = "Workload is building quickly; keep recovery and sleep dialed in.";
+    } else if (ratio >= 0.8) {
+      zone = "sweet_spot";
+      acwrLabel = "Sweet spot";
+      acwrSummary = "Recent load matches your 4-week fitness base well (0.8–1.3 optimal range).";
+    } else {
+      zone = "detraining";
+      acwrLabel = "Light / taper";
+      acwrSummary = "Recent volume is lighter than your 4-week base — great for recovery or tapering.";
+    }
+  }
+
+  // 2. Seiler 3-Zone Polarized Intensity Distribution (last 30 days)
+  const recent30 = filterByRange(workouts, "30d").filter((w) => w.title.toLowerCase() !== "nap");
+  let easyMin = 0;
+  let modMin = 0;
+  let hardMin = 0;
+  for (const w of recent30) {
+    if (!w.hrZones) continue;
+    easyMin += w.hrZones.z1 + w.hrZones.z2;
+    modMin += w.hrZones.z3;
+    hardMin += w.hrZones.z4 + w.hrZones.z5;
+  }
+  const totalZoneMin = Math.round(easyMin + modMin + hardMin);
+  const easyPct = totalZoneMin > 0 ? Math.round((easyMin / totalZoneMin) * 100) : 0;
+  const moderatePct = totalZoneMin > 0 ? Math.round((modMin / totalZoneMin) * 100) : 0;
+  const hardPct = totalZoneMin > 0 ? Math.max(0, 100 - easyPct - moderatePct) : 0;
+
+  let style: TrainingBalanceReport["polarization"]["style"] = "insufficient";
+  let polLabel = "No HR zone data";
+  let polSummary = "Track cardio workouts with heart rate to see your easy vs. hard balance.";
+
+  if (totalZoneMin >= 30) {
+    if (easyPct >= 70 && hardPct >= 10 && moderatePct <= 18) {
+      style = "polarized";
+      polLabel = "Polarized (80/20)";
+      polSummary = "Strong aerobic base with focused hard sessions and minimal grey-zone fatigue.";
+    } else if (moderatePct > 25) {
+      style = "threshold_heavy";
+      polLabel = "Grey-zone heavy";
+      polSummary = "Lots of time in Zone 3 — slowing easy days down can improve recovery and speed.";
+    } else {
+      style = "pyramidal";
+      polLabel = "Pyramidal";
+      polSummary = "Balanced aerobic volume tapering from easy to moderate to high intensity.";
+    }
+  }
+
+  return {
+    acwr: {
+      ratio,
+      acuteLoad: Math.round(acute),
+      chronicLoad: Math.round(chronic),
+      zone,
+      label: acwrLabel,
+      summary: acwrSummary,
+    },
+    polarization: {
+      easyPct,
+      moderatePct,
+      hardPct,
+      totalZoneMin,
+      style,
+      label: polLabel,
+      summary: polSummary,
+    },
   };
 }
