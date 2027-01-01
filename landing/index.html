@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('helt-landing-theme'); } catch (e) {}
+      if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    })();
+  </script>
+  <title>Helt — Self-Hosted Personal Health OS</title>
+  <meta name="description" content="Self-hostable personal health OS — vitals, sleep, workouts, nutrition, N-of-1 adaptive analytics, Ageing, and built-in MCP server. Free for personal use." />
+  <meta name="theme-color" content="#050505" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="canonical" href="https://helt.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://helt.dev/" />
+  <meta property="og:title" content="Helt — Self-Hosted Personal Health OS" />
+  <meta property="og:description" content="Vitals, sleep, workouts, nutrition, N-of-1 analytics, and built-in MCP server. Bring your own wearables and own 100% of your data." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --fg: 236, 236, 236;
+      --ink: #050505;
+      --panel: #090909;
+      --raised: #111111;
+      --rule: rgba(255, 255, 255, 0.08);
+      --edge: rgba(255, 255, 255, 0.15);
+      --highlight: rgba(255, 255, 255, 0.035);
+      --text: rgb(var(--fg));
+      --text-2: rgba(var(--fg), 0.74);
+      --text-3: rgba(var(--fg), 0.52);
+      --cta-bg: #ececec;
+      --cta-text: #050505;
+      --pos: #22a176;
+      --pos-soft: rgba(34, 161, 118, 0.16);
+      --accent: #7c96d6;
+      --accent-2: #ac9fed;
+      --warn: #d9ae51;
+      --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    :root[data-theme="light"] {
+      --fg: 24, 26, 30;
+      --ink: #f4f5f7;
+      --panel: #ffffff;
+      --raised: #e9ebef;
+      --rule: rgba(24, 26, 30, 0.11);
+      --edge: rgba(24, 26, 30, 0.22);
+      --highlight: rgba(255, 255, 255, 0.9);
+      --text-2: rgba(var(--fg), 0.74);
+      --text-3: rgba(var(--fg), 0.58);
+      --cta-bg: #181a1e;
+      --cta-text: #f4f5f7;
+      --pos: #01827d;
+      --pos-soft: rgba(1, 130, 125, 0.12);
+      --accent: #2563eb;
+      --accent-2: #7c3aed;
+      --warn: #b45309;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background: var(--ink);
+      color: var(--text);
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--ink);
+      border-bottom: 1px solid var(--rule);
+      box-shadow: 0 1px 0 var(--highlight);
+    }
+    .nav-inner {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-link {
+      font-size: 13px;
+      color: var(--text-2);
+      padding: 6px 11px;
+      border-radius: 5px;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .nav-link:hover {
+      background: var(--raised);
+      color: var(--text);
+    }
+    .theme-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 5px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      color: var(--text-2);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+    }
+    .theme-btn:hover {
+      border-color: var(--edge);
+      background: var(--raised);
+      color: var(--text);
+    }
+
+    /* Typography */
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-3);
+    }
+    h1 {
+      font-size: clamp(2rem, 4.6vw, 3.35rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      text-wrap: balance;
+      max-width: 760px;
+    }
+    h2 {
+      font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+    .lede {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-2);
+      max-width: 600px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 5px;
+      background: var(--cta-bg);
+      color: var(--cta-text);
+      font-size: 13px;
+      font-weight: 500;
+      transition: opacity 150ms ease, transform 150ms var(--ease);
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 5px;
+      border: 1px solid var(--edge);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .btn-secondary:hover { background: var(--raised); }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 48px;
+    }
+    .hero h1 { margin-top: 14px; }
+    .hero .lede { margin-top: 18px; }
+
+    /* Framed product preview */
+    .preview-shell {
+      margin-top: 44px;
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      box-shadow: inset 0 1px 0 var(--highlight);
+      overflow: hidden;
+    }
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--ink);
+      font-size: 11px;
+      color: var(--text-3);
+      font-family: var(--mono);
+    }
+    .preview-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .preview-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--rule);
+      border: 1px solid var(--edge);
+    }
+    .preview-body {
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .mini-panel {
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--ink);
+      padding: 14px 16px;
+    }
+    .mini-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .mini-val {
+      margin-top: 8px;
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      font-family: var(--mono);
+    }
+    .mini-track {
+      margin-top: 10px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--raised);
+      overflow: hidden;
+    }
+    .mini-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+    .vitals-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .vital-tile {
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--ink);
+      padding: 12px 14px;
+    }
+    .vital-label {
+      font-size: 11px;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .vital-num {
+      margin-top: 6px;
+      font-size: 18px;
+      font-family: var(--mono);
+      font-weight: 500;
+    }
+    .vital-delta {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--pos);
+      font-family: var(--mono);
+    }
+    .chart-box {
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--ink);
+      padding: 14px 16px 10px;
+    }
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .chart-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    /* Sections */
+    section.block {
+      padding: 56px 0;
+      border-top: 1px solid var(--rule);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .section-head h2 { margin-top: 8px; }
+
+    /* Feature 6-card grid */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card {
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      box-shadow: inset 0 1px 0 var(--highlight);
+      padding: 20px;
+      transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+    }
+    .card:hover {
+      border-color: var(--edge);
+      background: var(--raised);
+    }
+    .card-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+    }
+    .card h3 {
+      margin-top: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+    .card p {
+      margin-top: 8px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-2);
+    }
+    .tags {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text-2);
+      border: 1px solid var(--rule);
+      background: var(--ink);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* Devices strip */
+    .device-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .device-item {
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .device-name {
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .device-mode {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text-3);
+    }
+
+    /* Code block */
+    .deploy-panel {
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .code-pre {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text);
+      overflow-x: auto;
+      flex: 1 1 520px;
+    }
+    .code-pre .dim { color: var(--text-3); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--rule);
+      padding: 28px 0 40px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 18px;
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 900px) {
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .device-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 48px 0 36px; }
+      .score-grid, .vitals-strip, .feature-grid, .device-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-link.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <img src="/icon.svg" alt="Helt" class="brand-mark" />
+        <span>Helt</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#data" class="nav-link hide-sm">Data</a>
+        <a href="#devices" class="nav-link hide-sm">Devices</a>
+        <a href="#self-host" class="nav-link hide-sm">Self-host</a>
+        <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub ↗</a>
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle theme" title="Toggle theme">◐</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">Self-hosted personal health OS</div>
+        <h1>Your vitals, sleep, workouts, and nutrition in one place.</h1>
+        <p class="lede">
+          Pull data from your wearables into your own PostgreSQL database, track long-term baselines with N-of-1 adaptive models, and query or log food from Claude, ChatGPT, or Codex over MCP.
+        </p>
+        <div class="btn-row">
+          <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer" class="btn-primary">
+            View on GitHub ↗
+          </a>
+          <a href="#self-host" class="btn-secondary">
+            Self-host with Docker
+          </a>
+        </div>
+
+        <!-- Synthetic Dashboard Preview -->
+        <div class="preview-shell" aria-label="Helt dashboard preview">
+          <div class="preview-bar">
+            <div class="preview-dots"><span></span><span></span><span></span></div>
+            <span>helt · overview · synthetic preview</span>
+            <span>MCP · 15m sync</span>
+          </div>
+          <div class="preview-body">
+            <div class="score-grid">
+              <div class="mini-panel">
+                <div class="mini-head"><span>Sleep</span><span style="color:var(--text-3);font-family:var(--mono)">7h 48m</span></div>
+                <div class="mini-val" style="color:var(--accent)">86%</div>
+                <div class="mini-track"><div class="mini-fill" style="width:86%;background:var(--accent)"></div></div>
+              </div>
+              <div class="mini-panel">
+                <div class="mini-head"><span>Recovery</span><span style="color:var(--text-3);font-family:var(--mono)">60d baseline</span></div>
+                <div class="mini-val" style="color:var(--pos)">78%</div>
+                <div class="mini-track"><div class="mini-fill" style="width:78%;background:var(--pos)"></div></div>
+              </div>
+              <div class="mini-panel">
+                <div class="mini-head"><span>Strain</span><span style="color:var(--text-3);font-family:var(--mono)">Target 10–14</span></div>
+                <div class="mini-val">11.4 <span style="font-size:13px;color:var(--text-3)">/ 21</span></div>
+                <div class="mini-track"><div class="mini-fill" style="width:54%;background:var(--accent-2)"></div></div>
+              </div>
+            </div>
+
+            <div class="vitals-strip">
+              <div class="vital-tile">
+                <div class="vital-label">HRV (RMSSD)</div>
+                <div class="vital-num">58.4 ms</div>
+                <div class="vital-delta">+6.2% vs 30d</div>
+              </div>
+              <div class="vital-tile">
+                <div class="vital-label">Resting HR</div>
+                <div class="vital-num">51 bpm</div>
+                <div class="vital-delta">-1.8 bpm</div>
+              </div>
+              <div class="vital-tile">
+                <div class="vital-label">Resp. rate</div>
+                <div class="vital-num">14.2 rpm</div>
+                <div class="vital-delta">In range</div>
+              </div>
+              <div class="vital-tile">
+                <div class="vital-label">SpO2</div>
+                <div class="vital-num">97.4%</div>
+                <div class="vital-delta">In range</div>
+              </div>
+            </div>
+
+            <div class="chart-box">
+              <div class="chart-head">
+                <span>HRV 90-day trend · personal p10–p90 band</span>
+                <span class="chart-meta">ln(RMSSD) SWC · Mahalanobis Dₘ 0.84</span>
+              </div>
+              <svg viewBox="0 0 800 110" width="100%" height="110" preserveAspectRatio="none" aria-hidden="true">
+                <rect x="0" y="28" width="800" height="46" fill="rgba(124,150,214,0.09)" />
+                <line x1="0" y1="28" x2="800" y2="28" stroke="rgba(124,150,214,0.22)" stroke-dasharray="3 4" />
+                <line x1="0" y1="74" x2="800" y2="74" stroke="rgba(124,150,214,0.22)" stroke-dasharray="3 4" />
+                <path d="M0 64 L55 58 L110 66 L165 50 L220 55 L275 44 L330 48 L385 59 L440 46 L495 39 L550 43 L605 34 L660 40 L715 32 L765 36 L800 30" fill="none" stroke="#7c96d6" stroke-width="2" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="data" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">What it tracks</div>
+            <h2>Transparent metrics, zero black-box scores.</h2>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          <div class="card">
+            <div class="card-num">01</div>
+            <h3>Overview &amp; Daily Scores</h3>
+            <p>Sleep, Recovery, and Strain computed from published formulas with expandable drivers, day calendar history, daytime naps, and auto-expiring status.</p>
+            <div class="tags"><span class="tag">Sleep</span><span class="tag">Recovery</span><span class="tag">Strain</span><span class="tag">Naps</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-num">02</div>
+            <h3>Health &amp; N-of-1 Models</h3>
+            <p>30D to ALL trends with p10–p90 baselines plus personal Recovery Drivers (Ridge), Multivariate Anomaly Detection (Mahalanobis), and Banister fatigue modeling.</p>
+            <div class="tags"><span class="tag">HRV</span><span class="tag">RHR</span><span class="tag">Skin temp</span><span class="tag">SpO2</span><span class="tag">Weight</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-num">03</div>
+            <h3>Sleep Architecture</h3>
+            <p>Deep, REM, Light, and Awake breakdowns, efficiency, bedtime and wake consistency, and dynamic sleep need derived from your recovery history.</p>
+            <div class="tags"><span class="tag">Stages</span><span class="tag">Consistency</span><span class="tag">Adaptive need</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-num">04</div>
+            <h3>Fitness &amp; Progression</h3>
+            <p>Strength progressive overload next-session targets, custom 5-zone HR calibration, workout HR timelines, km splits, and per-session anatomical muscle maps.</p>
+            <div class="tags"><span class="tag">e1RM</span><span class="tag">HR zones</span><span class="tag">Splits</span><span class="tag">Muscles</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-num">05</div>
+            <h3>Nutrition &amp; Food Quality</h3>
+            <p>AHEI-2010 food quality radial score (0–100), Macro Dot Matrix, Net Energy vs. Adaptive TDEE, USDA + Open Food Facts search, and mobile barcode scanner.</p>
+            <div class="tags"><span class="tag">AHEI-2010</span><span class="tag">USDA 400k+</span><span class="tag">Barcode</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-num">06</div>
+            <h3>Ageing &amp; Built-in MCP</h3>
+            <p>Weekly Health Age and Pace of Aging alongside a Streamable HTTP MCP server so Claude, ChatGPT, or Codex can analyze trends and log meals 24/7.</p>
+            <div class="tags"><span class="tag">Health Age</span><span class="tag">/api/mcp</span><span class="tag">Mobile ready</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="devices" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Bring your own hardware</div>
+            <h2>Multi-device sync with automatic deduplication.</h2>
+          </div>
+        </div>
+
+        <div class="device-grid">
+          <div class="device-item"><span class="device-name">Google Health / Fitbit</span><span class="device-mode">OAuth 2.0 · 15m sync</span></div>
+          <div class="device-item"><span class="device-name">Apple Watch / Health</span><span class="device-mode">REST webhook · XML</span></div>
+          <div class="device-item"><span class="device-name">Oura Ring</span><span class="device-mode">Cloud API v2 token</span></div>
+          <div class="device-item"><span class="device-name">WHOOP</span><span class="device-mode">OAuth 2.0 · API v1</span></div>
+          <div class="device-item"><span class="device-name">Polar</span><span class="device-mode">AccessLink v3 OAuth</span></div>
+          <div class="device-item"><span class="device-name">Strava</span><span class="device-mode">OAuth 2.0 · Cardio hub</span></div>
+          <div class="device-item"><span class="device-name">Withings</span><span class="device-mode">OAuth 2.0 · Scales &amp; sleep</span></div>
+          <div class="device-item"><span class="device-name">Ultrahuman Ring AIR</span><span class="device-mode">Personal API key</span></div>
+          <div class="device-item"><span class="device-name">Hevy</span><span class="device-mode">Pro API key · Lifts</span></div>
+          <div class="device-item"><span class="device-name">Garmin Connect</span><span class="device-mode">Bridge · GPX / TCX</span></div>
+          <div class="device-item"><span class="device-name">Amazfit (Zepp)</span><span class="device-mode">Bridge · GPX / TCX</span></div>
+          <div class="device-item"><span class="device-name">Samsung · Coros · Suunto</span><span class="device-mode">Bridge · GPX / TCX</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="self-host" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Self-host in 60 seconds</div>
+            <h2>Run on your own server or Railway.</h2>
+          </div>
+        </div>
+
+        <div class="deploy-panel">
+          <pre class="code-pre" id="install-cmd"><span class="dim"># Clone and start Next.js + PostgreSQL with Docker Compose</span>
+git clone https://github.com/adambakay/helt.git
+cd helt &amp;&amp; cp .env.example .env
+docker compose up -d</pre>
+          <button type="button" id="copy-btn" class="btn-secondary">Copy commands</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Helt · PolyForm Noncommercial 1.0.0 — free for personal use, commercial use prohibited.</span>
+      <div class="footer-links">
+        <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/adambakay/helt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+          if (isLight) {
+            document.documentElement.removeAttribute('data-theme');
+            try { localStorage.setItem('helt-landing-theme', 'dark'); } catch (e) {}
+          } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+            try { localStorage.setItem('helt-landing-theme', 'light'); } catch (e) {}
+          }
+        });
+      }
+      var copyBtn = document.getElementById('copy-btn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var text = 'git clone https://github.com/adambakay/helt.git\ncd helt && cp .env.example .env\ndocker compose up -d';
+          navigator.clipboard.writeText(text).then(function () {
+            copyBtn.textContent = 'Copied';
+            setTimeout(function () { copyBtn.textContent = 'Copy commands'; }, 1600);
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
