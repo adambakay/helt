@@ -195,92 +195,156 @@ function MobileScoreRing({
   );
 }
 
-function VitalCapsule({
-  label,
-  value,
-  unit,
-  zScore,
-  isOutlier,
-  icon: Icon,
+function getVitalDotTopPct(zScore: number | null, isOutlier: boolean): number {
+  if (zScore === null) return 50;
+  if (isOutlier) {
+    if (zScore >= 0) {
+      // High outlier: sit cleanly above the typical band (top 8%..17%)
+      const t = Math.min(1, Math.max(0, (zScore - 1.5) / 1.5));
+      return Math.round(17 - t * 9);
+    }
+    // Low outlier: sit cleanly below the typical band (top 83%..92%)
+    const t = Math.min(1, Math.max(0, (-zScore - 1.5) / 1.5));
+    return Math.round(83 + t * 9);
+  }
+  // In-range: map [-1.5, +1.5] strictly inside the central typical band (top 65%..35%)
+  const clamped = Math.max(-1.5, Math.min(1.5, zScore));
+  return Math.round(50 - (clamped / 1.5) * 15);
+}
+
+function OvernightVitalsBand({
+  outliers,
 }: {
-  label: string;
-  value: string;
-  unit: string;
-  zScore: number | null;
-  isOutlier: boolean;
-  icon: typeof Activity;
+  outliers: {
+    key: string;
+    label: string;
+    unit: string;
+    latest: number | null;
+    zScore: number | null;
+    isOutlier: boolean;
+  }[];
 }) {
-  // Map zScore [-2.5, +2.5] -> bottom 12% to top 88% (higher zScore = higher dot)
-  const norm = zScore !== null ? Math.max(-2.5, Math.min(2.5, zScore)) : 0;
-  const bottomPct = Math.round(((norm + 2.5) / 5) * 76 + 12);
-  const tone = isOutlier ? "var(--accent-danger)" : "var(--accent-olive)";
+  const iconMap: Record<string, typeof Activity> = {
+    hrv: Activity,
+    rhr: Heart,
+    temp: Thermometer,
+    rr: Wind,
+    spo2: Droplets,
+  };
 
   return (
-    <div
-      className="flex flex-col items-center justify-between rounded-[14px] border border-[var(--glass-card-border)] bg-[var(--bg-surface)] px-1.5 py-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-3 sm:py-1"
-      aria-label={`${label}: ${value} ${unit}`}
-    >
-      {/* Desktop label + icon */}
-      <div className="mb-3 hidden items-center justify-center gap-1.5 sm:flex">
-        <Icon
-          className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]"
-          strokeWidth={1.7}
+    <div>
+      {/* Shared horizontal typical-range band with 5 glowing ringed dots */}
+      <div className="relative h-[96px] w-full sm:h-[112px]">
+        {/* Upper outlier reference bar */}
+        <div
+          className="absolute inset-x-0 top-[12%] h-[3px] rounded-full bg-[var(--border-subtle)]"
           aria-hidden="true"
         />
-        <span className="truncate text-[12px] font-medium text-[var(--ink-secondary)]">
-          {label}
-        </span>
-      </div>
 
-      {/* Vertical range bar with glowing dot */}
-      <div className="relative h-[68px] w-2.5 rounded-full bg-[var(--bg-elevated)] sm:h-[72px]">
-        {/* Normal central band */}
+        {/* Central 60-day typical range band */}
         <div
-          className="absolute inset-x-0 rounded-full opacity-80"
+          className="absolute inset-x-0 top-[25%] bottom-[25%] rounded-[10px]"
           style={{
-            top: isOutlier ? "12%" : "22%",
-            bottom: isOutlier ? "12%" : "22%",
-            backgroundColor: tone,
+            backgroundColor: "color-mix(in oklab, #4cb5f7 15%, transparent)",
+            border: "1px solid color-mix(in oklab, #4cb5f7 22%, transparent)",
           }}
+          aria-hidden="true"
         />
-        {/* Current reading dot */}
-        <span
-          className="absolute left-1/2 h-3.5 w-3.5 -translate-x-1/2 translate-y-1/2 rounded-full border-2 bg-[var(--bg-canvas)]"
-          style={{
-            bottom: `${bottomPct}%`,
-            borderColor: tone,
-            boxShadow: `0 0 8px ${tone}`,
-          }}
+
+        {/* Lower outlier reference bar */}
+        <div
+          className="absolute inset-x-0 bottom-[12%] h-[3px] rounded-full bg-[var(--border-subtle)]"
+          aria-hidden="true"
         />
+
+        {/* 5 plotted vital dots aligned to the 5 columns */}
+        <div className="absolute inset-0 grid grid-cols-5">
+          {outliers.map((o) => {
+            const topPct = getVitalDotTopPct(o.zScore, o.isOutlier);
+            const hasValue = o.latest !== null;
+            const dotColor = !hasValue
+              ? "var(--ink-muted)"
+              : o.isOutlier
+                ? "var(--accent-danger)"
+                : "#4cb5f7";
+
+            return (
+              <div
+                key={o.key}
+                className="relative"
+                aria-label={`${o.label}: ${o.latest ?? "no data"} ${o.unit}`}
+              >
+                <span
+                  className="absolute left-1/2 h-[15px] w-[15px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] bg-[var(--bg-canvas)] transition-[top] duration-300 sm:h-[18px] sm:w-[18px]"
+                  style={{
+                    top: `${topPct}%`,
+                    borderColor: dotColor,
+                    opacity: hasValue ? 1 : 0.35,
+                    boxShadow: hasValue
+                      ? `0 0 12px color-mix(in oklab, ${dotColor} 75%, transparent)`
+                      : "none",
+                  }}
+                />
+              </div>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="mt-3 text-center tabular-nums sm:mt-3">
-        <div className="flex items-baseline justify-center gap-0.5 sm:gap-1">
-          <span className="text-[13.5px] font-medium leading-none text-[var(--ink-primary)] sm:text-[18px] sm:font-light sm:tracking-[-0.02em]">
-            {value}
-          </span>
-          <span className="hidden text-[11px] leading-none text-[var(--ink-muted)] sm:inline">
-            {unit}
-          </span>
-        </div>
-        <div className="mt-1 text-[10px] leading-none text-[var(--ink-muted)] sm:hidden">
-          {unit}
-        </div>
-        {zScore !== null && (
-          <div
-            className="mt-1 hidden text-[11px] leading-none sm:block"
-            style={{ color: isOutlier ? "var(--accent-danger)" : "var(--ink-muted)" }}
-          >
-            {zScore > 0 ? `+${zScore}` : zScore}σ
-          </div>
-        )}
-      </div>
+      {/* 5 aligned metric columns beneath the band */}
+      <div className="mt-3 grid grid-cols-5 gap-1 text-center tabular-nums sm:mt-3.5 sm:gap-2">
+        {outliers.map((o) => {
+          const Icon = iconMap[o.key] ?? Activity;
+          const valStr =
+            o.latest === null
+              ? "—"
+              : o.key === "temp"
+                ? `${o.latest > 0 ? "+" : ""}${o.latest.toFixed(1)}`
+                : String(o.latest);
 
-      <Icon
-        className="mt-2 h-3.5 w-3.5 text-[var(--ink-muted)] sm:hidden"
-        strokeWidth={1.7}
-        aria-hidden="true"
-      />
+          return (
+            <div key={o.key} className="flex flex-col items-center">
+              <div className="flex items-center justify-center gap-1.5">
+                <Icon
+                  className="h-3.5 w-3.5 shrink-0"
+                  strokeWidth={1.7}
+                  style={{
+                    color: o.isOutlier ? "var(--accent-danger)" : "var(--ink-muted)",
+                  }}
+                  aria-hidden="true"
+                />
+                <span className="hidden truncate text-[12px] font-medium text-[var(--ink-secondary)] sm:inline">
+                  {o.label}
+                </span>
+              </div>
+
+              <div className="mt-1.5 flex items-baseline justify-center gap-0.5 sm:mt-1 sm:gap-1">
+                <span className="text-[13px] font-medium leading-none text-[var(--ink-primary)] sm:text-[17px] sm:font-light sm:tracking-[-0.02em]">
+                  {valStr}
+                </span>
+                <span className="hidden text-[11px] leading-none text-[var(--ink-muted)] sm:inline">
+                  {o.unit}
+                </span>
+              </div>
+              <span className="mt-0.5 text-[10px] leading-none text-[var(--ink-muted)] sm:hidden">
+                {o.unit}
+              </span>
+
+              {o.zScore !== null && (
+                <span
+                  className="mt-1 hidden text-[11px] leading-none sm:inline"
+                  style={{
+                    color: o.isOutlier ? "var(--accent-danger)" : "var(--ink-muted)",
+                  }}
+                >
+                  {o.zScore > 0 ? `+${o.zScore}` : o.zScore}σ
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -1257,20 +1321,23 @@ export function TrendsDashboard({
         )}
       </section>
 
-      {/* Health Monitor — 5 vertical vital capsules (separate capsules on phone, single unified card on desktop) */}
+      {/* Overnight Vitals — shared 60d typical-range band with 5 plotted dots */}
       <section
-        aria-label="Health monitor"
-        className="space-y-3 sm:space-y-0 sm:rounded-[7px] sm:border sm:border-[var(--glass-card-border)] sm:bg-[var(--bg-surface)] sm:p-6"
+        aria-label="Overnight vitals"
+        className="glass-card rounded-[7px] p-4 sm:p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 sm:mb-5 sm:border-b sm:border-[var(--border-subtle)] sm:pb-4">
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <span
               className="h-2 w-2 shrink-0 rounded-full"
-              style={{ backgroundColor: alertColor }}
+              style={{
+                backgroundColor:
+                  earlyWarning.outlierCount > 0 ? alertColor : "#4cb5f7",
+              }}
               aria-hidden="true"
             />
             <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
-              Health Monitor
+              Overnight Vitals
             </h2>
             {earlyWarning.nightSignalStatus === "alert" && (
               <span className="whitespace-nowrap rounded-[4px] bg-[var(--accent-danger-soft)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--accent-danger)] sm:text-[11px]">
@@ -1298,46 +1365,19 @@ export function TrendsDashboard({
               )}
           </div>
           <span
-            className="text-[12px] tabular-nums"
+            className="text-[12px] font-medium tabular-nums"
             style={{
               color:
-                earlyWarning.outlierCount > 0 ? alertColor : "var(--ink-secondary)",
+                earlyWarning.outlierCount > 0 ? alertColor : "#4cb5f7",
             }}
           >
             {earlyWarning.outlierCount > 0
               ? `${earlyWarning.outlierCount} outside 60d range`
-              : "All vitals in range"}
+              : "Typical"}
           </span>
         </div>
 
-        <div className="grid grid-cols-5 gap-2 sm:gap-0 sm:divide-x sm:divide-[var(--border-subtle)]">
-          {earlyWarning.outliers.map((o) => {
-            const iconMap: Record<string, typeof Activity> = {
-              hrv: Activity,
-              rhr: Heart,
-              temp: Thermometer,
-              rr: Wind,
-              spo2: Droplets,
-            };
-            const valStr =
-              o.latest === null
-                ? "—"
-                : o.key === "temp"
-                  ? `${o.latest > 0 ? "+" : ""}${o.latest.toFixed(1)}`
-                  : String(o.latest);
-            return (
-              <VitalCapsule
-                key={o.key}
-                label={o.label}
-                value={valStr}
-                unit={o.unit}
-                zScore={o.zScore}
-                isOutlier={o.isOutlier}
-                icon={iconMap[o.key] ?? Activity}
-              />
-            );
-          })}
-        </div>
+        <OvernightVitalsBand outliers={earlyWarning.outliers} />
       </section>
 
       {/* Daily Tracked Overview: Sleep + Activities with Strain */}
