@@ -35,7 +35,6 @@ import {
 import {
   computeAdaptiveTdee,
   computeBanisterStrainTarget,
-  computeMultivariateAnomaly,
 } from "@/lib/ml-engine";
 import type {
   DailyVital,
@@ -653,11 +652,6 @@ export function TrendsDashboard({
 
   const earlyWarning = useMemo(
     () => computeEarlyWarningStatus(vitalsUpToSelected),
-    [vitalsUpToSelected],
-  );
-
-  const multivariateAnomaly = useMemo(
-    () => computeMultivariateAnomaly(vitalsUpToSelected),
     [vitalsUpToSelected],
   );
 
@@ -1352,17 +1346,6 @@ export function TrendsDashboard({
                 1 night elevated RHR
               </span>
             )}
-            {earlyWarning.lnRmssd7d !== null &&
-              earlyWarning.lnRmssdSwcLow !== null &&
-              earlyWarning.lnRmssdSwcHigh !== null && (
-                <span className="hidden text-[12px] tabular-nums text-[var(--ink-muted)] md:inline">
-                  ln(RMSSD) 7d: {earlyWarning.lnRmssd7d} (SWC{" "}
-                  {earlyWarning.lnRmssdSwcLow}–{earlyWarning.lnRmssdSwcHigh})
-                  {multivariateAnomaly.mahalanobisDistance !== null
-                    ? ` · Dₘ ${multivariateAnomaly.mahalanobisDistance.toFixed(1)}`
-                    : ""}
-                </span>
-              )}
           </div>
           <span
             className="text-[12px] font-medium tabular-nums"
