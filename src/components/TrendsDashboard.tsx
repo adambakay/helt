@@ -125,7 +125,6 @@ function ScoreRing({
   label,
   value,
   unit,
-  sublabel,
   pct,
   color,
   targetRange,
@@ -135,7 +134,6 @@ function ScoreRing({
   label: string;
   value: string;
   unit?: string;
-  sublabel?: string;
   pct: number;
   color: string;
   targetRange?: { minPct: number; maxPct: number; color?: string };
@@ -143,13 +141,13 @@ function ScoreRing({
   onClick: () => void;
 }) {
   const size = 128;
-  const stroke = 8;
-  const r = 49;
+  const stroke = 9;
+  const r = 48;
   const circ = 2 * Math.PI * r;
   const clamped = Math.max(0, Math.min(100, pct));
   const offset = circ * (1 - clamped / 100);
 
-  const outerR = r + 7.5;
+  const outerR = r + 8;
   const outerCirc = 2 * Math.PI * outerR;
   const tMin = targetRange ? Math.max(0, Math.min(100, targetRange.minPct)) : 0;
   const tMax = targetRange ? Math.max(tMin, Math.min(100, targetRange.maxPct)) : 0;
@@ -161,13 +159,9 @@ function ScoreRing({
       type="button"
       onClick={onClick}
       aria-expanded={active}
-      className={`btn-tactile flex flex-col items-center justify-center gap-1.5 rounded-[10px] px-2 py-2 transition-colors sm:px-3 sm:py-2 ${
-        active
-          ? "bg-[var(--bg-elevated)] ring-1 ring-[var(--border-strong)]"
-          : "sm:hover:bg-[var(--bg-hover)]"
-      }`}
+      className="btn-tactile flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[8px] px-1 py-0.5"
     >
-      <div className="relative flex h-[90px] w-[90px] items-center justify-center sm:h-[100px] sm:w-[100px]">
+      <div className="relative flex h-[90px] w-[90px] items-center justify-center md:h-[64px] md:w-[64px]">
         <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90">
           {/* Base track */}
           <circle
@@ -201,7 +195,7 @@ function ScoreRing({
                 fill="none"
                 stroke={targetColor}
                 strokeOpacity={0.9}
-                strokeWidth={2.2}
+                strokeWidth={2.8}
                 strokeLinecap="round"
                 strokeDasharray={`${(tSpan / 100) * outerCirc} ${outerCirc}`}
                 strokeDashoffset={-(tMin / 100) * outerCirc}
@@ -225,25 +219,24 @@ function ScoreRing({
         </svg>
         <div className="absolute inset-0 flex items-center justify-center tabular-nums">
           <div className="inline-flex items-baseline leading-none">
-            <span className="text-[19px] font-semibold leading-none tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[22px]">
+            <span className="text-[19px] font-semibold leading-none tracking-[-0.03em] text-[var(--ink-primary)] md:text-[15px]">
               {value}
             </span>
             {unit && (
-              <span className="ml-0.5 text-[11px] font-normal leading-none text-[var(--ink-muted)]">
+              <span className="ml-0.5 text-[11px] font-normal leading-none text-[var(--ink-muted)] md:text-[10px]">
                 {unit}
               </span>
             )}
           </div>
         </div>
       </div>
-      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
+      <span
+        className={`text-[12px] font-medium md:text-[11px] ${
+          active ? "text-[var(--ink-primary)]" : "text-[var(--ink-secondary)]"
+        }`}
+      >
         {label}
       </span>
-      {sublabel && (
-        <span className="hidden text-[11px] tabular-nums text-[var(--ink-muted)] sm:inline">
-          {sublabel}
-        </span>
-      )}
     </button>
   );
 }
@@ -970,19 +963,93 @@ export function TrendsDashboard({
     setActiveBreakdown((prev) => (prev === key ? null : key));
   };
 
+  const sleep = selectedDayScores.sleepPct;
+  const sleepColor =
+    sleep === null
+      ? "var(--ink-muted)"
+      : sleep >= 80
+        ? "#3dd6c8"
+        : sleep >= 65
+          ? "var(--accent-mustard)"
+          : "var(--accent-danger)";
+
+  const rec = selectedDayScores.recoveryPct;
+  const recColor =
+    rec === null
+      ? "var(--ink-muted)"
+      : rec >= 67
+        ? "var(--accent-olive)"
+        : rec >= 34
+          ? "var(--accent-mustard)"
+          : "var(--accent-danger)";
+
+  const strain = selectedDayScores.strain;
+  const strainPct = strain !== null ? Math.round((strain / 21) * 100) : 0;
+  const strainColor =
+    strain === null
+      ? "var(--ink-muted)"
+      : strain >= 15
+        ? "var(--accent-mustard)"
+        : "#5fa8ff";
+
+  const strainTargetRange = {
+    minPct: (banisterTarget.recommendedStrainMin / 21) * 100,
+    maxPct: (banisterTarget.recommendedStrainMax / 21) * 100,
+    color: "#5fa8ff",
+  };
+
+  const scoreRings = (
+    <>
+      <ScoreRing
+        label="Sleep"
+        value={sleep !== null ? String(sleep) : "—"}
+        unit={sleep !== null ? "%" : undefined}
+        pct={sleep ?? 0}
+        color={sleepColor}
+        active={activeBreakdown === "sleep"}
+        onClick={() => toggleBreakdown("sleep")}
+      />
+      <ScoreRing
+        label="Recovery"
+        value={rec !== null ? String(rec) : "—"}
+        unit={rec !== null ? "%" : undefined}
+        pct={rec ?? 0}
+        color={recColor}
+        active={activeBreakdown === "recovery"}
+        onClick={() => toggleBreakdown("recovery")}
+      />
+      <ScoreRing
+        label="Strain"
+        value={strain !== null ? String(strain) : "—"}
+        pct={strainPct}
+        color={strainColor}
+        targetRange={strainTargetRange}
+        active={activeBreakdown === "strain"}
+        onClick={() => toggleBreakdown("strain")}
+      />
+    </>
+  );
+
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-6 sm:space-y-7">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
-            Overview
-          </h1>
-          <HealthStatusBadge initialStatus={initialUserStatus} />
-          {storageMode === "local_demo" && (
-            <span className="rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] px-2.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">
-              Demo data
-            </span>
-          )}
+        <div className="flex flex-wrap items-center gap-3 md:gap-7">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
+              Overview
+            </h1>
+            <HealthStatusBadge initialStatus={initialUserStatus} />
+            {storageMode === "local_demo" && (
+              <span className="rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] px-2.5 py-0.5 text-[11px] text-[var(--ink-secondary)]">
+                Demo data
+              </span>
+            )}
+          </div>
+
+          {/* Desktop: compact rings right next to Overview */}
+          <div className="hidden items-center gap-5 md:flex" aria-label="Sleep, recovery, and strain">
+            {scoreRings}
+          </div>
         </div>
 
         <DayCalendarPicker
@@ -994,87 +1061,12 @@ export function TrendsDashboard({
         />
       </header>
 
-      {/* Clickable Sleep, Recovery & Strain Cards + Expandable Metric Breakdown */}
-      <section aria-label="Sleep, recovery, and strain" className="space-y-3">
-        {(() => {
-          const sleep = selectedDayScores.sleepPct;
-          const sleepColor =
-            sleep === null
-              ? "var(--ink-muted)"
-              : sleep >= 80
-                ? "#3dd6c8"
-                : sleep >= 65
-                  ? "var(--accent-mustard)"
-                  : "var(--accent-danger)";
-
-          const rec = selectedDayScores.recoveryPct;
-          const recColor =
-            rec === null
-              ? "var(--ink-muted)"
-              : rec >= 67
-                ? "var(--accent-olive)"
-                : rec >= 34
-                  ? "var(--accent-mustard)"
-                  : "var(--accent-danger)";
-
-          const strain = selectedDayScores.strain;
-          const strainPct = strain !== null ? Math.round((strain / 21) * 100) : 0;
-          const strainColor =
-            strain === null
-              ? "var(--ink-muted)"
-              : strain >= 15
-                ? "var(--accent-mustard)"
-                : "#5fa8ff";
-
-          const strainTargetRange = {
-            minPct: (banisterTarget.recommendedStrainMin / 21) * 100,
-            maxPct: (banisterTarget.recommendedStrainMax / 21) * 100,
-            color: "#5fa8ff",
-          };
-
-          return (
-            <div className="mx-auto grid max-w-[540px] grid-cols-3 gap-2 sm:gap-6">
-              <ScoreRing
-                label="Sleep"
-                value={sleep !== null ? String(sleep) : "—"}
-                unit={sleep !== null ? "%" : undefined}
-                sublabel={
-                  selectedDayScores.avg7dSleepPct !== null
-                    ? `7d avg ${selectedDayScores.avg7dSleepPct}%`
-                    : undefined
-                }
-                pct={sleep ?? 0}
-                color={sleepColor}
-                active={activeBreakdown === "sleep"}
-                onClick={() => toggleBreakdown("sleep")}
-              />
-              <ScoreRing
-                label="Recovery"
-                value={rec !== null ? String(rec) : "—"}
-                unit={rec !== null ? "%" : undefined}
-                sublabel={
-                  selectedDayScores.avg7dRecoveryPct !== null
-                    ? `7d avg ${selectedDayScores.avg7dRecoveryPct}%`
-                    : undefined
-                }
-                pct={rec ?? 0}
-                color={recColor}
-                active={activeBreakdown === "recovery"}
-                onClick={() => toggleBreakdown("recovery")}
-              />
-              <ScoreRing
-                label="Strain"
-                value={strain !== null ? String(strain) : "—"}
-                sublabel={`Target ${banisterTarget.recommendedStrainMin}–${banisterTarget.recommendedStrainMax}`}
-                pct={strainPct}
-                color={strainColor}
-                targetRange={strainTargetRange}
-                active={activeBreakdown === "strain"}
-                onClick={() => toggleBreakdown("strain")}
-              />
-            </div>
-          );
-        })()}
+      {/* Mobile rings + Expandable Metric Breakdown */}
+      <section
+        aria-label="Sleep, recovery, and strain"
+        className={`space-y-3 ${activeBreakdown ? "" : "md:hidden"}`}
+      >
+        <div className="grid grid-cols-3 gap-2 md:hidden">{scoreRings}</div>
 
         {/* Expanded driver breakdown for the clicked score card */}
         {activeBreakdown === "sleep" && (
