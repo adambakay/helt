@@ -161,13 +161,13 @@ function ScoreRing({
       type="button"
       onClick={onClick}
       aria-expanded={active}
-      className={`btn-tactile flex flex-col items-center justify-center gap-1.5 rounded-[10px] py-2 transition-colors sm:rounded-[6px] sm:px-4 sm:py-3 ${
+      className={`btn-tactile flex flex-col items-center justify-center gap-1.5 rounded-[10px] px-2 py-2 transition-colors sm:px-3 sm:py-2 ${
         active
           ? "bg-[var(--bg-elevated)] ring-1 ring-[var(--border-strong)]"
           : "sm:hover:bg-[var(--bg-hover)]"
       }`}
     >
-      <div className="relative flex h-[96px] w-[96px] items-center justify-center sm:h-[132px] sm:w-[132px]">
+      <div className="relative flex h-[90px] w-[90px] items-center justify-center sm:h-[100px] sm:w-[100px]">
         <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90">
           {/* Base track */}
           <circle
@@ -225,18 +225,18 @@ function ScoreRing({
         </svg>
         <div className="absolute inset-0 flex items-center justify-center tabular-nums">
           <div className="inline-flex items-baseline leading-none">
-            <span className="text-[20px] font-semibold leading-none tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[28px]">
+            <span className="text-[19px] font-semibold leading-none tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[22px]">
               {value}
             </span>
             {unit && (
-              <span className="ml-0.5 text-[11px] font-normal leading-none text-[var(--ink-muted)] sm:text-[13px]">
+              <span className="ml-0.5 text-[11px] font-normal leading-none text-[var(--ink-muted)]">
                 {unit}
               </span>
             )}
           </div>
         </div>
       </div>
-      <span className="text-[12px] font-medium text-[var(--ink-secondary)] sm:text-[13px]">
+      <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
         {label}
       </span>
       {sublabel && (
@@ -1033,7 +1033,7 @@ export function TrendsDashboard({
           };
 
           return (
-            <div className="grid grid-cols-3 gap-2 sm:rounded-[7px] sm:border sm:border-[var(--glass-card-border)] sm:bg-[var(--bg-surface)] sm:px-6 sm:py-4 sm:gap-4 sm:shadow-[var(--glass-card-shadow)]">
+            <div className="mx-auto grid max-w-[540px] grid-cols-3 gap-2 sm:gap-6">
               <ScoreRing
                 label="Sleep"
                 value={sleep !== null ? String(sleep) : "—"}
