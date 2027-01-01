@@ -1,6 +1,74 @@
-# Helt (`helt.dev`)
+<p align="center">
+  <img src="./public/icon-192.png" alt="Helt" width="64" height="64" />
+</p>
 
-**Open-source, self-hostable personal health OS** — vitals, sleep, workouts, nutrition, adaptive N-of-1 analytics, Ageing metrics, and a built-in **MCP server** for LLMs. Every score and model is grounded in **peer-reviewed sports science and clinical research** with 100% transparent, inspectable code. Bring your own wearables, self-host in minutes, and own 100% of your data.
+<h1 align="center">Helt</h1>
+
+<p align="center">
+  <strong>Open-source, self-hostable personal health OS</strong> — vitals, sleep, workouts, nutrition, N-of-1 adaptive analytics, Ageing, and built-in MCP server.<br/>
+  <a href="https://helt.dev">Website</a> · <a href="https://helt.dev/docs">Documentation</a> · <a href="#self-host-in-60-seconds-docker-compose">Self-Host</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./landing/media/overview.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./landing/media/light/overview.png" />
+    <img src="./landing/media/overview.png" alt="Helt Overview dashboard (demo data)" width="100%" />
+  </picture>
+</p>
+
+Every score and model is grounded in **peer-reviewed sports science and clinical research** with 100% transparent, inspectable code. Bring your own wearables, self-host in minutes, and own 100% of your data.
+
+## Screenshots (Demo Data)
+
+<table>
+  <tr>
+    <td width="50%">
+      <strong>Health &amp; N-of-1 Drivers</strong><br/>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./landing/media/health.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./landing/media/light/health.png" />
+        <img src="./landing/media/health.png" alt="Helt Health view" width="100%" />
+      </picture>
+    </td>
+    <td width="50%">
+      <strong>Sleep &amp; Regularity (SRI)</strong><br/>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./landing/media/sleep.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./landing/media/light/sleep.png" />
+        <img src="./landing/media/sleep.png" alt="Helt Sleep view" width="100%" />
+      </picture>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Fitness, ACWR &amp; 80/20 Balance</strong><br/>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./landing/media/fitness.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./landing/media/light/fitness.png" />
+        <img src="./landing/media/fitness.png" alt="Helt Fitness view" width="100%" />
+      </picture>
+    </td>
+    <td width="50%">
+      <strong>Nutrition &amp; AHEI-2010 Food Quality</strong><br/>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./landing/media/nutrition.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./landing/media/light/nutrition.png" />
+        <img src="./landing/media/nutrition.png" alt="Helt Nutrition view" width="100%" />
+      </picture>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">
+      <strong>Ageing — Weekly Health Age &amp; Pace of Aging</strong><br/>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./landing/media/ageing.png" />
+        <source media="(prefers-color-scheme: light)" srcset="./landing/media/light/ageing.png" />
+        <img src="./landing/media/ageing.png" alt="Helt Ageing view" width="100%" />
+      </picture>
+    </td>
+  </tr>
+</table>
 
 ## Peer-Reviewed Science & Adaptive N-of-1 Machine Learning
 
@@ -18,7 +86,7 @@ Every formula in Helt is cited and inspectable in source code — and the longer
 | **Adaptive TDEE & Recovery Drivers** | Hall et al. (2011) energy-balance dynamics + Bayesian-shrunk Ridge regression | [`src/lib/ml-engine.ts`](./src/lib/ml-engine.ts) |
 
 ## Features
-- **Overview & Daily Scores** — Day calendar picker, **Sleep · Recovery · Strain** scores (transparent, peer-reviewed formulas with expandable driver breakdowns), overnight vital summary cards, tracked sleep & daily activities (including daytime naps), and auto-expiring status (`Active`, `Sick`, `Injured`, `On Break`).
+- **Overview & Daily Scores** — Day calendar picker, **Sleep · Recovery · Strain** scores (transparent, peer-reviewed formulas with expandable driver breakdowns), overnight vital summary cards, tracked sleep & activities with one-click reclassification (including zero-strain recovery modalities like sauna, cold plunge, and stretching), and auto-expiring status (`Active`, `Sick`, `Injured`, `On Break`).
 - **Health & N-of-1 Adaptive Models** — Long-term 30D / 90D / 180D / ALL trends with personal `p10–p90` baselines plus four longitudinal models:
   - **Personal Recovery Drivers** (Bayesian shrinkage + Ridge regression)
   - **Multivariate Anomaly Detection** (regularized Mahalanobis distance across 5 overnight vitals)
