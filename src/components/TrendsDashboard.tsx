@@ -187,7 +187,7 @@ function OverviewMacroDots({
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-10 gap-1">
+      <div className="grid grid-cols-10 gap-0.5 sm:gap-1">
         {Array.from({ length: totalDots }).map((_, idx) => {
           const rowFromTop = Math.floor(idx / 10);
           const col = idx % 10;
@@ -207,10 +207,10 @@ function OverviewMacroDots({
         })}
       </div>
       <div className="tabular-nums">
-        <div className="text-[15px] font-medium leading-tight text-[var(--ink-primary)]">
+        <div className="text-[14px] font-medium leading-tight text-[var(--ink-primary)] sm:text-[15px]">
           {mode === "g" ? `${round1(valueG)}g` : `${pctOfCalories}%`}
         </div>
-        <div className="mt-0.5 flex items-center justify-between text-[11px]">
+        <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-1 text-[10.5px] sm:text-[11px]">
           <span style={{ color }}>{label}</span>
           <span className="text-[var(--ink-muted)]">
             {remaining >= 0 ? `${remaining}g left` : `+${Math.abs(remaining)}g`}
@@ -1181,7 +1181,7 @@ export function TrendsDashboard({
                 return (
                   <div
                     key={w.id}
-                    className="row-hover flex flex-wrap items-center justify-between gap-3 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-cream)] px-4 py-3 transition-colors"
+                    className="row-hover flex flex-col items-stretch justify-between gap-2.5 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-cream)] px-3.5 py-3 transition-colors sm:flex-row sm:items-center sm:gap-3 sm:px-4"
                   >
                     <Link
                       href={isNap ? "/sleep" : "/fitness"}
@@ -1206,7 +1206,7 @@ export function TrendsDashboard({
                       </div>
                     </Link>
 
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
                       {!isNap && (
                         <select
                           aria-label={`Reclassify ${w.title}`}
@@ -1214,7 +1214,7 @@ export function TrendsDashboard({
                           disabled={reclassifyingId === w.id}
                           onChange={(e) => handleReclassify(w.id, e.target.value)}
                           title="Reclassify activity (locks against future syncs)"
-                          className="h-7 max-w-[136px] cursor-pointer rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11px] text-[var(--ink-secondary)] outline-none transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                          className="h-8 max-w-[165px] cursor-pointer rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11px] text-[var(--ink-secondary)] outline-none transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] sm:h-7 sm:max-w-[136px]"
                         >
                           {ACTIVITY_GROUPS.map((grp) => (
                             <optgroup key={grp} label={grp}>
@@ -1258,10 +1258,10 @@ export function TrendsDashboard({
       {/* Nutrition Snapshot (Macros & Net Energy) + Compact Health Age */}
       <section
         aria-label="Nutrition summary and Health Age"
-        className="grid grid-cols-1 gap-4 lg:grid-cols-12"
+        className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12"
       >
         {/* 1. Macros & Calories Dot Matrix */}
-        <div className="glass-card flex flex-col justify-between rounded-[7px] p-5 sm:p-6 lg:col-span-5">
+        <div className="glass-card flex flex-col justify-between rounded-[7px] p-4 sm:p-6 md:col-span-2 lg:col-span-5">
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
@@ -1295,7 +1295,7 @@ export function TrendsDashboard({
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-3 gap-4">
+          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:mt-5 sm:gap-4">
             <OverviewMacroDots
               label="Fat"
               valueG={selectedNutrition.fat}
@@ -1365,7 +1365,7 @@ export function TrendsDashboard({
         </div>
 
         {/* 2. Net Energy Balance */}
-        <div className="glass-card flex flex-col justify-between rounded-[7px] p-5 sm:p-6 lg:col-span-3">
+        <div className="glass-card flex flex-col justify-between rounded-[7px] p-4 sm:p-6 md:col-span-1 lg:col-span-3">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-medium text-[var(--ink-secondary)]">
@@ -1427,7 +1427,7 @@ export function TrendsDashboard({
         </div>
 
         {/* 3. Compact Weekly Health Age */}
-        <div className="lg:col-span-4">
+        <div className="md:col-span-1 lg:col-span-4">
           <HealthAgeCard
             summary={healthAge}
             profile={profile}

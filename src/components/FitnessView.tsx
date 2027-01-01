@@ -538,9 +538,9 @@ export function FitnessView({
       </section>
 
       {/* Training Balance: EWMA Workload Ratio + Seiler Polarized Intensity Split */}
-      <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <div className="glass-card rounded-[7px] p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-2">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="glass-card rounded-[7px] p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[13px] font-medium text-[var(--ink-secondary)]">
               Workload ratio (7d vs. 28d)
             </span>
@@ -556,7 +556,7 @@ export function FitnessView({
               {trainingBalance.acwr.label}
             </span>
           </div>
-          <div className="mt-3 flex items-baseline justify-between gap-3 tabular-nums">
+          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 tabular-nums">
             <div className="flex items-baseline gap-1.5">
               <span className="text-[28px] font-light leading-none text-[var(--ink-primary)]">
                 {trainingBalance.acwr.ratio !== null
@@ -591,8 +591,8 @@ export function FitnessView({
           </div>
         </div>
 
-        <div className="glass-card rounded-[7px] p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-2">
+        <div className="glass-card rounded-[7px] p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[13px] font-medium text-[var(--ink-secondary)]">
               Cardio intensity balance (30d)
             </span>
@@ -608,7 +608,7 @@ export function FitnessView({
               {trainingBalance.polarization.label}
             </span>
           </div>
-          <div className="mt-3 flex items-baseline gap-4 text-[13px] tabular-nums">
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[13px] tabular-nums">
             <span className="text-[var(--accent-olive)]">
               Easy Z1–2 <strong>{trainingBalance.polarization.easyPct}%</strong>
             </span>

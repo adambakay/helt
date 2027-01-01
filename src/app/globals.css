@@ -170,6 +170,7 @@ body {
 
 html {
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
   scroll-padding-block-start: 4.5rem;
   overscroll-behavior-y: none;
 }
@@ -191,6 +192,7 @@ button,
 nav a {
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* Prevent iOS Safari auto-zoom on form fields without disabling user zoom */

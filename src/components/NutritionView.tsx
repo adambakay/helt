@@ -146,7 +146,7 @@ function MacroDotMatrix({
   return (
     <div className="space-y-2">
       {/* Fill bottom-to-top dot matrix */}
-      <div className="grid grid-cols-10 gap-1">
+      <div className="grid grid-cols-10 gap-0.5 sm:gap-1">
         {Array.from({ length: totalDots }).map((_, idx) => {
           const rowFromTop = Math.floor(idx / 10);
           const col = idx % 10;
@@ -167,10 +167,10 @@ function MacroDotMatrix({
       </div>
 
       <div className="tabular-nums">
-        <div className="text-[16px] font-medium leading-tight text-[var(--ink-primary)]">
+        <div className="text-[14px] font-medium leading-tight text-[var(--ink-primary)] sm:text-[16px]">
           {mode === "g" ? `${round1(valueG)}g` : `${pctOfCalories}%`}
         </div>
-        <div className="mt-0.5 flex items-center justify-between text-[11px]">
+        <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-1 text-[10.5px] sm:text-[11px]">
           <span style={{ color }}>{label}</span>
           <span className="text-[var(--ink-muted)]">
             {remaining >= 0 ? `${remaining}g left` : `+${Math.abs(remaining)}g`}
@@ -605,10 +605,10 @@ export function NutritionView({
       )}
 
       {/* Hero Row: Nutrition Quality Gauge + Net Energy Balance + Macro Dot Matrix */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
         {/* 1. Food Quality Radial Gauge (AHEI-2010) */}
         <div
-          className="glass-card flex flex-col justify-between rounded-[7px] p-5 sm:p-6 lg:col-span-4"
+          className="glass-card flex flex-col justify-between rounded-[7px] p-4 sm:p-6 md:col-span-1 lg:col-span-4"
           style={{
             backgroundImage:
               "radial-gradient(220px 140px at 50% 30%, rgba(168, 152, 255, 0.14), transparent 72%), var(--glass-card-bg)",
@@ -640,7 +640,7 @@ export function NutritionView({
         </div>
 
         {/* 2. Macro Dot Matrix + Calories Goal */}
-        <div className="glass-card flex flex-col justify-between rounded-[7px] p-5 sm:p-6 lg:col-span-5">
+        <div className="glass-card flex flex-col justify-between rounded-[7px] p-4 sm:p-6 md:col-span-2 lg:col-span-5">
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
@@ -673,7 +673,7 @@ export function NutritionView({
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-3 gap-4">
+          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:mt-5 sm:gap-4">
             <MacroDotMatrix
               label="Fat"
               valueG={selectedTotals.fat}
@@ -741,7 +741,7 @@ export function NutritionView({
         </div>
 
         {/* 3. Net Energy Balance + Adaptive TDEE */}
-        <div className="glass-card flex flex-col justify-between rounded-[7px] p-5 sm:p-6 lg:col-span-3">
+        <div className="glass-card flex flex-col justify-between rounded-[7px] p-4 sm:p-6 md:col-span-1 lg:col-span-3">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-medium text-[var(--ink-secondary)]">
@@ -959,6 +959,7 @@ export function NutritionView({
             <div className="flex gap-1.5">
               <input
                 type="text"
+                enterKeyHint="search"
                 placeholder="Search food or barcode…"
                 value={foodQuery}
                 onChange={(e) => setFoodQuery(e.target.value)}
@@ -968,7 +969,7 @@ export function NutritionView({
                     void handleSearchFood();
                   }
                 }}
-                className="min-w-0 flex-1 rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-[12px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] outline-none focus:border-[var(--border-strong)]"
+                className="h-10 min-w-0 flex-1 rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-2.5 text-[12px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] outline-none focus:border-[var(--border-strong)] sm:h-9"
               />
               <input
                 type="number"
@@ -977,23 +978,23 @@ export function NutritionView({
                 value={foodGrams}
                 onChange={(e) => handleGramsChange(e.target.value)}
                 aria-label="Serving grams"
-                className="w-14 rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-1.5 py-1.5 text-center text-[12px] tabular-nums text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                className="h-10 w-14 rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-1.5 text-center text-[12px] tabular-nums text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)] sm:h-9"
               />
               <button
                 type="button"
                 onClick={() => void handleSearchFood()}
                 disabled={searchingFood}
                 aria-label="Search food"
-                className="btn-tactile inline-flex items-center justify-center rounded-[4px] bg-[var(--cta-bg)] px-2.5 text-[var(--cta-text)] disabled:opacity-50"
+                className="btn-tactile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] bg-[var(--cta-bg)] text-[var(--cta-text)] disabled:opacity-50 sm:h-9 sm:w-9"
               >
-                <Search className="h-3.5 w-3.5" strokeWidth={1.8} />
+                <Search className="h-4 w-4 sm:h-3.5 sm:w-3.5" strokeWidth={1.8} />
               </button>
               <button
                 type="button"
                 onClick={() => setScannerOpen(true)}
                 aria-label="Scan barcode with camera"
                 title="Scan barcode"
-                className="btn-tactile inline-flex items-center justify-center rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-2.5 text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                className="btn-tactile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-canvas)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] sm:h-9 sm:w-9"
               >
                 <ScanBarcode className="h-4 w-4" strokeWidth={1.7} />
               </button>

@@ -211,9 +211,9 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
         </div>
 
         <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
-              Sleep regularity (SRI)
+              Regularity (SRI)
             </span>
             {analytics.sleepRegularityIndex !== null && (
               <span
