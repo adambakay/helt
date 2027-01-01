@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Activity, ArrowRight, BedDouble, Dumbbell, Flame, Moon } from "lucide-react";
+import { Activity, ArrowRight, BedDouble, Dumbbell, Flame, Moon, Utensils } from "lucide-react";
 import { DayCalendarPicker, type DayScoreDot } from "@/components/DayCalendarPicker";
 import { HealthAgeCard } from "@/components/HealthAgeCard";
 import { HealthStatusBadge } from "@/components/HealthStatusBadge";
@@ -22,11 +22,13 @@ import {
   resolveActivityProfile,
 } from "@/lib/activity-catalog";
 import {
+  computeAdaptiveTdee,
   computeBanisterStrainTarget,
   computeMultivariateAnomaly,
 } from "@/lib/ml-engine";
 import type {
   DailyVital,
+  FoodLog,
   MetricTrendStats,
   UserHealthStatus,
   UserProfile,
@@ -163,20 +165,79 @@ function TierPill({ tier }: { tier: "poor" | "sufficient" | "optimal" }) {
   );
 }
 
+function OverviewMacroDots({
+  label,
+  valueG,
+  targetG,
+  pctOfCalories,
+  mode,
+  color,
+}: {
+  label: string;
+  valueG: number;
+  targetG: number;
+  pctOfCalories: number;
+  mode: "g" | "%";
+  color: string;
+}) {
+  const totalDots = 50;
+  const fillRatio = Math.min(1, valueG / Math.max(1, targetG));
+  const filledCount = Math.round(fillRatio * totalDots);
+  const remaining = Math.round(targetG - valueG);
+
+  return (
+    <div className="space-y-2">
+      <div className="grid grid-cols-10 gap-1">
+        {Array.from({ length: totalDots }).map((_, idx) => {
+          const rowFromTop = Math.floor(idx / 10);
+          const col = idx % 10;
+          const rowFromBottom = 4 - rowFromTop;
+          const dotRank = rowFromBottom * 10 + col;
+          const lit = dotRank < filledCount;
+          return (
+            <span
+              key={idx}
+              className="aspect-square w-full rounded-full transition-opacity"
+              style={{
+                backgroundColor: lit ? color : "var(--border-strong)",
+                opacity: lit ? 0.92 : 0.22,
+              }}
+            />
+          );
+        })}
+      </div>
+      <div className="tabular-nums">
+        <div className="text-[15px] font-medium leading-tight text-[var(--ink-primary)]">
+          {mode === "g" ? `${round1(valueG)}g` : `${pctOfCalories}%`}
+        </div>
+        <div className="mt-0.5 flex items-center justify-between text-[11px]">
+          <span style={{ color }}>{label}</span>
+          <span className="text-[var(--ink-muted)]">
+            {remaining >= 0 ? `${remaining}g left` : `+${Math.abs(remaining)}g`}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function TrendsDashboard({
   initialVitals,
   initialWorkouts = [],
+  initialFoodLogs = [],
   initialUserStatus,
   initialProfile,
   storageMode,
 }: {
   initialVitals: DailyVital[];
   initialWorkouts?: Workout[];
+  initialFoodLogs?: FoodLog[];
   initialUserStatus: UserHealthStatus;
   initialProfile: UserProfile;
   storageMode: "postgres" | "local_demo";
 }) {
   const [profile, setProfile] = useState<UserProfile>(initialProfile);
+  const [macroUnitMode, setMacroUnitMode] = useState<"g" | "%">("g");
   const [workouts, setWorkouts] = useState<Workout[]>(initialWorkouts);
   const [reclassifyingId, setReclassifyingId] = useState<string | null>(null);
   const [activeBreakdown, setActiveBreakdown] = useState<ActiveBreakdown>(null);
@@ -269,6 +330,49 @@ export function TrendsDashboard({
       ),
     [sortedVitals, workouts, profile],
   );
+
+  const adaptiveTdee = useMemo(
+    () => computeAdaptiveTdee(sortedVitals, initialFoodLogs, profile),
+    [sortedVitals, initialFoodLogs, profile],
+  );
+
+  const selectedNutrition = useMemo(() => {
+    const dayLogs = initialFoodLogs.filter((l) => l.date === selectedDate);
+    const calories = dayLogs.reduce((s, l) => s + l.calories, 0);
+    const protein = round1(dayLogs.reduce((s, l) => s + l.proteinG, 0));
+    const carbs = round1(dayLogs.reduce((s, l) => s + l.carbsG, 0));
+    const fat = round1(dayLogs.reduce((s, l) => s + l.fatG, 0));
+    const fiber = round1(dayLogs.reduce((s, l) => s + (l.fiberG ?? 0), 0));
+    const macroKcal = Math.max(1, protein * 4 + carbs * 4 + fat * 9);
+    const latestWt =
+      [...sortedVitals].reverse().find((v) => v.weightKg != null && v.weightKg > 0)?.weightKg ??
+      null;
+    const proteinPerKg = latestWt && latestWt > 0 ? round1(protein / latestWt) : null;
+    const calTarget = profile.calorieTarget ?? 2200;
+    const proteinTarget = profile.proteinTargetG ?? 165;
+    const carbsTarget = profile.carbsTargetG ?? 248;
+    const fatTarget = profile.fatTargetG ?? 61;
+    const netEnergy = calories - adaptiveTdee.estimatedTdee;
+    const netMarkerPct = Math.max(3, Math.min(97, ((netEnergy + 1200) / 2400) * 100));
+    return {
+      calories,
+      calTarget,
+      calLeft: calTarget - calories,
+      protein,
+      proteinTarget,
+      carbs,
+      carbsTarget,
+      fat,
+      fatTarget,
+      fiber,
+      proteinPerKg,
+      proteinPct: calories > 0 ? Math.round(((protein * 4) / macroKcal) * 100) : 0,
+      carbsPct: calories > 0 ? Math.round(((carbs * 4) / macroKcal) * 100) : 0,
+      fatPct: calories > 0 ? Math.round(((fat * 9) / macroKcal) * 100) : 0,
+      netEnergy,
+      netMarkerPct,
+    };
+  }, [initialFoodLogs, selectedDate, sortedVitals, profile, adaptiveTdee.estimatedTdee]);
 
   const selectedDayScores = useMemo(() => {
     const upTo = scores.series.filter((p) => p.date <= selectedDate);
@@ -1151,12 +1255,187 @@ export function TrendsDashboard({
         </div>
       </section>
 
-      {/* Weekly Health Age (always expanded + link to full Ageing tab) */}
-      <HealthAgeCard
-        summary={healthAge}
-        profile={profile}
-        onProfileChange={setProfile}
-      />
+      {/* Nutrition Snapshot (Macros & Net Energy) + Compact Health Age */}
+      <section
+        aria-label="Nutrition summary and Health Age"
+        className="grid grid-cols-1 gap-4 lg:grid-cols-12"
+      >
+        {/* 1. Macros & Calories Dot Matrix */}
+        <div className="glass-card flex flex-col justify-between rounded-[7px] p-5 sm:p-6 lg:col-span-5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
+                Macros &amp; calories
+              </div>
+              <div className="mt-0.5 text-[12px] tabular-nums text-[var(--ink-muted)]">
+                {selectedNutrition.calories.toLocaleString()} /{" "}
+                {selectedNutrition.calTarget.toLocaleString()} kcal
+                {" · "}
+                {selectedNutrition.calLeft >= 0
+                  ? `${selectedNutrition.calLeft.toLocaleString()} left`
+                  : `+${Math.abs(selectedNutrition.calLeft).toLocaleString()} over`}
+              </div>
+            </div>
+
+            <div className="glass-pill-track inline-flex rounded-full p-0.5 text-[11px]">
+              {(["g", "%"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMacroUnitMode(m)}
+                  className={`rounded-full px-2.5 py-1 font-medium ${
+                    macroUnitMode === m
+                      ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
+                      : "text-[var(--ink-secondary)]"
+                  }`}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-5 grid grid-cols-3 gap-4">
+            <OverviewMacroDots
+              label="Fat"
+              valueG={selectedNutrition.fat}
+              targetG={selectedNutrition.fatTarget}
+              pctOfCalories={selectedNutrition.fatPct}
+              mode={macroUnitMode}
+              color="#7b8ff7"
+            />
+            <OverviewMacroDots
+              label="Carbs"
+              valueG={selectedNutrition.carbs}
+              targetG={selectedNutrition.carbsTarget}
+              pctOfCalories={selectedNutrition.carbsPct}
+              mode={macroUnitMode}
+              color="#ebb057"
+            />
+            <OverviewMacroDots
+              label="Protein"
+              valueG={selectedNutrition.protein}
+              targetG={selectedNutrition.proteinTarget}
+              pctOfCalories={selectedNutrition.proteinPct}
+              mode={macroUnitMode}
+              color="#eb6fa2"
+            />
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[var(--border-subtle)] pt-3.5 sm:grid-cols-2">
+            <div className="flex items-center justify-between gap-2 text-[12px] tabular-nums">
+              <span className="text-[var(--ink-secondary)]">Protein / kg</span>
+              <span
+                className={`font-medium ${
+                  selectedNutrition.proteinPerKg !== null &&
+                  selectedNutrition.proteinPerKg >= 1.6
+                    ? "text-[var(--accent-olive)]"
+                    : "text-[var(--ink-primary)]"
+                }`}
+              >
+                {selectedNutrition.proteinPerKg !== null
+                  ? `${selectedNutrition.proteinPerKg} g/kg`
+                  : "—"}
+                <span className="ml-1 text-[11px] font-normal text-[var(--ink-muted)]">
+                  (target ≥1.6)
+                </span>
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-3 text-[12px] tabular-nums">
+              <span className="text-[var(--ink-secondary)]">Daily fiber</span>
+              <div className="flex items-center gap-2">
+                <div className="h-1.5 w-14 overflow-hidden rounded-[2px] bg-[var(--bg-elevated)]">
+                  <div
+                    className="h-full rounded-[2px]"
+                    style={{
+                      width: `${Math.min(100, (selectedNutrition.fiber / 30) * 100)}%`,
+                      backgroundColor:
+                        selectedNutrition.fiber >= 25
+                          ? "var(--accent-olive)"
+                          : "var(--accent-mustard)",
+                    }}
+                  />
+                </div>
+                <span className="font-medium text-[var(--ink-primary)]">
+                  {selectedNutrition.fiber} / 30g
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Net Energy Balance */}
+        <div className="glass-card flex flex-col justify-between rounded-[7px] p-5 sm:p-6 lg:col-span-3">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-medium text-[var(--ink-secondary)]">
+                Net energy
+              </span>
+              <span className="text-[11px] tabular-nums text-[var(--ink-muted)]">
+                {adaptiveTdee.stage === "personalized"
+                  ? "Personalized"
+                  : `${adaptiveTdee.loggedDaysUsed}d`}
+              </span>
+            </div>
+
+            <div className="mt-3 text-[28px] font-light leading-none tabular-nums tracking-[-0.02em] text-[var(--ink-primary)]">
+              {selectedNutrition.netEnergy > 0 ? "+" : ""}
+              {selectedNutrition.netEnergy.toLocaleString()}{" "}
+              <span className="text-[13px] text-[var(--ink-muted)]">kcal</span>
+            </div>
+
+            <div className="mt-3 flex items-center justify-between text-[12px] tabular-nums">
+              <span className="inline-flex items-center gap-1 text-[#f2994a]">
+                <Flame className="h-3.5 w-3.5" strokeWidth={1.8} />
+                {adaptiveTdee.estimatedTdee.toLocaleString()}
+              </span>
+              <span className="inline-flex items-center gap-1 text-[#5fa8ff]">
+                <Utensils className="h-3.5 w-3.5" strokeWidth={1.8} />
+                {selectedNutrition.calories.toLocaleString()}
+              </span>
+            </div>
+
+            <div className="mt-4">
+              <div className="relative h-2.5 w-full rounded-full bg-gradient-to-r from-[#eb6a34] via-[#f2c97d] via-50% to-[#6e8cf7]">
+                <span
+                  className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--ink-primary)] bg-[var(--bg-canvas)] shadow"
+                  style={{ left: `${selectedNutrition.netMarkerPct}%` }}
+                />
+              </div>
+              <div className="mt-1.5 flex items-center justify-between text-[10px] tabular-nums text-[var(--ink-muted)]">
+                <span>-1.2k</span>
+                <span>0</span>
+                <span>+1.2k</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-[12px]">
+            <span className="tabular-nums text-[var(--ink-muted)]">
+              {adaptiveTdee.weightTrendKgPerWeek !== null
+                ? `${adaptiveTdee.weightTrendKgPerWeek > 0 ? "+" : ""}${adaptiveTdee.weightTrendKgPerWeek} kg/wk`
+                : "Adaptive TDEE"}
+            </span>
+            <Link
+              href="/nutrition"
+              className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            >
+              <span>Nutrition</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
+            </Link>
+          </div>
+        </div>
+
+        {/* 3. Compact Weekly Health Age */}
+        <div className="lg:col-span-4">
+          <HealthAgeCard
+            summary={healthAge}
+            profile={profile}
+            onProfileChange={setProfile}
+            compact
+          />
+        </div>
+      </section>
     </div>
   );
 }

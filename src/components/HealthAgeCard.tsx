@@ -20,10 +20,12 @@ export function HealthAgeCard({
   summary,
   profile,
   onProfileChange,
+  compact = false,
 }: {
   summary: HealthAgeSummary;
   profile: UserProfile;
   onProfileChange: (next: UserProfile) => void;
+  compact?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [birthDateDraft, setBirthDateDraft] = useState(profile.birthDate);
@@ -101,6 +103,95 @@ export function HealthAgeCard({
     4,
     Math.min(96, ((summary.deltaYears + 8) / 16) * 100),
   );
+
+  if (compact) {
+    return (
+      <section
+        aria-label="Health Age"
+        className="glass-card flex h-full flex-col justify-between rounded-[7px] p-5 sm:p-6"
+        style={{
+          backgroundImage: `radial-gradient(200px 110px at 94% 12%, color-mix(in oklab, ${accent} 16%, transparent), transparent 72%), var(--glass-card-bg)`,
+        }}
+      >
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] font-medium text-[var(--ink-secondary)]">
+              Health Age
+            </span>
+            <span className="text-[11px] tabular-nums text-[var(--ink-muted)]">
+              Weekly · {formatShortIso(summary.updatedDate)}
+            </span>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 tabular-nums">
+            <span
+              className="text-[36px] font-light leading-none tracking-[-0.025em]"
+              style={{ color: accent }}
+            >
+              {summary.healthAge.toFixed(1)}
+            </span>
+            <span className="text-[13px] text-[var(--ink-muted)]">
+              / {summary.chronologicalAge} yrs
+            </span>
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <span
+              className="rounded-full px-2.5 py-0.5 text-[11px] font-medium tabular-nums"
+              style={{
+                backgroundColor: `color-mix(in oklab, ${accent} 15%, transparent)`,
+                color: accent,
+              }}
+            >
+              {deltaLabel}
+            </span>
+            <span className="glass-pill-track inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] tabular-nums">
+              <span className="text-[var(--ink-muted)]">Pace</span>
+              <span className="font-medium" style={{ color: paceColor }}>
+                {summary.paceOfAging.toFixed(1)}×
+              </span>
+            </span>
+          </div>
+
+          {/* Relative age bar (-8 yrs -> 0 -> +8 yrs) */}
+          <div className="mt-4">
+            <div className="relative h-2 w-full rounded-full bg-[var(--bg-elevated)]">
+              <div
+                className="absolute inset-y-0 left-0 rounded-full"
+                style={{
+                  width: `${markerPct}%`,
+                  backgroundColor: accent,
+                  opacity: 0.35,
+                }}
+              />
+              <span
+                className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--ink-primary)] bg-[var(--bg-canvas)]"
+                style={{ left: `${markerPct}%` }}
+              />
+            </div>
+            <div className="mt-1.5 flex items-center justify-between text-[10px] tabular-nums text-[var(--ink-muted)]">
+              <span>-8 yrs</span>
+              <span>Chronological</span>
+              <span>+8 yrs</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-[12px]">
+          <span className="text-[var(--ink-muted)]">
+            {summary.factors.length} open-formula drivers
+          </span>
+          <Link
+            href="/health-age"
+            className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+          >
+            <span>Ageing</span>
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
