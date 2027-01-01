@@ -618,6 +618,7 @@ Alert = consecutive_elevated_nights ≥ 2   |   Watch = 1 night</div>
           <div class="formula-card">
             <div class="panel-head"><span class="panel-title">Daily Strain (0–21 logarithmic scale)</span><span class="badge">src/lib/analytics.ts</span></div>
             <p>Combines cardiovascular workout load (<strong>Edwards HR-Zone TRIMP</strong>), strength muscular load (<strong>Hristov INOL</strong> from set volume and relative intensity), plus a lighter baseline contribution from daily steps and active calories — mapped onto a 0–21 logarithmic curve where each additional point requires progressively more work.</p>
+            <p><strong>Activity Catalog &amp; Recovery Modalities:</strong> Thermal and restorative sessions (Sauna, Cold Plunge, Contrast Therapy, Stretching, Mobility, Breathwork, Meditation, Massage) have a <code class="inline">0×</code> strain multiplier and are excluded from ACWR and 80/20 cardio zones. If a wearable auto-detects a sauna as "Other", you can reclassify it in one click on Overview — locked against future syncs — and Helt tracks it as a personal recovery habit in your N-of-1 ML drivers.</p>
             <div class="formula-math">TRIMP = Σ(minutes_in_zone_i × zone_weight_i)   |   INOL = Σ(reps / (100 − %1RM))
 Strain = 21 × (1 − exp(−total_load / k))</div>
             <p class="cite">Edwards (1993) HR-Zone TRIMP; Hristov INOL strength load model.</p>
@@ -763,6 +764,8 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
                 <tr><td><code class="inline">search_food</code></td><td>Look up verified nutrition from USDA FoodData Central (400k+ foods) and Open Food Facts (or barcode).</td></tr>
                 <tr><td><code class="inline">log_food</code></td><td>Log a meal directly into your Helt database from Claude, ChatGPT, or Cursor.</td></tr>
                 <tr><td><code class="inline">delete_food_log</code></td><td>Remove a food entry by ID.</td></tr>
+                <tr><td><code class="inline">log_activity</code></td><td>Log any catalog activity or recovery modality (Sauna, Cold Plunge, Stretching, Breathwork, Run, etc.).</td></tr>
+                <tr><td><code class="inline">reclassify_activity</code></td><td>Reclassify a synced wearable workout (e.g. Fitbit "Other" → "Sauna") and lock it against future syncs.</td></tr>
               </tbody>
             </table>
           </div>

@@ -5,6 +5,7 @@ import type {
   TimeRangeKey,
   Workout,
 } from "@/types/health";
+import { resolveActivityProfile } from "@/lib/activity-catalog";
 
 export function round1(n: number): number {
   return Math.round(n * 10) / 10;
@@ -1066,25 +1067,27 @@ export function computeDailyHealthScores(
     }
   }
 
-  // Group workout cardio TRIMP + muscular INOL by date
+  // Group workout cardio TRIMP + muscular INOL by date (respecting activity catalog multipliers)
   const workoutsByDate = new Map<string, { trimp: number; inol: number; kcal: number }>();
   for (const w of workouts) {
-    if (w.title.toLowerCase() === "nap") continue;
+    const profile = resolveActivityProfile(w);
+    if (profile.strainMultiplier <= 0) continue;
     const cur = workoutsByDate.get(w.date) ?? { trimp: 0, inol: 0, kcal: 0 };
     if (w.hrZones) {
-      cur.trimp +=
+      const rawTrimp =
         w.hrZones.z1 * 1 +
         w.hrZones.z2 * 2 +
         w.hrZones.z3 * 3 +
         w.hrZones.z4 * 4 +
         w.hrZones.z5 * 5;
+      cur.trimp += rawTrimp * profile.strainMultiplier;
     } else if (w.durationMin > 0 && w.category === "cardio") {
-      cur.trimp += w.durationMin * 1.8;
+      cur.trimp += w.durationMin * 1.8 * profile.strainMultiplier;
     }
     if (w.exercises.length > 0) {
       cur.inol += computeWorkoutMuscularInol(w, bestE1Rm);
     }
-    if (w.activeKcal && w.activeKcal > 0) {
+    if (w.activeKcal && w.activeKcal > 0 && profile.countsTowardAcwr) {
       cur.kcal += w.activeKcal;
     }
     workoutsByDate.set(w.date, cur);
@@ -1956,8 +1959,10 @@ export function computeTrainingBalance(
     }
   }
 
-  // 2. Seiler 3-Zone Polarized Intensity Distribution (last 30 days)
-  const recent30 = filterByRange(workouts, "30d").filter((w) => w.title.toLowerCase() !== "nap");
+  // 2. Seiler 3-Zone Polarized Intensity Distribution (last 30 days — true cardio only, excludes sauna/recovery)
+  const recent30 = filterByRange(workouts, "30d").filter(
+    (w) => resolveActivityProfile(w).countsTowardCardioZones,
+  );
   let easyMin = 0;
   let modMin = 0;
   let hardMin = 0;

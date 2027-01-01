@@ -66,7 +66,10 @@ export function ensurePostgresSchema(): Promise<void> {
     `);
 
     await db.execute(sql`
-      ALTER TABLE workouts ADD COLUMN IF NOT EXISTS cardio_details JSONB;
+      ALTER TABLE workouts
+        ADD COLUMN IF NOT EXISTS cardio_details JSONB,
+        ADD COLUMN IF NOT EXISTS activity_type TEXT,
+        ADD COLUMN IF NOT EXISTS user_overridden BOOLEAN NOT NULL DEFAULT FALSE;
     `);
 
     await db.execute(sql`

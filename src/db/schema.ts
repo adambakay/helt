@@ -1,4 +1,5 @@
 import {
+  boolean,
   pgTable,
   text,
   real,
@@ -54,6 +55,8 @@ export const workouts = pgTable("workouts", {
   hrZones: jsonb("hr_zones").$type<HrZonesMinutes | null>().default(null),
   cardioDetails: jsonb("cardio_details").$type<WorkoutCardioDetails | null>().default(null),
   exercises: jsonb("exercises").$type<WorkoutExercise[]>().notNull().default([]),
+  activityType: text("activity_type"),
+  userOverridden: boolean("user_overridden").notNull().default(false),
   notes: text("notes"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()

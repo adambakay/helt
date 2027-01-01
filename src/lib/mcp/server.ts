@@ -21,13 +21,19 @@ import {
 import { computeDailyNutritionQuality } from "@/lib/nutrition-quality";
 import { searchFoodDatabase } from "@/lib/integrations/food-database";
 import {
+  ACTIVITY_CATALOG,
+  resolveActivityProfile,
+} from "@/lib/activity-catalog";
+import {
   createFoodLog,
+  createManualActivity,
   deleteFoodLog,
   getFoodLogs,
   getUserHealthStatus,
   getUserProfile,
   getVitals,
   getWorkouts,
+  reclassifyWorkout,
 } from "@/lib/store";
 import type { TimeRangeKey } from "@/types/health";
 
@@ -415,6 +421,107 @@ export function createBaselineMcpServer(): McpServer {
       const deleted = await deleteFoodLog(id);
       return {
         content: [{ type: "text", text: JSON.stringify({ id, deleted }) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    "log_activity",
+    {
+      title: "Log Activity or Recovery Modality",
+      description:
+        "Log an activity or recovery session (e.g. 'sauna', 'cold_plunge', 'contrast_therapy', 'stretching', 'mobility', 'breathwork', 'meditation', 'massage', 'running', 'swimming', 'weightlifting'). Thermal and restorative recovery modalities contribute 0 strain and are tracked as personal recovery habits.",
+      inputSchema: {
+        activityType: z
+          .string()
+          .min(1)
+          .max(120)
+          .describe(
+            `Activity catalog ID or name. Supported IDs: ${ACTIVITY_CATALOG.map((a) => a.id).join(", ")}`,
+          ),
+        durationMin: z.number().int().min(1).max(600).describe("Duration in minutes."),
+        date: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional()
+          .describe("Date (YYYY-MM-DD). Defaults to today."),
+        title: z.string().max(120).optional().describe("Optional custom display title."),
+        avgHrBpm: z.number().int().min(30).max(230).optional(),
+        notes: z.string().max(500).optional(),
+      },
+    },
+    async (args) => {
+      const created = await createManualActivity({
+        activityType: args.activityType,
+        title: args.title,
+        durationMin: args.durationMin,
+        date: args.date,
+        avgHrBpm: args.avgHrBpm ?? null,
+        notes: args.notes ?? "Logged via MCP",
+      });
+      const profile = resolveActivityProfile(created);
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                status: "logged",
+                activity: created,
+                physiologicalClass: profile.physiologicalClass,
+                strainMultiplier: profile.strainMultiplier,
+                isRecoveryModality: profile.isRecoveryModality,
+              },
+              null,
+              2,
+            ),
+          },
+        ],
+      };
+    },
+  );
+
+  server.registerTool(
+    "reclassify_activity",
+    {
+      title: "Reclassify Synced Activity",
+      description:
+        "Reclassify an existing synced workout (e.g. change a Fitbit 'Other' session to 'sauna', 'cold_plunge', 'stretching', etc.) so it does not inflate Strain or ACWR. Locked against future device syncs.",
+      inputSchema: {
+        id: z.string().min(1).describe("Workout ID (from get_recent_workouts)."),
+        activityType: z
+          .string()
+          .min(1)
+          .max(120)
+          .describe("Target catalog ID or name (e.g. 'sauna', 'cold_plunge', 'stretching')."),
+        title: z.string().max(120).optional(),
+      },
+    },
+    async ({ id, activityType, title }) => {
+      const updated = await reclassifyWorkout(id, activityType, title);
+      if (!updated) {
+        return {
+          content: [{ type: "text", text: JSON.stringify({ error: "Workout not found", id }) }],
+        };
+      }
+      const profile = resolveActivityProfile(updated);
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                status: "reclassified",
+                activity: updated,
+                physiologicalClass: profile.physiologicalClass,
+                strainMultiplier: profile.strainMultiplier,
+                isRecoveryModality: profile.isRecoveryModality,
+              },
+              null,
+              2,
+            ),
+          },
+        ],
       };
     },
   );

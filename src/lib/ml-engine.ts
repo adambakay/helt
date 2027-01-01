@@ -6,6 +6,7 @@ import {
   round2,
   stdDev,
 } from "@/lib/analytics";
+import { resolveActivityProfile } from "@/lib/activity-catalog";
 import type {
   DailyVital,
   FoodLog,
@@ -108,6 +109,7 @@ const RECOVERY_FEATURES: FeatureDef[] = [
   { key: "cardio_z13", label: "Aerobic cardio (Z1–3)", unitHint: "prev day", priorBetaPctPerSd: 1.4 },
   { key: "cardio_z45", label: "High-intensity (Z4–5)", unitHint: "prev day", priorBetaPctPerSd: -2.8 },
   { key: "strength_sets", label: "Strength volume", unitHint: "prev day sets", priorBetaPctPerSd: -1.8 },
+  { key: "recovery_modality", label: "Recovery modality (sauna / mobility)", unitHint: "prev day min", priorBetaPctPerSd: 2.0 },
   { key: "steps", label: "Daily steps", unitHint: "prev day", priorBetaPctPerSd: 0.9 },
 ];
 
@@ -123,21 +125,26 @@ export function computePersonalRecoveryDrivers(
       .map((s) => [s.date, s.recoveryPct!]),
   );
 
-  // Aggregate workouts by date
-  const wByDate = new Map<string, { z13: number; z45: number; sets: number }>();
+  // Aggregate workouts by date (separating cardio load from thermal/restorative recovery modalities)
+  const wByDate = new Map<string, { z13: number; z45: number; sets: number; recoveryMin: number }>();
   for (const w of workouts) {
-    const cur = wByDate.get(w.date) ?? { z13: 0, z45: 0, sets: 0 };
-    if (w.hrZones) {
-      cur.z13 += w.hrZones.z1 + w.hrZones.z2 + w.hrZones.z3;
-      cur.z45 += w.hrZones.z4 + w.hrZones.z5;
-    } else if (w.category === "cardio") {
-      cur.z13 += w.durationMin * 0.8;
+    const profile = resolveActivityProfile(w);
+    const cur = wByDate.get(w.date) ?? { z13: 0, z45: 0, sets: 0, recoveryMin: 0 };
+    if (profile.isRecoveryModality) {
+      cur.recoveryMin += w.durationMin;
+    } else {
+      if (w.hrZones && profile.strainMultiplier > 0) {
+        cur.z13 += (w.hrZones.z1 + w.hrZones.z2 + w.hrZones.z3) * profile.strainMultiplier;
+        cur.z45 += (w.hrZones.z4 + w.hrZones.z5) * profile.strainMultiplier;
+      } else if (w.category === "cardio" && profile.strainMultiplier > 0) {
+        cur.z13 += w.durationMin * 0.8 * profile.strainMultiplier;
+      }
+      const workingSets = w.exercises.reduce(
+        (sum, ex) => sum + ex.sets.filter((s) => s.type !== "warmup").length,
+        0,
+      );
+      cur.sets += workingSets || (w.category === "strength" ? (w.totalSets ?? 12) : 0);
     }
-    const workingSets = w.exercises.reduce(
-      (sum, ex) => sum + ex.sets.filter((s) => s.type !== "warmup").length,
-      0,
-    );
-    cur.sets += workingSets || (w.category === "strength" ? (w.totalSets ?? 12) : 0);
     wByDate.set(w.date, cur);
   }
 
@@ -159,7 +166,7 @@ export function computePersonalRecoveryDrivers(
         ? Math.abs(today.bedtimeMinFromMidnight - avgBed)
         : 0;
 
-    const prevW = wByDate.get(prev.date) ?? { z13: 0, z45: 0, sets: 0 };
+    const prevW = wByDate.get(prev.date) ?? { z13: 0, z45: 0, sets: 0, recoveryMin: 0 };
     rows.push({
       x: [
         today.sleepDurationMin / 60,
@@ -167,6 +174,7 @@ export function computePersonalRecoveryDrivers(
         prevW.z13,
         prevW.z45,
         prevW.sets,
+        prevW.recoveryMin,
         (prev.steps ?? 0) / 1000,
       ],
       y: rec,

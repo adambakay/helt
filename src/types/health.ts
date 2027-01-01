@@ -118,7 +118,11 @@ export interface Workout {
   id: string;
   externalId: string;
   source: WorkoutSource;
-  category: "strength" | "cardio" | "other";
+  category: "strength" | "cardio" | "recovery" | "other";
+  /** Optional catalog activity ID (e.g. "sauna", "cold_plunge", "stretching", "running") */
+  activityType?: string | null;
+  /** True when the user manually reclassified a synced workout so future syncs preserve the label */
+  userOverridden?: boolean;
   title: string;
   startedAt: string; // ISO timestamp
   endedAt: string; // ISO timestamp

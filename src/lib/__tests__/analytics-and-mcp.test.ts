@@ -193,7 +193,7 @@ describe("Analytics, Early Warning, Sleep & Fitness", () => {
     const drivers = computePersonalRecoveryDrivers(dataset.vitals, dataset.workouts);
     expect(drivers.sampleDays).toBeGreaterThan(100);
     expect(drivers.stage).toBe("personalized");
-    expect(drivers.drivers.length).toBe(6);
+    expect(drivers.drivers.length).toBe(7);
 
     const anomaly = computeMultivariateAnomaly(dataset.vitals);
     expect(anomaly.mahalanobisDistance).not.toBeNull();
@@ -292,7 +292,7 @@ describe("Streamable HTTP MCP Server", () => {
     return res.json();
   }
 
-  it("lists all 7 health & food logging tools", async () => {
+  it("lists all 9 health, activity & food logging tools", async () => {
     const body = await rpc("tools/list");
     const names = (body.result.tools as Array<{ name: string }>).map((t) => t.name);
     expect(names).toEqual(
@@ -304,8 +304,28 @@ describe("Streamable HTTP MCP Server", () => {
         "search_food",
         "log_food",
         "delete_food_log",
+        "log_activity",
+        "reclassify_activity",
       ]),
     );
+  });
+
+  it("logs a sauna session via MCP as a zero-strain recovery modality", async () => {
+    const res = await rpc("tools/call", {
+      name: "log_activity",
+      arguments: {
+        activityType: "sauna",
+        durationMin: 20,
+        date: "2026-12-30",
+        avgHrBpm: 128,
+      },
+    });
+    const parsed = JSON.parse(res.result.content[0].text);
+    expect(parsed.status).toBe("logged");
+    expect(parsed.physiologicalClass).toBe("thermal_recovery");
+    expect(parsed.strainMultiplier).toBe(0);
+    expect(parsed.isRecoveryModality).toBe(true);
+    expect(parsed.activity.category).toBe("recovery");
   });
 
   it("logs and deletes a food entry through MCP", async () => {

@@ -17,6 +17,11 @@ import {
   round1,
 } from "@/lib/analytics";
 import {
+  ACTIVITY_CATALOG,
+  ACTIVITY_GROUPS,
+  resolveActivityProfile,
+} from "@/lib/activity-catalog";
+import {
   computeBanisterStrainTarget,
   computeMultivariateAnomaly,
 } from "@/lib/ml-engine";
@@ -56,17 +61,22 @@ function formatClockIso(iso: string): string {
 }
 
 function computeSingleWorkoutStrain(w: Workout): number {
-  if (w.title.toLowerCase() === "nap") return 0;
+  const profile = resolveActivityProfile(w);
+  if (profile.strainMultiplier <= 0) return 0;
   let trimp = 0;
   if (w.hrZones) {
     trimp =
-      w.hrZones.z1 * 1 +
-      w.hrZones.z2 * 2 +
-      w.hrZones.z3 * 3 +
-      w.hrZones.z4 * 4 +
-      w.hrZones.z5 * 5;
+      (w.hrZones.z1 * 1 +
+        w.hrZones.z2 * 2 +
+        w.hrZones.z3 * 3 +
+        w.hrZones.z4 * 4 +
+        w.hrZones.z5 * 5) *
+      profile.strainMultiplier;
   } else if (w.durationMin > 0) {
-    trimp = w.durationMin * (w.category === "cardio" ? 1.8 : 1.1);
+    trimp =
+      w.durationMin *
+      (w.category === "cardio" ? 1.8 : 1.1) *
+      profile.strainMultiplier;
   }
   const workingSets = w.exercises.reduce(
     (sum, ex) => sum + ex.sets.filter((s) => s.type !== "warmup").length,
@@ -167,7 +177,31 @@ export function TrendsDashboard({
   storageMode: "postgres" | "local_demo";
 }) {
   const [profile, setProfile] = useState<UserProfile>(initialProfile);
+  const [workouts, setWorkouts] = useState<Workout[]>(initialWorkouts);
+  const [reclassifyingId, setReclassifyingId] = useState<string | null>(null);
   const [activeBreakdown, setActiveBreakdown] = useState<ActiveBreakdown>(null);
+
+  async function handleReclassify(workoutId: string, activityType: string) {
+    if (!activityType) return;
+    setReclassifyingId(workoutId);
+    try {
+      const res = await fetch("/api/workouts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: workoutId, activityType }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { workout?: Workout };
+        if (data.workout) {
+          setWorkouts((prev) =>
+            prev.map((w) => (w.id === workoutId ? data.workout! : w)),
+          );
+        }
+      }
+    } finally {
+      setReclassifyingId(null);
+    }
+  }
 
   const sortedVitals = useMemo(
     () => [...initialVitals].sort((a, b) => a.date.localeCompare(b.date)),
@@ -180,8 +214,8 @@ export function TrendsDashboard({
   const [selectedDate, setSelectedDate] = useState<string>(latestDate);
 
   const scores = useMemo(
-    () => computeDailyHealthScores(sortedVitals, initialWorkouts),
-    [sortedVitals, initialWorkouts],
+    () => computeDailyHealthScores(sortedVitals, workouts),
+    [sortedVitals, workouts],
   );
 
   const dayDots = useMemo(() => {
@@ -219,21 +253,21 @@ export function TrendsDashboard({
     () =>
       computeBanisterStrainTarget(
         vitalsUpToSelected,
-        initialWorkouts.filter((w) => w.date <= selectedDate),
+        workouts.filter((w) => w.date <= selectedDate),
         initialUserStatus.status,
       ),
-    [vitalsUpToSelected, initialWorkouts, selectedDate, initialUserStatus.status],
+    [vitalsUpToSelected, workouts, selectedDate, initialUserStatus.status],
   );
 
   const healthAge = useMemo(
     () =>
       computeHealthAge(
         sortedVitals,
-        initialWorkouts,
+        workouts,
         profile.chronologicalAge,
         profile.sex,
       ),
-    [sortedVitals, initialWorkouts, profile],
+    [sortedVitals, workouts, profile],
   );
 
   const selectedDayScores = useMemo(() => {
@@ -262,27 +296,28 @@ export function TrendsDashboard({
   // Tracked workouts for the selected date (sorted chronologically)
   const dayActivities = useMemo(
     () =>
-      initialWorkouts
+      workouts
         .filter((w) => w.date === selectedDate)
         .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
         .map((w) => ({
           workout: w,
           strain: computeSingleWorkoutStrain(w),
+          profile: resolveActivityProfile(w),
         })),
-    [initialWorkouts, selectedDate],
+    [workouts, selectedDate],
   );
 
   const adaptiveSleepNeedHours = useMemo(
-    () => computeAdaptiveSleepNeedHours(sortedVitals, initialWorkouts),
-    [sortedVitals, initialWorkouts],
+    () => computeAdaptiveSleepNeedHours(sortedVitals, workouts),
+    [sortedVitals, workouts],
   );
 
   // Detailed breakdowns for Sleep / Recovery / Strain vs prior 30 days
   const breakdowns = useMemo(() => {
     const prior30V = vitalsUpToSelected.slice(-31, -1);
     const prior30Start = prior30V[0]?.date ?? "";
-    const dayWorkouts = initialWorkouts.filter((w) => w.date === selectedDate);
-    const prior30Workouts = initialWorkouts.filter(
+    const dayWorkouts = workouts.filter((w) => w.date === selectedDate);
+    const prior30Workouts = workouts.filter(
       (w) => prior30Start && w.date >= prior30Start && w.date < selectedDate,
     );
     const priorDays = Math.max(1, prior30V.length);
@@ -1024,27 +1059,30 @@ export function TrendsDashboard({
 
           {dayActivities.length > 0 && (
             <div className="mt-4 space-y-2.5">
-              {dayActivities.map(({ workout: w, strain }) => {
-                const isNap = w.title.toLowerCase() === "nap";
+              {dayActivities.map(({ workout: w, strain, profile: actProfile }) => {
+                const isNap = actProfile.id === "nap";
+                const isRecovery = actProfile.isRecoveryModality;
                 const isStrength = w.category === "strength";
                 const metaParts: string[] = [`${w.durationMin} min`];
                 if (!isNap) {
                   if (w.distanceKm) metaParts.push(`${w.distanceKm} km`);
                   if (w.totalSets) metaParts.push(`${w.totalSets} sets`);
                   if (w.avgHrBpm) metaParts.push(`${w.avgHrBpm} bpm avg`);
-                  if (w.activeKcal) metaParts.push(`${w.activeKcal} kcal`);
+                  if (w.activeKcal && !isRecovery) metaParts.push(`${w.activeKcal} kcal`);
                 }
                 const timeRange = isNap
                   ? `${formatClockIso(w.startedAt)} → ${formatClockIso(w.endedAt)}`
                   : formatClockIso(w.startedAt);
 
                 return (
-                  <Link
+                  <div
                     key={w.id}
-                    href={isNap ? "/sleep" : "/fitness"}
-                    className="row-hover flex items-center justify-between gap-3 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-cream)] px-4 py-3 transition-colors"
+                    className="row-hover flex flex-wrap items-center justify-between gap-3 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-cream)] px-4 py-3 transition-colors"
                   >
-                    <div className="flex min-w-0 items-center gap-3">
+                    <Link
+                      href={isNap ? "/sleep" : "/fitness"}
+                      className="flex min-w-0 flex-1 items-center gap-3"
+                    >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--ink-secondary)]">
                         {isNap ? (
                           <Moon className="h-4 w-4 text-[#a8a9fc]" strokeWidth={1.7} />
@@ -1062,21 +1100,50 @@ export function TrendsDashboard({
                           {timeRange} · {metaParts.join(" · ")}
                         </div>
                       </div>
-                    </div>
+                    </Link>
 
-                    {isNap ? (
-                      <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#a8a9fc_16%,transparent)] px-3 py-1 text-right">
-                        <span className="text-[12px] font-medium text-[#a8a9fc]">Rest</span>
-                      </div>
-                    ) : (
-                      <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#5fa8ff_16%,transparent)] px-3 py-1 text-right tabular-nums">
-                        <span className="text-[11px] text-[#5fa8ff]">Strain </span>
-                        <span className="text-[13px] font-semibold text-[#5fa8ff]">
-                          {strain.toFixed(1)}
-                        </span>
-                      </div>
-                    )}
-                  </Link>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {!isNap && (
+                        <select
+                          aria-label={`Reclassify ${w.title}`}
+                          value={w.activityType ?? actProfile.id}
+                          disabled={reclassifyingId === w.id}
+                          onChange={(e) => handleReclassify(w.id, e.target.value)}
+                          title="Reclassify activity (locks against future syncs)"
+                          className="h-7 max-w-[136px] cursor-pointer rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11px] text-[var(--ink-secondary)] outline-none transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+                        >
+                          {ACTIVITY_GROUPS.map((grp) => (
+                            <optgroup key={grp} label={grp}>
+                              {ACTIVITY_CATALOG.filter((a) => a.group === grp && a.id !== "nap").map(
+                                (a) => (
+                                  <option key={a.id} value={a.id}>
+                                    {a.label}
+                                  </option>
+                                ),
+                              )}
+                            </optgroup>
+                          ))}
+                        </select>
+                      )}
+
+                      {isNap ? (
+                        <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#a8a9fc_16%,transparent)] px-3 py-1 text-right">
+                          <span className="text-[12px] font-medium text-[#a8a9fc]">Rest</span>
+                        </div>
+                      ) : isRecovery ? (
+                        <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#22a176_16%,transparent)] px-3 py-1 text-right">
+                          <span className="text-[12px] font-medium text-[#22a176]">Recovery</span>
+                        </div>
+                      ) : (
+                        <div className="shrink-0 rounded-full bg-[color-mix(in_oklab,#5fa8ff_16%,transparent)] px-3 py-1 text-right tabular-nums">
+                          <span className="text-[11px] text-[#5fa8ff]">Strain </span>
+                          <span className="text-[13px] font-semibold text-[#5fa8ff]">
+                            {strain.toFixed(1)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 );
               })}
             </div>

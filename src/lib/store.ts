@@ -14,6 +14,7 @@ import {
   workouts,
 } from "@/db/schema";
 import { generateSeedDataset } from "@/lib/seed-data";
+import { findActivityDefinition } from "@/lib/activity-catalog";
 import type {
   DailyVital,
   FoodLog,
@@ -141,8 +142,13 @@ export function deduplicateWorkouts(
     const exactIdx = result.findIndex((w) => w.externalId === next.externalId);
     if (exactIdx !== -1) {
       const prev = result[exactIdx];
+      const keepOverride = Boolean(prev.userOverridden);
       result[exactIdx] = {
         ...next,
+        title: keepOverride ? prev.title : next.title,
+        category: keepOverride ? prev.category : next.category,
+        activityType: keepOverride ? (prev.activityType ?? null) : (next.activityType ?? prev.activityType ?? null),
+        userOverridden: keepOverride || Boolean(next.userOverridden),
         avgHrBpm: next.avgHrBpm ?? prev.avgHrBpm,
         maxHrBpm: next.maxHrBpm ?? prev.maxHrBpm,
         activeKcal: next.activeKcal ?? prev.activeKcal,
@@ -400,6 +406,8 @@ export async function getWorkouts(params?: {
     externalId: r.externalId,
     source: r.source as Workout["source"],
     category: (r.category as Workout["category"]) ?? "other",
+    activityType: r.activityType ?? null,
+    userOverridden: Boolean(r.userOverridden),
     title: r.title,
     startedAt: r.startedAt.toISOString(),
     endedAt: r.endedAt.toISOString(),
@@ -457,6 +465,8 @@ export async function upsertWorkouts(records: Workout[]): Promise<number> {
         hrZones: rec.hrZones,
         cardioDetails: rec.cardioDetails ?? null,
         exercises: rec.exercises,
+        activityType: rec.activityType ?? null,
+        userOverridden: Boolean(rec.userOverridden),
         notes: rec.notes,
       })
       .onConflictDoUpdate({
@@ -478,11 +488,137 @@ export async function upsertWorkouts(records: Workout[]): Promise<number> {
           hrZones: rec.hrZones,
           cardioDetails: rec.cardioDetails ?? null,
           exercises: rec.exercises,
+          activityType: rec.activityType ?? null,
+          userOverridden: Boolean(rec.userOverridden),
           notes: rec.notes,
         },
       });
   }
   return records.length;
+}
+
+/**
+ * Reclassify an existing workout (e.g. Fitbit "Other" -> "Sauna") and lock
+ * userOverridden=true so future device syncs preserve the user's classification.
+ */
+export async function reclassifyWorkout(
+  id: string,
+  activityTypeOrName: string,
+  customTitle?: string,
+): Promise<Workout | null> {
+  const def = findActivityDefinition(activityTypeOrName);
+  const nextTitle = customTitle?.trim() || def?.label || activityTypeOrName.trim();
+  const nextCategory: Workout["category"] = def?.category ?? "other";
+  const nextActivityType = def?.id ?? null;
+
+  if (!isPostgresConfigured()) {
+    const data = getLocalData();
+    const idx = data.workouts.findIndex((w) => w.id === id);
+    if (idx === -1) return null;
+    const updated: Workout = {
+      ...data.workouts[idx],
+      title: nextTitle,
+      category: nextCategory,
+      activityType: nextActivityType,
+      userOverridden: true,
+    };
+    data.workouts[idx] = updated;
+    saveLocalData(data);
+    return updated;
+  }
+
+  await ensurePostgresSchema();
+  const db = getDb();
+  const rows = await db
+    .update(workouts)
+    .set({
+      title: nextTitle,
+      category: nextCategory,
+      activityType: nextActivityType,
+      userOverridden: true,
+    })
+    .where(eq(workouts.id, id))
+    .returning();
+  if (rows.length === 0) return null;
+  const r = rows[0];
+  return {
+    id: r.id,
+    externalId: r.externalId,
+    source: r.source as Workout["source"],
+    category: (r.category as Workout["category"]) ?? "other",
+    activityType: r.activityType ?? null,
+    userOverridden: Boolean(r.userOverridden),
+    title: r.title,
+    startedAt: r.startedAt.toISOString(),
+    endedAt: r.endedAt.toISOString(),
+    date: r.date,
+    durationMin: r.durationMin,
+    volumeKg: r.volumeKg,
+    totalSets: r.totalSets,
+    distanceKm: r.distanceKm,
+    avgPaceMinPerKm: r.avgPaceMinPerKm,
+    avgHrBpm: r.avgHrBpm,
+    maxHrBpm: r.maxHrBpm,
+    activeKcal: r.activeKcal,
+    hrZones: r.hrZones ?? null,
+    cardioDetails: r.cardioDetails ?? null,
+    exercises: r.exercises ?? [],
+    notes: r.notes,
+  };
+}
+
+/**
+ * Log a manual or MCP activity (e.g. Sauna, Cold Plunge, Stretching, Run) directly.
+ */
+export async function createManualActivity(input: {
+  activityType: string;
+  title?: string;
+  durationMin: number;
+  date?: string;
+  startedAt?: string;
+  avgHrBpm?: number | null;
+  activeKcal?: number | null;
+  notes?: string | null;
+}): Promise<Workout> {
+  const def = findActivityDefinition(input.activityType);
+  const now = new Date();
+  const started = input.startedAt
+    ? new Date(input.startedAt)
+    : input.date
+      ? new Date(`${input.date}T12:00:00.000Z`)
+      : now;
+  const durationMin = Math.max(1, Math.round(input.durationMin));
+  const ended = new Date(started.getTime() + durationMin * 60_000);
+  const date = input.date ?? started.toISOString().slice(0, 10);
+  const id = `act_${crypto.randomUUID().slice(0, 12)}`;
+
+  const record: Workout = {
+    id,
+    externalId: id,
+    source: "manual",
+    category: def?.category ?? "other",
+    activityType: def?.id ?? null,
+    userOverridden: true,
+    title: input.title?.trim() || def?.label || input.activityType.trim(),
+    startedAt: started.toISOString(),
+    endedAt: ended.toISOString(),
+    date,
+    durationMin,
+    volumeKg: null,
+    totalSets: null,
+    distanceKm: null,
+    avgPaceMinPerKm: null,
+    avgHrBpm: input.avgHrBpm ?? null,
+    maxHrBpm: null,
+    activeKcal: input.activeKcal ?? null,
+    hrZones: null,
+    cardioDetails: null,
+    exercises: [],
+    notes: input.notes ?? null,
+  };
+
+  await upsertWorkouts([record]);
+  return record;
 }
 
 export async function getFoodLogs(params?: {
