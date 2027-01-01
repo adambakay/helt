@@ -1032,12 +1032,6 @@ function parseGoogleExercise(pt: GoogleDataPoint): Workout | null {
   const title = formatGoogleExerciseTitle(rawType);
   const lower = title.toLowerCase();
 
-  // Skip passively auto-detected walks (user turned off walking detection)
-  const dataSource = findObjectByKey(pt, "dataSource");
-  if (lower === "walking" && dataSource?.recordingMethod === "PASSIVELY_MEASURED") {
-    return null;
-  }
-
   const category: Workout["category"] =
     lower.includes("strength") || lower.includes("weight") || lower.includes("lift")
       ? "strength"
