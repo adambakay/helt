@@ -401,9 +401,9 @@ async function tryFetchDataType(
   return { supported: true, points: [], status: lastStatus, detail: tried.join(" | ") };
 }
 
-function isoToCivilDate(iso: string): { year: number; month: number; day: number } {
+function isoToCivilDateTime(iso: string): { date: { year: number; month: number; day: number } } {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
-  return { year: y, month: m, day: d };
+  return { date: { year: y, month: m, day: d } };
 }
 
 /**
@@ -421,7 +421,10 @@ async function tryFetchDailyRollup(
   status?: number;
   detail?: string;
 }> {
-  const endPlusOne = new Date(Date.parse(endIso) + 86_400_000).toISOString();
+  const endMs = Date.parse(endIso);
+  const maxWindowMs = 88 * 86_400_000;
+  const clampedStartIso = new Date(Math.max(Date.parse(startIso), endMs - maxWindowMs)).toISOString();
+  const endPlusOne = new Date(endMs + 86_400_000).toISOString();
   const url = `${GOOGLE_HEALTH_BASE}/dataTypes/${encodeURIComponent(dataType)}/dataPoints:dailyRollUp`;
   const allPoints: GoogleDataPoint[] = [];
   let pageToken: string | undefined;
@@ -430,8 +433,8 @@ async function tryFetchDailyRollup(
   while (pages < 10) {
     const payload: Record<string, unknown> = {
       range: {
-        start: isoToCivilDate(startIso),
-        end: isoToCivilDate(endPlusOne),
+        start: isoToCivilDateTime(clampedStartIso),
+        end: isoToCivilDateTime(endPlusOne),
       },
       windowSizeDays: 1,
     };
