@@ -8,6 +8,7 @@ import {
   Droplets,
   Dumbbell,
   Flame,
+  Footprints,
   Heart,
   Moon,
   Pencil,
@@ -1380,13 +1381,13 @@ export function TrendsDashboard({
 
       {/* Daily Tracked Overview: Sleep + Activities with Strain */}
       <section aria-label="Daily tracked sleep and activities" className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {/* Sleep tracked */}
+        {/* Sleep */}
         <div className="glass-card min-w-0 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <BedDouble className="h-4 w-4 shrink-0 text-[var(--data-sleep)]" strokeWidth={1.7} aria-hidden="true" />
               <h2 className="card-title">
-                Sleep tracked
+                Sleep
               </h2>
             </div>
             {selectedVital?.sleepDurationMin ? (
@@ -1419,25 +1420,36 @@ export function TrendsDashboard({
           )}
         </div>
 
-        {/* Activities tracked */}
+        {/* Activities */}
         <div className="glass-card flex min-w-0 flex-col p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <Flame className="h-4 w-4 text-[var(--data-strain)]" strokeWidth={1.7} aria-hidden="true" />
               <h2 className="card-title">
-                Activities tracked
+                Activities
               </h2>
             </div>
-            {dayActivities.length > 4 && (
-              <span className="text-[11px] tabular-nums text-[var(--ink-muted)]">
-                {dayActivities.length} activities
-              </span>
-            )}
+            <div className="flex items-center gap-2.5 tabular-nums">
+              {selectedVital?.steps !== null && selectedVital?.steps !== undefined && (
+                <div className="inline-flex items-baseline gap-1.5" aria-label={`${selectedVital.steps.toLocaleString("en-US")} steps`}>
+                  <Footprints
+                    className="h-3.5 w-3.5 shrink-0 self-center text-[var(--ink-muted)]"
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+                  <span className="text-[15px] font-medium leading-none text-[var(--ink-primary)]">
+                    {selectedVital.steps.toLocaleString("en-US")}
+                  </span>
+                  <span className="text-[11px] text-[var(--ink-muted)]">steps</span>
+                </div>
+              )}
+              {dayActivities.length > 4 && (
+                <span className="text-[11px] text-[var(--ink-muted)]">
+                  · {dayActivities.length}
+                </span>
+              )}
+            </div>
           </div>
-
-          {dayActivities.length === 0 && (
-            <div className="empty-state">No activities tracked for this day.</div>
-          )}
 
           {dayActivities.length > 0 && (
             <div
