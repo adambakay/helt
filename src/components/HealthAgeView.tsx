@@ -11,12 +11,14 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { CardTitle } from "@/components/CardTitle";
 import { CHART_TOOLTIP } from "@/components/chart-theme";
 import { SlidersHorizontal } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import {
   computeHealthAge,
+  round1,
   type HealthAgeMetricDetail,
 } from "@/lib/analytics";
 import type { BiologicalSex, DailyVital, UserProfile, Workout } from "@/types/health";
@@ -31,7 +33,57 @@ function formatMonthLabel(iso: string): string {
   });
 }
 
-function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
+/** Years a factor adds (+) or removes (−) from Health Age. */
+function YearsBadge({
+  years,
+  status,
+}: {
+  years: number;
+  status: HealthAgeMetricDetail["status"];
+}) {
+  return (
+    <span
+      className={`badge tabular-nums ${
+        status === "younger" ? "badge-positive" : status === "older" ? "badge-warning" : ""
+      }`}
+    >
+      {years > 0 ? "+" : ""}
+      {years.toFixed(1)} yrs
+    </span>
+  );
+}
+
+function FactorSection({
+  title,
+  pip,
+  metrics,
+  gridClassName,
+}: {
+  title: string;
+  pip: string;
+  metrics: HealthAgeMetricDetail[];
+  gridClassName: string;
+}) {
+  const years = round1(metrics.reduce((sum, m) => sum + m.deltaYears, 0));
+  return (
+    <section className="space-y-3">
+      <div className="flex min-h-6 items-center justify-between gap-2">
+        <CardTitle pip={pip} variant="section-title">{title}</CardTitle>
+        <YearsBadge
+          years={years}
+          status={years <= -0.1 ? "younger" : years >= 0.1 ? "older" : "neutral"}
+        />
+      </div>
+      <div className={`grid grid-cols-1 gap-4 ${gridClassName}`}>
+        {metrics.map((m) => (
+          <SegmentedMetricCard key={m.key} metric={m} pip={pip} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function SegmentedMetricCard({ metric, pip }: { metric: HealthAgeMetricDetail; pip: string }) {
   const segments = 10;
   const toPct = (val: number | null) => {
     if (val === null) return null;
@@ -41,14 +93,6 @@ function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
 
   const pct6m = toPct(metric.avg6m);
   const pct30d = toPct(metric.avg30d);
-
-  const deltaColor =
-    metric.status === "younger"
-      ? "var(--data-positive)"
-      : metric.status === "older"
-        ? "var(--accent-mustard)"
-        : "var(--ink-secondary)";
-  const sign = metric.deltaYears > 0 ? "+" : "";
 
   const segmentColor = (idx: number) => {
     const pos = metric.inverted ? segments - 1 - idx : idx;
@@ -61,7 +105,7 @@ function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
     <div className="glass-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="card-label">{metric.label}</h3>
+          <CardTitle as="h3" pip={pip}>{metric.label}</CardTitle>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 text-[12px] tabular-nums">
             <span className="font-medium text-[var(--ink-primary)]">
               <span aria-hidden="true">▼</span>
@@ -74,13 +118,7 @@ function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
           </div>
         </div>
 
-        <div className="shrink-0 text-right tabular-nums">
-          <div className="text-[15px] font-medium leading-none" style={{ color: deltaColor }}>
-            {sign}
-            {metric.deltaYears.toFixed(1)}
-          </div>
-          <div className="meta mt-1">yrs</div>
-        </div>
+        <YearsBadge years={metric.deltaYears} status={metric.status} />
       </div>
 
       {/* Segmented bar with 6-month (top ▼) & 30-day (bottom ▲) pointers */}
@@ -449,10 +487,19 @@ export function HealthAgeView({
       {/* Trend View: Health Age Trend + Pace of Aging Trend */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="glass-card p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="card-title">
-              Health Age trend
-            </h2>
+          <div className="space-y-1.5">
+            <div className="flex min-h-6 items-center justify-between gap-2">
+              <CardTitle pip={accent}>Health Age trend</CardTitle>
+              <span
+                className={`badge tabular-nums ${
+                  isYounger ? "badge-positive" : isOlder ? "badge-warning" : ""
+                }`}
+              >
+                {isYounger || isOlder
+                  ? `${Math.abs(summary.deltaYears).toFixed(1)} yrs ${isYounger ? "younger" : "older"}`
+                  : "On age"}
+              </span>
+            </div>
             <div className="legend">
               <span>
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: accent }} />
@@ -521,13 +568,17 @@ export function HealthAgeView({
         </div>
 
         <div className="glass-card p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="card-title">
-              Pace of aging trend
-            </h2>
-            <span className="text-[11px] tabular-nums text-[var(--ink-muted)]">
-              1.0× baseline
-            </span>
+          <div className="space-y-1.5">
+            <div className="flex min-h-6 items-center justify-between gap-2">
+              <CardTitle pip="var(--cobalt)">Pace of aging trend</CardTitle>
+              <span className="badge tabular-nums">Now {summary.paceOfAging.toFixed(1)}×</span>
+            </div>
+            <div className="legend">
+              <span>
+                <span className="h-0 w-3.5 border-t-2 border-dashed border-[var(--ink-muted)]" />
+                1.0× baseline
+              </span>
+            </div>
           </div>
 
           <div className="mt-4 h-[240px] w-full">
@@ -590,35 +641,24 @@ export function HealthAgeView({
         </span>
       </div>
 
-      {/* Pillar 1: Sleep */}
-      <section className="space-y-3">
-        <h2 className="section-title">Sleep</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {sleepMetrics.map((m) => (
-            <SegmentedMetricCard key={m.key} metric={m} />
-          ))}
-        </div>
-      </section>
-
-      {/* Pillar 2: Strain */}
-      <section className="space-y-3">
-        <h2 className="section-title">Strain</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {strainMetrics.map((m) => (
-            <SegmentedMetricCard key={m.key} metric={m} />
-          ))}
-        </div>
-      </section>
-
-      {/* Pillar 3: Fitness */}
-      <section className="space-y-3">
-        <h2 className="section-title">Fitness</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {fitnessMetrics.map((m) => (
-            <SegmentedMetricCard key={m.key} metric={m} />
-          ))}
-        </div>
-      </section>
+      <FactorSection
+        title="Sleep"
+        pip="var(--cobalt)"
+        metrics={sleepMetrics}
+        gridClassName="sm:grid-cols-2"
+      />
+      <FactorSection
+        title="Strain"
+        pip="var(--solar)"
+        metrics={strainMetrics}
+        gridClassName="sm:grid-cols-2 lg:grid-cols-4"
+      />
+      <FactorSection
+        title="Fitness"
+        pip="var(--accent-olive)"
+        metrics={fitnessMetrics}
+        gridClassName="sm:grid-cols-3"
+      />
     </div>
   );
 }

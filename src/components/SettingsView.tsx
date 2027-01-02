@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Copy, ExternalLink, RefreshCw, Database, Cpu, User, Sparkles } from "lucide-react";
+import { Check, Copy, ExternalLink, RefreshCw, Sparkles } from "lucide-react";
+import { CardTitle } from "@/components/CardTitle";
 import { DeviceConnectorsGrid } from "@/components/DeviceConnectorsGrid";
 import { PageHeader } from "@/components/PageHeader";
 import { SegmentedControl } from "@/components/SegmentedControl";
@@ -196,12 +197,7 @@ export function SettingsView({
       {tab === "profile" ? (
         <form onSubmit={handleSaveProfile} className="space-y-4">
           <section className="glass-card p-4 sm:p-5">
-            <div className="flex items-center gap-3">
-              <User className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.6} aria-hidden="true" />
-              <h2 className="card-title">
-                Personal details
-              </h2>
-            </div>
+            <CardTitle pip="var(--cobalt)">Personal details</CardTitle>
 
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <label className="field-label">
@@ -276,9 +272,7 @@ export function SettingsView({
 
           <section className="glass-card p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="card-title">
-                Daily nutrition targets
-              </h2>
+              <CardTitle pip="var(--solar)">Daily nutrition targets</CardTitle>
 
               <div className="flex flex-wrap items-center gap-3">
                 <label className="hit-target relative inline-flex cursor-pointer items-center gap-2 text-[12px] text-[var(--ink-secondary)]">
@@ -412,27 +406,37 @@ export function SettingsView({
         </form>
       ) : (
         <div className="space-y-4">
-          <section className="glass-card flex items-center gap-3 p-4 sm:px-5">
-            <Database className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.6} aria-hidden="true" />
-            <div className="text-[13px] text-[var(--ink-primary)]">
-              <span className="font-medium">
-                {status.storageMode === "postgres" ? "PostgreSQL" : "Local demo store"}
-              </span>
-              <span className="ml-2 text-[var(--ink-secondary)]">
+          <section className="glass-card flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 sm:px-5">
+            <div className="min-w-0">
+              <CardTitle
+                pip={status.storageMode === "postgres" ? "var(--accent-olive)" : "var(--solar)"}
+              >
+                Storage
+              </CardTitle>
+              <p className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">
                 {status.storageMode === "postgres"
                   ? "Connected via DATABASE_URL"
                   : "Set DATABASE_URL and run npm run db:push for Postgres"}
-              </span>
+              </p>
             </div>
+            <span
+              className={`badge ${
+                status.storageMode === "postgres" ? "badge-positive" : "badge-warning"
+              }`}
+            >
+              {status.storageMode === "postgres" ? "PostgreSQL" : "Local demo store"}
+            </span>
           </section>
 
           <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {/* Google Health API */}
             <div className="glass-card p-4 sm:p-5">
               <div className="flex items-center justify-between gap-4">
-                <h2 className="card-title">
+                <CardTitle
+                  pip={status.googleHealth.connected ? "var(--accent-olive)" : "var(--chart-neutral)"}
+                >
                   Google Health API
-                </h2>
+                </CardTitle>
                 <span
                   className={`badge ${status.googleHealth.connected ? "badge-positive" : ""}`}
                 >
@@ -482,9 +486,7 @@ export function SettingsView({
             {/* Apple Health / Apple Watch */}
             <div className="glass-card p-4 sm:p-5">
               <div className="flex items-center justify-between gap-4">
-                <h2 className="card-title">
-                  Apple Health
-                </h2>
+                <CardTitle pip="var(--accent-olive)">Apple Health</CardTitle>
                 <span className="badge badge-positive">
                   Webhook ready
                 </span>
@@ -519,9 +521,11 @@ export function SettingsView({
             {/* Hevy API */}
             <div className="glass-card p-4 sm:p-5">
               <div className="flex items-center justify-between gap-4">
-                <h2 className="card-title">
+                <CardTitle
+                  pip={status.hevy.connected ? "var(--accent-olive)" : "var(--chart-neutral)"}
+                >
                   Hevy
-                </h2>
+                </CardTitle>
                 <span
                   className={`badge ${status.hevy.connected ? "badge-positive" : ""}`}
                 >
@@ -618,18 +622,13 @@ export function SettingsView({
           {/* MCP Server Panel */}
           <section className="glass-card p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex min-w-0 items-center gap-3">
-                <Cpu className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.6} aria-hidden="true" />
-                <div className="min-w-0">
-                  <h2 className="card-title">
-                    MCP server
-                  </h2>
+              <div className="min-w-0">
+                <CardTitle pip="var(--cobalt)">MCP server</CardTitle>
                   <p className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">
                     <code className="break-all font-mono text-[12px] text-[var(--accent-indigo)]">{mcpUrl}</code>
                     {" · "}
                     {status.mcp.authRequired ? "Bearer auth enabled" : "Set MCP_API_KEY before hosting"}
                   </p>
-                </div>
               </div>
 
               <button

@@ -7,8 +7,8 @@ import {
   RefreshCw,
   Upload,
   Unplug,
-  Watch,
 } from "lucide-react";
+import { CardTitle } from "@/components/CardTitle";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import {
   DEVICE_CONNECTORS,
@@ -150,6 +150,10 @@ export function DeviceConnectorsGrid({
     }
   }
 
+  const connectedCount = DEVICE_CONNECTORS.filter(
+    (c) => c.authKind !== "bridge" && getState(c.id as DirectWearableProvider)?.connected,
+  ).length;
+
   const visible =
     filter === "all"
       ? DEVICE_CONNECTORS
@@ -158,11 +162,13 @@ export function DeviceConnectorsGrid({
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Watch className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.6} aria-hidden="true" />
-          <h2 className="section-title">
+        <div className="flex flex-wrap items-center gap-2">
+          <CardTitle pip="var(--cobalt)" variant="section-title">
             Wearables &amp; device connectors
-          </h2>
+          </CardTitle>
+          <span className={`badge tabular-nums ${connectedCount > 0 ? "badge-positive" : ""}`}>
+            {connectedCount} connected
+          </span>
         </div>
 
         <SegmentedControl
@@ -188,9 +194,12 @@ export function DeviceConnectorsGrid({
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="card-title">
+                    <CardTitle
+                      as="h3"
+                      pip={connected ? "var(--accent-olive)" : "var(--chart-neutral)"}
+                    >
                       {c.name}
-                    </h3>
+                    </CardTitle>
                     <div className="mt-0.5 text-[12px] text-[var(--ink-muted)]">
                       {c.subtitle}
                     </div>
@@ -366,9 +375,7 @@ export function DeviceConnectorsGrid({
       {/* Universal GPX / TCX Workout File Importer */}
       <div className="glass-card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
         <div>
-          <h3 className="card-title">
-            Import workout files (.gpx, .tcx)
-          </h3>
+          <CardTitle as="h3" pip="var(--solar)">Import workout files (.gpx, .tcx)</CardTitle>
           <p className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">
             Drop exports from Garmin Connect, Amazfit Zepp, Polar Flow, Suunto, or Coros. Auto-deduplicates within ±15 min.
           </p>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
+import { CardTitle } from "@/components/CardTitle";
 import { PageHeader } from "@/components/PageHeader";
 import { TimeRangeTabs } from "@/components/TimeRangeTabs";
 import { useTimeRange } from "@/components/TimeRangeProvider";
@@ -153,6 +154,8 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
     return m !== null ? Math.round(m) : null;
   }, [consistencyData]);
 
+  const debtHours = analytics.current14dDebtHours;
+
   const showNodes = hoursVsNeedData.length <= 31;
 
   return (
@@ -163,22 +166,24 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
 
       {/* 4 Sleep Summary Cards */}
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="glass-card anchor-card p-4 [--sheen:var(--accent-olive)] sm:p-5">
-          <div className="card-label">
-            Duration (30d avg)
+        <div
+          className="glass-card anchor-card flex flex-col p-4 sm:p-5"
+          style={{ "--sheen": "var(--cobalt)" } as CSSProperties}
+        >
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+            <CardTitle pip="var(--cobalt)">Duration</CardTitle>
+            <span className="badge">30d avg</span>
           </div>
-          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
-            <span className="kpi">
+          <div className="mt-auto flex flex-wrap items-baseline gap-1 pt-4 tabular-nums">
+            <span className="kpi kpi-hero">
               {formatHoursHM(analytics.avgDurationHours30d)}
             </span>
           </div>
         </div>
 
-        <div className="glass-card p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="card-label">
-              Regularity (SRI)
-            </span>
+        <div className="glass-card flex flex-col p-4 sm:p-5">
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+            <CardTitle pip="var(--solar)">Regularity (SRI)</CardTitle>
             {analytics.sleepRegularityIndex !== null && (
               <span
                 className={`badge ${
@@ -197,7 +202,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
               </span>
             )}
           </div>
-          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+          <div className="mt-auto flex flex-wrap items-baseline gap-1 pt-4 tabular-nums">
             <span className="kpi">
               {analytics.sleepRegularityIndex ?? `±${analytics.bedtimeStdDevMin30d ?? "—"}`}
             </span>
@@ -207,11 +212,12 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
           </div>
         </div>
 
-        <div className="glass-card p-4 sm:p-5">
-          <div className="card-label">
-            Hours vs. need (7d avg)
+        <div className="glass-card flex flex-col p-4 sm:p-5">
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+            <CardTitle pip="var(--accent-olive)">Sleep vs. need</CardTitle>
+            <span className="badge">7d avg</span>
           </div>
-          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+          <div className="mt-auto flex flex-wrap items-baseline gap-1 pt-4 tabular-nums">
             <span className="kpi">
               {formatHoursHM(recent7ActualVsNeed.actual)}
             </span>
@@ -221,11 +227,12 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
           </div>
         </div>
 
-        <div className="glass-card p-4 sm:p-5">
-          <div className="card-label">
-            Efficiency (30d avg)
+        <div className="glass-card flex flex-col p-4 sm:p-5">
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+            <CardTitle pip="var(--cobalt)">Efficiency</CardTitle>
+            <span className="badge">30d avg</span>
           </div>
-          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+          <div className="mt-auto flex flex-wrap items-baseline gap-1 pt-4 tabular-nums">
             <span className="kpi">
               {analytics.avgEfficiency30d ?? "—"}
             </span>
@@ -236,10 +243,15 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
 
       {/* Sleep Stages Stacked Chart */}
       <section className="glass-card p-4 sm:p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-          <h2 className="card-title">
-            Sleep stages &amp; duration
-          </h2>
+        <div className="mb-4 space-y-1.5">
+          <div className="flex min-h-6 items-center justify-between gap-2">
+            <CardTitle pip="var(--cobalt)">Sleep stages &amp; duration</CardTitle>
+            {analytics.deepPct30d !== null && analytics.remPct30d !== null && (
+              <span className="badge tabular-nums" title="Share of sleep, 30-day average">
+                Deep {analytics.deepPct30d}% · REM {analytics.remPct30d}%
+              </span>
+            )}
+          </div>
           <div className="legend">
             <span>
               <span className="h-2 w-2 rounded-full bg-[var(--stage-deep)]" /> Deep
@@ -316,10 +328,18 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
       {/* Sleep Consistency + Hours vs. Need */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="glass-card p-4 sm:p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="card-title">
-              Sleep consistency
-            </h2>
+          <div className="mb-4 space-y-1.5">
+            <div className="flex min-h-6 items-center justify-between gap-2">
+              <CardTitle pip="var(--solar)">Sleep consistency</CardTitle>
+              {analytics.socialJetlagMin !== null && (
+                <span
+                  className="badge tabular-nums"
+                  title="Weekend against weekday sleep midpoint, last 30 nights"
+                >
+                  Social jetlag {analytics.socialJetlagMin}m
+                </span>
+              )}
+            </div>
             <div className="legend">
               <span>
                 <span className="inline-block h-[1px] w-3.5 border-t border-dashed border-[var(--ink-secondary)]" />
@@ -395,10 +415,18 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
         </div>
 
         <div className="glass-card p-4 sm:p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="card-title">
-              Hours vs. need
-            </h2>
+          <div className="mb-4 space-y-1.5">
+            <div className="flex min-h-6 items-center justify-between gap-2">
+              <CardTitle pip="var(--accent-olive)">Hours vs. need</CardTitle>
+              {debtHours !== null && (
+                <span
+                  className={`badge tabular-nums ${debtHours > 0 ? "badge-warning" : "badge-positive"}`}
+                  title={`Against ${targetHours}h a night, last 14 nights`}
+                >
+                  14d {debtHours > 0 ? "debt" : "surplus"} {formatHoursHM(Math.abs(debtHours))}
+                </span>
+              )}
+            </div>
             <div className="legend">
               <span>
                 <span className="inline-block h-2 w-2 rounded-full border-2 border-[var(--ink-secondary)]" />

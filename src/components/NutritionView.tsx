@@ -29,6 +29,7 @@ import {
   X,
 } from "lucide-react";
 import { BarcodeScannerModal } from "@/components/BarcodeScannerModal";
+import { CardTitle } from "@/components/CardTitle";
 import { DayCalendarPicker, type DayScoreDot } from "@/components/DayCalendarPicker";
 import { PageHeader } from "@/components/PageHeader";
 import { SegmentedControl } from "@/components/SegmentedControl";
@@ -620,9 +621,7 @@ export function NutritionView({
           className="glass-card p-4 sm:p-5"
         >
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="card-title">
-              Daily targets
-            </h2>
+            <CardTitle pip="var(--cobalt)">Daily targets</CardTitle>
             <button
               type="button"
               onClick={() => {
@@ -710,11 +709,11 @@ export function NutritionView({
         {/* 1. Food Quality Radial Gauge (AHEI-2010) */}
         <div
           className="glass-card anchor-card flex flex-col justify-between p-4 sm:p-5 md:col-span-1 lg:col-span-4"
-          style={{ "--sheen": "var(--accent-olive)" } as CSSProperties}
+          style={{ "--sheen": "var(--solar)" } as CSSProperties}
         >
-          <div className="flex items-center justify-between">
-            <h2 className="card-title">Food quality (AHEI)</h2>
-            <span className="meta tabular-nums">
+          <div className="flex min-h-6 items-center justify-between gap-2">
+            <CardTitle pip="var(--solar)">Food quality (AHEI)</CardTitle>
+            <span className="badge tabular-nums">
               {selectedDate.slice(5)}
             </span>
           </div>
@@ -739,7 +738,7 @@ export function NutritionView({
         <div className="glass-card flex flex-col justify-between p-4 sm:p-5 md:col-span-2 lg:col-span-5">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="card-title">Macros &amp; calories</h2>
+              <CardTitle pip="var(--cobalt)">Macros &amp; calories</CardTitle>
               <div className="mt-0.5 text-[12px] tabular-nums text-[var(--ink-muted)]">
                 {selectedTotals.calories.toLocaleString("en-US")} / {targets.calories.toLocaleString("en-US")} kcal
                 {" · "}
@@ -791,9 +790,9 @@ export function NutritionView({
         {/* 3. Net Energy Balance + Adaptive TDEE */}
         <div className="glass-card flex flex-col justify-between p-4 sm:p-5 md:col-span-1 lg:col-span-3">
           <div>
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="card-title">Net energy</h2>
-              <span className="meta tabular-nums">
+            <div className="flex min-h-6 items-center justify-between gap-2">
+              <CardTitle pip="var(--vermilion)">Net energy</CardTitle>
+              <span className="badge tabular-nums">
                 {adaptiveTdee.stage === "personalized"
                   ? "Personalized"
                   : `${adaptiveTdee.loggedDaysUsed}d`}
@@ -861,7 +860,17 @@ export function NutritionView({
       {/* Trends Chart (Nutrition Score | Calories | Net Energy) + Log Meal */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="glass-card p-4 sm:p-5 lg:col-span-7 xl:col-span-8">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-4 space-y-3">
+            <div className="flex min-h-6 items-center justify-between gap-2">
+              <CardTitle pip="var(--solar)">Trends</CardTitle>
+              <span className="badge tabular-nums">
+                {chartTab === "quality"
+                  ? `Avg ${avg21dQuality ?? "—"} / 100`
+                  : chartTab === "calories"
+                    ? `Target ${targets.calories.toLocaleString("en-US")} kcal`
+                    : `TDEE ${adaptiveTdee.estimatedTdee.toLocaleString("en-US")} kcal`}
+              </span>
+            </div>
             <SegmentedControl
               label="Trend metric"
               options={[
@@ -872,14 +881,6 @@ export function NutritionView({
               value={chartTab}
               onChange={setChartTab}
             />
-
-            <span className="meta tabular-nums">
-              {chartTab === "quality"
-                ? `Avg ${avg21dQuality ?? "—"} / 100`
-                : chartTab === "calories"
-                  ? `Target ${targets.calories.toLocaleString("en-US")} kcal`
-                  : `TDEE ${adaptiveTdee.estimatedTdee.toLocaleString("en-US")} kcal`}
-            </span>
           </div>
 
           <div className="h-[240px] w-full">
@@ -977,11 +978,9 @@ export function NutritionView({
           onSubmit={handleAdd}
           className="glass-card p-4 sm:p-5 lg:col-span-5 xl:col-span-4"
         >
-          <div className="flex items-center justify-between">
-            <h2 className="card-title">
-              Log meal
-            </h2>
-            <span className="meta tabular-nums">
+          <div className="flex min-h-6 items-center justify-between gap-2">
+            <CardTitle pip="var(--cobalt)">Log meal</CardTitle>
+            <span className="badge tabular-nums">
               {selectedDate}
             </span>
           </div>
@@ -1211,9 +1210,12 @@ export function NutritionView({
       {/* Food Quality Contributors (AHEI-2010) + Day Meal Log */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="glass-card p-4 sm:p-5">
-          <h2 className="card-title">
-            Food quality contributors
-          </h2>
+          <div className="flex min-h-6 items-center justify-between gap-2">
+            <CardTitle pip="var(--solar)">Food quality contributors</CardTitle>
+            {selectedQuality.score !== null && (
+              <span className="badge tabular-nums">{selectedQuality.score} / 100</span>
+            )}
+          </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
@@ -1284,11 +1286,9 @@ export function NutritionView({
 
         {/* Logged Meals for Selected Date */}
         <div className="glass-card p-4 sm:p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="card-title">
-              Meals · {selectedDate}
-            </h2>
-            <span className="text-[12px] tabular-nums text-[var(--ink-muted)]">
+          <div className="flex min-h-6 items-center justify-between gap-2">
+            <CardTitle pip="var(--vermilion)">Meals · {selectedDate}</CardTitle>
+            <span className="badge tabular-nums">
               {selectedDayLogs.length} {selectedDayLogs.length === 1 ? "entry" : "entries"}
             </span>
           </div>

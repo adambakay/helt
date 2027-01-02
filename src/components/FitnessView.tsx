@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   Bar,
   BarChart,
@@ -14,6 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ALERT_PLATE, ALERT_PLATE_BADGE, CardTitle, MetricPip } from "@/components/CardTitle";
 import { CHART_TOOLTIP, CHART_TOOLTIP_BAR } from "@/components/chart-theme";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { MuscleMap } from "@/components/MuscleMap";
@@ -225,7 +226,8 @@ function WorkoutDetailsDrawer({ w }: { w: Workout }) {
           {hrSeries.length > 0 && (
             <div className="min-w-0">
               <div className="mb-3 flex items-baseline justify-between">
-                <span className="text-[13px] font-medium text-[var(--ink-primary)]">
+                <span className="flex items-center gap-2 text-[13px] font-medium text-[var(--ink-primary)]">
+                  <MetricPip color="var(--vermilion)" />
                   Heart rate
                 </span>
                 <span className="text-[12px] tabular-nums text-[var(--ink-muted)]">
@@ -259,7 +261,8 @@ function WorkoutDetailsDrawer({ w }: { w: Workout }) {
 
           {w.hrZones && (
             <div className="min-w-0">
-              <div className="mb-3 text-[13px] font-medium text-[var(--ink-primary)]">
+              <div className="mb-3 flex items-center gap-2 text-[13px] font-medium text-[var(--ink-primary)]">
+                <MetricPip color="var(--vermilion)" />
                 Heart rate zones
               </div>
               <div className="space-y-3">
@@ -294,7 +297,8 @@ function WorkoutDetailsDrawer({ w }: { w: Workout }) {
 
       {splits.length > 0 && (
         <div className="border-t border-[var(--border-subtle)] pt-4 first:border-t-0 first:pt-0">
-          <div className="mb-3 text-[13px] font-medium text-[var(--ink-primary)]">
+          <div className="mb-3 flex items-center gap-2 text-[13px] font-medium text-[var(--ink-primary)]">
+            <MetricPip color="var(--cobalt)" />
             Splits
           </div>
           <div className="divide-y divide-[var(--border-subtle)] text-[12px] tabular-nums">
@@ -433,6 +437,11 @@ export function FitnessView({
     [workouts, selectedExercise],
   );
 
+  // Above 1.5×, the range linked to higher injury risk, the card turns into an alert plate.
+  const loadSpike = trainingBalance.acwr.zone === "spike";
+  const latestWeek = loadVsRecovery[loadVsRecovery.length - 1];
+  const latestE1Rm = progression[progression.length - 1]?.bestE1RmKg;
+
   const hevyAvgWeeklyKg = useMemo(() => {
     const recentWeeks = weeklySummary.slice(-4);
     if (recentWeeks.length === 0) return 0;
@@ -449,23 +458,28 @@ export function FitnessView({
 
       {/* 4 Fitness KPI Cards */}
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="glass-card anchor-card p-4 sm:p-5">
-          <div className="card-label">
-            VO2 max
+        <div
+          className="glass-card anchor-card flex flex-col p-4 sm:p-5"
+          style={{ "--sheen": "var(--solar)" } as CSSProperties}
+        >
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+            <CardTitle pip="var(--solar)">VO2 max</CardTitle>
+            <span className="badge">14d trend</span>
           </div>
-          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
-            <span className="kpi">
+          <div className="mt-auto flex flex-wrap items-baseline gap-1 pt-4 tabular-nums">
+            <span className="kpi kpi-hero">
               {latestVo2 ?? "—"}
             </span>
             <span className="kpi-unit">ml/kg/min</span>
           </div>
         </div>
 
-        <div className="glass-card p-4 sm:p-5">
-          <div className="card-label">
-            Cardio (30d)
+        <div className="glass-card flex flex-col p-4 sm:p-5">
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+            <CardTitle pip="var(--cobalt)">Cardio</CardTitle>
+            <span className="badge">30d</span>
           </div>
-          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+          <div className="mt-auto flex flex-wrap items-baseline gap-1 pt-4 tabular-nums">
             <span className="kpi">
               {cardioStats.distanceKm30d}
             </span>
@@ -473,23 +487,25 @@ export function FitnessView({
           </div>
         </div>
 
-        <div className="glass-card p-4 sm:p-5">
-          <div className="card-label">
-            Weekly HR zones
+        <div className="glass-card flex flex-col p-4 sm:p-5">
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+            <CardTitle pip="var(--vermilion)">Zone 2</CardTitle>
+            <span className="badge">Weekly</span>
           </div>
-          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+          <div className="mt-auto flex flex-wrap items-baseline gap-1 pt-4 tabular-nums">
             <span className="kpi">
               {cardioStats.zone2MinPerWeek}
             </span>
-            <span className="kpi-unit">min Z2</span>
+            <span className="kpi-unit">min/wk</span>
           </div>
         </div>
 
-        <div className="glass-card p-4 sm:p-5">
-          <div className="card-label">
-            Strength (4w avg)
+        <div className="glass-card flex flex-col p-4 sm:p-5">
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+            <CardTitle pip="var(--accent-olive)">Strength</CardTitle>
+            <span className="badge">4w avg</span>
           </div>
-          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+          <div className="mt-auto flex flex-wrap items-baseline gap-1 pt-4 tabular-nums">
             <span className="kpi">
               {hevyAvgWeeklyKg.toLocaleString("en-US")}
             </span>
@@ -500,17 +516,26 @@ export function FitnessView({
 
       {/* Training Balance: EWMA Workload Ratio + Seiler Polarized Intensity Split */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="glass-card p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="card-label">Workload ratio (7d vs. 28d)</h2>
+        <div
+          className={`glass-card p-4 sm:p-5 ${loadSpike ? ALERT_PLATE : "anchor-card"}`}
+          style={loadSpike ? undefined : ({ "--sheen": "var(--solar)" } as CSSProperties)}
+        >
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+            <CardTitle pip={loadSpike ? "var(--cream)" : "var(--solar)"}>
+              Workload ratio (7d vs. 28d)
+            </CardTitle>
             <span
-              className={`badge ${
-                trainingBalance.acwr.zone === "sweet_spot"
-                  ? "badge-positive"
-                  : trainingBalance.acwr.zone === "spike"
-                    ? "badge-danger"
-                    : ""
-              }`}
+              className={
+                loadSpike
+                  ? ALERT_PLATE_BADGE
+                  : `badge ${
+                      trainingBalance.acwr.zone === "sweet_spot"
+                        ? "badge-positive"
+                        : trainingBalance.acwr.zone === "caution"
+                          ? "badge-warning"
+                          : ""
+                    }`
+              }
             >
               {trainingBalance.acwr.label}
             </span>
@@ -551,8 +576,8 @@ export function FitnessView({
         </div>
 
         <div className="glass-card p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="card-label">Cardio intensity balance (30d)</h2>
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+            <CardTitle pip="var(--accent-olive)">Cardio intensity balance (30d)</CardTitle>
             <span
               className={`badge ${
                 trainingBalance.polarization.style === "polarized"
@@ -605,10 +630,15 @@ export function FitnessView({
 
       {/* Training Load vs Recovery Overlay */}
       <section className="glass-card p-4 sm:p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-          <h2 className="card-title">
-            Training load vs. HRV
-          </h2>
+        <div className="mb-4 space-y-1.5">
+          <div className="flex min-h-6 items-center justify-between gap-2">
+            <CardTitle pip="var(--solar)">Training load vs. HRV</CardTitle>
+            {latestWeek && (
+              <span className="badge tabular-nums">
+                Latest {latestWeek.trainingMinutes.toLocaleString("en-US")} min
+              </span>
+            )}
+          </div>
           <div className="legend">
             <span>
               <span className="h-2 w-2 rounded-full bg-[var(--chart-neutral)]" /> Weekly training min
@@ -693,9 +723,15 @@ export function FitnessView({
       {/* VO2 Max + Weekly Heart Rate Zones */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="glass-card p-4 sm:p-5">
-          <h2 className="card-title mb-4">
-            VO2 max
-          </h2>
+          <div className="mb-4 flex min-h-6 items-center justify-between gap-2">
+            <CardTitle pip="var(--solar)">VO2 max trend</CardTitle>
+            {vo2Delta !== null && (
+              <span className="badge tabular-nums" title="Change over the selected range">
+                {vo2Delta > 0 ? "+" : ""}
+                {vo2Delta.toFixed(1)}
+              </span>
+            )}
+          </div>
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
@@ -740,10 +776,11 @@ export function FitnessView({
         </div>
 
         <div className="glass-card p-4 sm:p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="card-title">
-              Time in heart rate zones (min/wk)
-            </h2>
+          <div className="mb-4 space-y-1.5">
+            <div className="flex min-h-6 items-center justify-between gap-2">
+              <CardTitle pip="var(--vermilion)">Time in heart rate zones</CardTitle>
+              <span className="badge">min/wk</span>
+            </div>
             <div className="legend">
               {HR_ZONES.map((z, idx) => (
                 <span key={z.key}>
@@ -801,9 +838,10 @@ export function FitnessView({
       {/* Strength Volume + Estimated 1RM */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="glass-card p-4 sm:p-5">
-          <h2 className="card-title mb-4">
-            Weekly strength volume (kg)
-          </h2>
+          <div className="mb-4 flex min-h-9 items-center justify-between gap-2">
+            <CardTitle pip="var(--accent-olive)">Weekly strength volume</CardTitle>
+            <span className="badge">kg/wk</span>
+          </div>
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -854,9 +892,12 @@ export function FitnessView({
 
         <div className="glass-card p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="card-title">
-              Estimated 1RM
-            </h2>
+            <div className="flex items-center gap-2">
+              <CardTitle pip="var(--accent-olive)">Estimated 1RM</CardTitle>
+              {latestE1Rm !== undefined && (
+                <span className="badge tabular-nums">{latestE1Rm} kg</span>
+              )}
+            </div>
             <label className="sr-only" htmlFor="exercise-select">
               Select exercise
             </label>
@@ -921,12 +962,8 @@ export function FitnessView({
       {liftTargets.length > 0 && (
         <section className="glass-card overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-4 sm:px-5">
-            <h2 className="card-title">
-              Latest lifts &amp; next targets
-            </h2>
-            <span className="text-[12px] text-[var(--ink-muted)]">
-              Double progression
-            </span>
+            <CardTitle pip="var(--solar)">Latest lifts &amp; next targets</CardTitle>
+            <span className="badge">Double progression</span>
           </div>
           <div className="-ml-px -mt-px grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
             {liftTargets.map((item) => (
@@ -982,12 +1019,13 @@ export function FitnessView({
       {/* Session Log */}
       <section className="glass-card overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-4 sm:px-5">
-          <h2 className="card-title">
-            Sessions{" "}
-            <span className="text-[13px] font-normal tabular-nums text-[var(--ink-muted)]">
-              ({filteredWorkouts.length})
+          <div className="flex items-center gap-2">
+            <CardTitle pip="var(--cobalt)">Sessions</CardTitle>
+            <span className="badge tabular-nums">
+              {filteredWorkouts.length}
+              <span className="sr-only"> sessions</span>
             </span>
-          </h2>
+          </div>
 
           <label className="sr-only" htmlFor="workout-type-filter">
             Filter workouts by type
@@ -1095,7 +1133,8 @@ export function FitnessView({
                         <div className="space-y-4">
                           {sessionMuscles.ranked.length > 0 && (
                             <div className="border-t border-[var(--border-subtle)] pt-4">
-                              <div className="mb-3 text-[13px] font-medium text-[var(--ink-primary)]">
+                              <div className="mb-3 flex items-center gap-2 text-[13px] font-medium text-[var(--ink-primary)]">
+                                <MetricPip color="var(--solar)" />
                                 Muscles worked
                               </div>
                               <MuscleMap

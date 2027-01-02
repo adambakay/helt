@@ -13,6 +13,7 @@ import {
   YAxis,
   CartesianGrid,
 } from "recharts";
+import { CardTitle } from "@/components/CardTitle";
 import { CHART_TOOLTIP } from "@/components/chart-theme";
 import { mean, round1, type RollingPoint } from "@/lib/analytics";
 
@@ -64,10 +65,10 @@ export function BaselineTrendChart({
   return (
     <div className="glass-card p-4 sm:p-5">
       <div className="mb-4 space-y-1.5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="card-title">{title}</h2>
+        <div className="flex min-h-6 items-center justify-between gap-2">
+          <CardTitle pip={color}>{title}</CardTitle>
           {averageLabel && (
-            <span className="shrink-0 text-[12px] tabular-nums text-[var(--ink-secondary)]">
+            <span className="badge tabular-nums">
               avg {averageLabel} {unit}
             </span>
           )}

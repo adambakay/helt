@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { BaselineTrendChart } from "@/components/BaselineTrendChart";
+import { ALERT_PLATE, ALERT_PLATE_BADGE, CardTitle } from "@/components/CardTitle";
 import { PageHeader } from "@/components/PageHeader";
 import { TimeRangeTabs } from "@/components/TimeRangeTabs";
 import { useTimeRange } from "@/components/TimeRangeProvider";
-import { buildRollingSeries, filterByRange } from "@/lib/analytics";
+import { buildRollingSeries, computeEarlyWarningStatus, filterByRange } from "@/lib/analytics";
 import {
   computePersonalRecoveryDrivers,
 } from "@/lib/ml-engine";
@@ -29,6 +30,17 @@ export function HealthChartsView({
     () => computePersonalRecoveryDrivers(initialVitals, initialWorkouts),
     [initialVitals, initialWorkouts],
   );
+
+  const earlyWarning = useMemo(
+    () => computeEarlyWarningStatus(initialVitals),
+    [initialVitals],
+  );
+  // Same trigger as the Overnight Vitals card on Overview, which links here.
+  const hasAlert =
+    earlyWarning.alertLevel !== "normal" ||
+    earlyWarning.nightSignalStatus !== "clear" ||
+    earlyWarning.outlierCount > 0;
+  const nights = earlyWarning.consecutiveElevatedRhrNights;
 
   const fullHrv = useMemo(
     () => buildRollingSeries(initialVitals, (v) => v.hrvRmssdMs),
@@ -111,12 +123,68 @@ export function HealthChartsView({
         <TimeRangeTabs />
       </PageHeader>
 
+      {/* Overnight alert plate: only while a vital is outside its personal range */}
+      {hasAlert && (
+        <section aria-label="Overnight vitals alert" className={`glass-card ${ALERT_PLATE} p-4 sm:p-5`}>
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+            <CardTitle pip="var(--cream)">Overnight vitals</CardTitle>
+            <span className={`${ALERT_PLATE_BADGE} tabular-nums`}>
+              {earlyWarning.nightSignalStatus !== "clear"
+                ? `${nights} ${nights === 1 ? "night" : "nights"} RHR ↑`
+                : earlyWarning.outlierCount > 0
+                  ? `${earlyWarning.outlierCount} outside 60d`
+                  : "HRV suppressed"}
+            </span>
+          </div>
+          <p className="mt-2 text-[12px] text-[var(--ink-secondary)]">
+            {earlyWarning.nightSignalStatus === "alert"
+              ? "Illness warning · sustained RHR elevation"
+              : earlyWarning.nightSignalStatus === "watch"
+                ? "Resting heart rate up last night"
+                : earlyWarning.outlierCount > 0
+                  ? "Outside personal 60d baseline"
+                  : "7-day HRV below your normal range"}
+          </p>
+          <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 tabular-nums sm:grid-cols-5">
+            {earlyWarning.outliers.map((o) => (
+              <div key={o.key} className="min-w-0">
+                <div className="flex items-center gap-1.5 text-[11px] leading-snug text-[var(--ink-secondary)]">
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{
+                      backgroundColor: o.isOutlier ? "var(--solar)" : "var(--ink-muted)",
+                    }}
+                  />
+                  {o.label}
+                  {o.isOutlier && <span className="sr-only"> (outside range)</span>}
+                </div>
+                <div className="mt-1 flex items-baseline gap-1">
+                  <span className="stat">
+                    {o.latest === null
+                      ? "—"
+                      : o.key === "temp"
+                        ? `${o.latest >= 0 ? "+" : ""}${o.latest.toFixed(1)}`
+                        : Number.isInteger(o.latest)
+                          ? String(o.latest)
+                          : o.latest.toFixed(1)}
+                  </span>
+                  <span className="text-[11px] text-[var(--ink-secondary)]">{o.unit}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Personal Recovery Drivers (Bayesian Ridge Regression) */}
-      <section aria-label="Personal recovery drivers" className="glass-card anchor-card p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="card-title">
-            Personal recovery drivers
-          </h2>
+      <section
+        aria-label="Personal recovery drivers"
+        className="glass-card anchor-card p-4 sm:p-5"
+        style={{ "--sheen": "var(--solar)" } as CSSProperties}
+      >
+        <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+          <CardTitle pip="var(--solar)">Personal recovery drivers</CardTitle>
           <span className="badge tabular-nums">
             {stageLabel(recoveryDrivers.stage)} · {recoveryDrivers.sampleDays}d
           </span>
@@ -181,7 +249,7 @@ export function HealthChartsView({
         <BaselineTrendChart
           title="Respiratory rate"
           unit="rpm"
-          color="var(--ink-primary)"
+          color="var(--chart-4)"
           data={respSeries}
           height={200}
         />
@@ -206,7 +274,7 @@ export function HealthChartsView({
         <BaselineTrendChart
           title="Weight"
           unit="kg"
-          color="var(--ink-primary)"
+          color="var(--chart-3)"
           data={weightSeries}
           height={240}
         />
