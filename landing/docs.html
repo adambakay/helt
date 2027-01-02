@@ -24,6 +24,7 @@
     :root {
       --fg: 240, 242, 245;
       --ink: #060709;
+      --header: rgba(6, 7, 9, 0.88);
       --panel: #0d0f13;
       --raised: #151820;
       --rule: rgba(255, 255, 255, 0.08);
@@ -38,29 +39,30 @@
       --pos-soft: rgba(34, 161, 118, 0.14);
       --accent: #7c96d6;
       --warn: #d9ae51;
-      --focus: rgba(240, 242, 245, 0.35);
+      --focus: rgba(240, 242, 245, 0.78);
       --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
       --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     :root[data-theme="light"] {
-      --fg: 20, 23, 28;
+      --fg: 24, 26, 30;
       --ink: #f4f5f7;
+      --header: rgba(244, 245, 247, 0.88);
       --panel: #ffffff;
-      --raised: #e9ecf0;
-      --rule: rgba(20, 23, 28, 0.11);
-      --edge: rgba(20, 23, 28, 0.22);
-      --highlight: rgba(255, 255, 255, 0.9);
+      --raised: #e9ebef;
+      --rule: rgba(24, 26, 30, 0.11);
+      --edge: rgba(24, 26, 30, 0.24);
+      --highlight: rgba(255, 255, 255, 0.95);
       --text-2: rgba(var(--fg), 0.74);
-      --text-3: rgba(var(--fg), 0.58);
-      --cta-bg: #14171c;
+      --text-3: rgba(var(--fg), 0.64);
+      --cta-bg: #181a1e;
       --cta-text: #f4f5f7;
-      --pos: #01827d;
-      --pos-soft: rgba(1, 130, 125, 0.12);
-      --accent: #2563eb;
-      --warn: #b45309;
-      --focus: rgba(20, 23, 28, 0.28);
+      --pos: #016f6b;
+      --pos-soft: rgba(1, 111, 107, 0.12);
+      --accent: #1d55d3;
+      --warn: #9a4a08;
+      --focus: rgba(24, 26, 30, 0.72);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -79,9 +81,9 @@
       color: var(--text);
     }
     a { color: inherit; text-decoration: none; text-underline-offset: 3px; }
-    a:focus-visible, button:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 2px var(--focus);
+    :where(a, button, [tabindex]):focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
     }
 
     .container {
@@ -95,7 +97,9 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: var(--ink);
+      background: var(--header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--rule);
       box-shadow: 0 1px 0 var(--highlight);
     }
@@ -109,27 +113,26 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      font-size: 14px;
+      position: relative;
+      min-height: 36px;
+      font-size: 15px;
       font-weight: 500;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      display: block;
-    }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
     .nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
       font-size: 13px;
       color: var(--text-2);
-      padding: 6px 11px;
+      padding: 0 12px;
       border-radius: 5px;
       transition: background-color 150ms ease, color 150ms ease;
     }
@@ -138,8 +141,9 @@
       color: var(--text);
     }
     .theme-btn {
-      width: 34px;
-      height: 34px;
+      position: relative;
+      width: 36px;
+      height: 36px;
       border-radius: 5px;
       border: 1px solid var(--rule);
       background: var(--panel);
@@ -159,9 +163,9 @@
     /* Docs layout */
     .docs-layout {
       display: grid;
-      grid-template-columns: 230px minmax(0, 1fr);
-      gap: 44px;
-      padding: 44px 0 80px;
+      grid-template-columns: 232px minmax(0, 1fr);
+      gap: 40px;
+      padding: 40px 0 80px;
       align-items: start;
     }
 
@@ -173,22 +177,20 @@
       padding-right: 20px;
     }
     .toc-group {
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
     .toc-label {
       font-family: var(--mono);
-      font-size: 11.5px;
-      text-transform: uppercase;
+      font-size: 11px;
       letter-spacing: 0.07em;
       color: var(--text-3);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .toc a {
       display: block;
       font-size: 13px;
       color: var(--text-2);
-      padding: 4px 8px;
-      margin: 1px 0;
+      padding: 6px 8px;
       border-radius: 4px;
       transition: background-color 140ms ease, color 140ms ease;
     }
@@ -201,12 +203,16 @@
     .mobile-toc {
       display: none;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 28px;
+      gap: 8px;
+      margin-bottom: 24px;
     }
     .mobile-toc a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
       font-size: 12px;
-      padding: 5px 10px;
+      font-weight: 500;
+      padding: 0 12px;
       border-radius: 5px;
       border: 1px solid var(--rule);
       background: var(--panel);
@@ -214,6 +220,7 @@
     }
 
     /* Content */
+    .docs-content { min-width: 0; }
     .docs-content h1 {
       font-size: clamp(1.95rem, 3.8vw, 2.7rem);
       font-weight: 600;
@@ -222,44 +229,45 @@
       text-wrap: balance;
     }
     .docs-content .lede {
-      margin-top: 14px;
-      font-size: 15.5px;
+      margin-top: 16px;
+      font-size: 16px;
       color: var(--text-2);
       max-width: 680px;
     }
 
     .doc-section {
-      margin-top: 52px;
+      margin-top: 48px;
       padding-top: 40px;
       border-top: 1px solid var(--rule);
       scroll-margin-top: 84px;
     }
     .doc-section h2 {
-      font-size: 21px;
-      font-weight: 500;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.25;
       letter-spacing: -0.02em;
-      margin-top: 6px;
+      margin-top: 0;
       margin-bottom: 12px;
     }
     .doc-section h3 {
       font-size: 15px;
       font-weight: 500;
       letter-spacing: -0.01em;
-      margin-top: 22px;
+      margin-top: 24px;
       margin-bottom: 8px;
     }
     .doc-section p {
-      font-size: 14px;
+      font-size: 15px;
       color: var(--text-2);
       margin-bottom: 12px;
     }
     .doc-section ul {
-      margin: 10px 0 14px 18px;
+      margin: 12px 0 16px 20px;
       color: var(--text-2);
-      font-size: 14px;
+      font-size: 15px;
     }
     .doc-section li {
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .doc-section strong {
       color: var(--text);
@@ -270,45 +278,47 @@
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 14px;
+      gap: 16px;
+      margin-top: 16px;
     }
     .panel {
       border-radius: 7px;
       border: 1px solid var(--rule);
       background: var(--panel);
       box-shadow: inset 0 1px 0 var(--highlight);
-      padding: 16px 18px;
+      padding: 16px 20px;
     }
     .panel-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 6px;
+      gap: 4px 12px;
+      margin-bottom: 8px;
     }
     .panel-title {
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 500;
       color: var(--text);
     }
     .badge {
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-3);
       border: 1px solid var(--rule);
       background: var(--ink);
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 4px;
-      white-space: nowrap;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .badge.pos {
       color: var(--pos);
-      border-color: rgba(34, 161, 118, 0.35);
+      border-color: color-mix(in oklab, var(--pos) 35%, transparent);
       background: var(--pos-soft);
     }
     .panel p {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--text-2);
       margin-bottom: 8px;
     }
@@ -319,14 +329,13 @@
       border-radius: 7px;
       border: 1px solid var(--rule);
       background: var(--panel);
-      padding: 18px;
-      margin-top: 14px;
+      padding: 16px 20px;
+      margin-top: 16px;
     }
     .formula-math {
-      margin: 10px 0;
-      padding: 10px 12px;
+      margin: 12px 0;
+      padding: 12px;
       border-radius: 5px;
-      border: 1px solid var(--rule);
       background: var(--ink);
       font-family: var(--mono);
       font-size: 12px;
@@ -334,9 +343,9 @@
       overflow-x: auto;
       line-height: 1.55;
     }
-    .cite {
+    .doc-section .cite {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-3);
     }
     .cite a {
@@ -348,7 +357,7 @@
     /* Code blocks */
     pre.code {
       margin: 12px 0 16px;
-      padding: 14px 16px;
+      padding: 16px;
       border-radius: 7px;
       border: 1px solid var(--rule);
       background: var(--panel);
@@ -361,7 +370,8 @@
     code.inline {
       font-family: var(--mono);
       font-size: 12px;
-      padding: 1px 5px;
+      padding: 0 4px;
+      overflow-wrap: anywhere;
       border-radius: 4px;
       border: 1px solid var(--rule);
       background: var(--panel);
@@ -370,8 +380,8 @@
 
     /* Tables */
     .table-wrap {
-      margin-top: 14px;
-      padding: 6px 12px;
+      margin-top: 16px;
+      padding: 4px 8px;
       border-radius: 7px;
       border: 1px solid var(--rule);
       background: var(--panel);
@@ -380,18 +390,18 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
+      font-size: 13px;
+      min-width: 560px;
     }
     th, td {
       text-align: left;
-      padding: 11px 12px;
+      padding: 12px;
       border-bottom: 1px solid var(--rule);
       vertical-align: top;
     }
     th {
       font-family: var(--mono);
-      font-size: 11.5px;
-      text-transform: uppercase;
+      font-size: 11px;
       letter-spacing: 0.06em;
       color: var(--text-3);
       background: transparent;
@@ -403,8 +413,8 @@
     /* Footer */
     footer {
       border-top: 1px solid var(--rule);
-      padding: 28px 0 40px;
-      font-size: 12.5px;
+      padding: 24px 0 40px;
+      font-size: 12px;
       color: var(--text-3);
     }
     .footer-inner {
@@ -416,7 +426,10 @@
     }
     .footer-links {
       display: flex;
-      gap: 18px;
+      gap: 20px;
+    }
+    .footer-links a {
+      position: relative;
     }
     .footer-links a:hover { color: var(--text); }
 
@@ -424,7 +437,7 @@
       .docs-layout {
         grid-template-columns: 1fr;
         gap: 24px;
-        padding: 32px 0 60px;
+        padding: 32px 0 64px;
       }
       .toc { display: none; }
       .mobile-toc { display: flex; }
@@ -432,6 +445,29 @@
     }
     @media (max-width: 640px) {
       .nav-link.hide-sm { display: none; }
+    }
+    /* Touch: compact controls keep their drawn size, the hit area grows to 44px. */
+    @media (pointer: coarse) {
+      .brand::after, .nav-link::after, .theme-btn::after, .footer-links a::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 44px);
+        height: 44px;
+        transform: translate(-50%, -50%);
+      }
+    }
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      header {
+        background: var(--ink);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
@@ -447,7 +483,7 @@
         <a href="/#devices" class="nav-link hide-sm">Devices</a>
         <a href="/docs" class="nav-link active">Docs</a>
         <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub ↗</a>
-        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle theme" title="Toggle theme">◐</button>
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle theme" title="Toggle theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
       </nav>
     </div>
   </header>
@@ -481,7 +517,7 @@
       </aside>
 
       <article class="docs-content">
-        <div class="mobile-toc" aria-label="Jump to section">
+        <div class="mobile-toc" role="navigation" aria-label="Jump to section">
           <a href="#overview">Architecture</a>
           <a href="#pages">Tabs</a>
           <a href="#sleep-metrics">Sleep</a>
@@ -522,7 +558,7 @@
         <section id="pages" class="doc-section">
           <h2>How to use each tab</h2>
           <p>All time-series pages share a unified lookback window (<code class="inline">30D · 90D · 180D · ALL</code>) so switching between Health, Sleep, and Fitness keeps your exact timeframe in view.</p>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
             <table>
               <thead>
                 <tr><th>Tab</th><th>What it shows</th><th>Best used for</th></tr>
@@ -701,7 +737,7 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
           <p>
             Configure devices in <strong>Settings → Connections</strong>. Helt syncs automatically every 15 minutes in the background and deduplicates overlapping workouts within a <code class="inline">±15 minute</code> window — keeping the richer HR/GPS stream so wearing two devices never double-counts strain.
           </p>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
             <table>
               <thead>
                 <tr><th>Device / Platform</th><th>Connection method</th><th>Data synced</th></tr>
@@ -744,7 +780,7 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
           <p>For mobile clients that do not support custom headers, Helt also accepts <code class="inline">https://your-domain.com/api/mcp?key=YOUR_MCP_API_KEY</code> over HTTPS.</p>
 
           <h3>Available MCP tools</h3>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
             <table>
               <thead>
                 <tr><th>Tool</th><th>Purpose</th></tr>
@@ -774,7 +810,7 @@ cp .env.example .env
 # Set APP_PASSWORD, SESSION_SECRET, and MCP_API_KEY in .env
 docker compose up -d</pre>
 
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
             <table>
               <thead>
                 <tr><th>Variable</th><th>Required</th><th>Description</th></tr>

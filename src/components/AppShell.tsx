@@ -101,13 +101,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh text-[var(--ink-primary)]">
+      <a
+        href="#main-content"
+        className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:px-4"
+      >
+        Skip to content
+      </a>
       <header className="glass-nav sticky top-0 z-50">
         <div className="mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-6 md:h-16">
           <Link
             href="/"
-            className="flex shrink-0 items-center rounded-[5px] py-1 text-[var(--ink-primary)]"
+            className="hit-target relative flex shrink-0 items-center rounded-[5px] py-1 text-[var(--ink-primary)]"
           >
-            <span className="text-[14px] font-medium tracking-[0.08em] uppercase text-[var(--ink-primary)]">
+            <span className="text-[15px] font-medium tracking-[0.08em] uppercase text-[var(--ink-primary)]">
               Helt
             </span>
           </Link>
@@ -115,7 +121,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* Tablet & Desktop top navigation */}
           <nav
             aria-label="Main navigation"
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center gap-0.5 sm:flex lg:gap-1"
           >
             {NAV_ITEMS.map(({ href, label, shortLabel }) => {
               const active =
@@ -127,7 +133,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`btn-tactile shrink-0 rounded-[5px] px-3 py-1.5 text-[13px] lg:px-3.5 lg:text-[13.5px] ${
+                  className={`btn-tactile hit-target relative inline-flex h-9 shrink-0 items-center rounded-[5px] px-2 text-[13px] md:px-3 ${
+                    href === "/settings" ? "max-md:hidden" : ""
+                  } ${
                     active
                       ? "glass-pill-track font-medium text-[var(--ink-primary)]"
                       : "font-normal text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
@@ -140,12 +148,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/settings"
               aria-label="Settings"
               title="Settings"
-              className="btn-tactile inline-flex h-9 w-9 items-center justify-center rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] md:hidden"
+              className="btn-tactile btn-icon btn-secondary md:hidden"
             >
               <SlidersHorizontal className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
             </Link>
@@ -155,8 +163,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => void triggerSync(true)}
               disabled={syncing}
               aria-label={syncing ? "Syncing latest data" : "Sync latest data"}
-              title={syncing ? "Syncing..." : "Sync latest data"}
-              className="btn-tactile inline-flex h-9 w-9 items-center justify-center rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)] disabled:opacity-60"
+              aria-busy={syncing}
+              title={syncing ? "Syncing…" : "Sync latest data"}
+              className="btn-tactile btn-icon btn-secondary"
             >
               <RefreshCw
                 className={`h-4 w-4 ${syncing ? "animate-spin text-[var(--ink-primary)]" : ""}`}
@@ -178,7 +187,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   ? "Switch to light mode"
                   : "Switch to dark mode"
               }
-              className="btn-tactile inline-flex h-9 w-9 items-center justify-center rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)]"
+              className="btn-tactile btn-icon btn-secondary"
             >
               <Sun className="hidden h-4 w-4 dark:block" strokeWidth={1.6} aria-hidden="true" />
               <Moon className="block h-4 w-4 dark:hidden" strokeWidth={1.6} aria-hidden="true" />
@@ -189,7 +198,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={handleLogout}
               aria-label="Lock dashboard"
               title="Lock dashboard"
-              className="btn-tactile inline-flex h-9 w-9 items-center justify-center rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-primary)]"
+              className="btn-tactile btn-icon btn-secondary"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
             </button>
@@ -197,16 +206,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1380px] px-4 py-5 pb-24 sm:px-6 sm:py-7 md:pb-10">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1380px] px-4 outline-none pt-5 pb-28 sm:px-6 sm:pt-6 sm:pb-10">
         {children}
       </main>
 
       {/* Mobile native bottom tab bar */}
       <nav
         aria-label="Mobile navigation"
-        className="glass-bottom-nav fixed inset-x-0 bottom-0 z-50 md:hidden"
+        className="glass-bottom-nav fixed inset-x-0 bottom-0 z-50 sm:hidden"
       >
-        <div className="grid grid-cols-6 px-0.5 pt-1.5 pb-1">
+        <div className="grid grid-cols-6 px-1 py-1">
           {MOBILE_NAV_ITEMS.map(({ href, shortLabel, icon: Icon }) => {
             const active =
               href === "/"
@@ -217,7 +226,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`btn-tactile flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-[5px] px-1 py-1 text-[11px] font-medium ${
+                className={`btn-tactile flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-[5px] px-1 text-[11px] font-medium ${
                   active
                     ? "text-[var(--ink-primary)]"
                     : "text-[var(--ink-muted)]"

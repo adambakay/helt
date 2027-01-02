@@ -11,7 +11,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { CHART_TOOLTIP_STYLE } from "@/components/chart-theme";
 import { SlidersHorizontal } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import {
   computeHealthAge,
   type HealthAgeMetricDetail,
@@ -41,7 +44,7 @@ function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
 
   const deltaColor =
     metric.status === "younger"
-      ? "#43d98d"
+      ? "var(--data-positive)"
       : metric.status === "older"
         ? "var(--accent-mustard)"
         : "var(--ink-secondary)";
@@ -49,24 +52,24 @@ function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
 
   const segmentColor = (idx: number) => {
     const pos = metric.inverted ? segments - 1 - idx : idx;
-    if (pos <= 3) return "#d9923b"; // amber/orange zone
-    if (pos === 4) return "#7c8594"; // neutral middle
-    return "#38c97d"; // green optimal zone
+    if (pos <= 3) return "var(--accent-mustard)"; // amber/orange zone
+    if (pos === 4) return "var(--chart-neutral)"; // neutral middle
+    return "var(--data-positive)"; // green optimal zone
   };
 
   return (
-    <div className="glass-card rounded-[7px] px-3.5 py-3 sm:px-4 sm:py-3.5">
+    <div className="glass-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="truncate text-[11px] font-medium tracking-[0.06em] uppercase text-[var(--ink-secondary)]">
-            {metric.label}
-          </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2.5 text-[11.5px] tabular-nums">
+          <h3 className="card-label">{metric.label}</h3>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 text-[12px] tabular-nums">
             <span className="font-medium text-[var(--ink-primary)]">
-              ▼ {metric.avg6mLabel}
+              <span aria-hidden="true">▼</span>
+              <span className="sr-only">6-month average</span> {metric.avg6mLabel}
             </span>
             <span className="text-[var(--ink-muted)]">
-              ▲ {metric.avg30dLabel}
+              <span aria-hidden="true">▲</span>
+              <span className="sr-only">30-day average</span> {metric.avg30dLabel}
             </span>
           </div>
         </div>
@@ -76,12 +79,12 @@ function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
             {sign}
             {metric.deltaYears.toFixed(1)}
           </div>
-          <div className="mt-0.5 text-[9.5px] text-[var(--ink-muted)]">yrs</div>
+          <div className="meta mt-1">yrs</div>
         </div>
       </div>
 
       {/* Segmented bar with 6-month (top ▼) & 30-day (bottom ▲) pointers */}
-      <div className="relative mt-2.5 mb-1 pt-2.5 pb-2.5">
+      <div className="relative mt-3 mb-1 py-2.5">
         {pct6m !== null && (
           <div
             className="absolute top-0 -translate-x-1/2"
@@ -122,7 +125,7 @@ function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
         )}
       </div>
 
-      <div className="flex items-center justify-between text-[9.5px] tabular-nums text-[var(--ink-muted)]">
+      <div className="meta flex items-center justify-between tabular-nums">
         <span>{metric.minLabel}</span>
         <span>{metric.maxLabel}</span>
       </div>
@@ -180,7 +183,7 @@ export function HealthAgeView({
 
   const isYounger = summary.deltaYears <= -0.1;
   const isOlder = summary.deltaYears >= 0.1;
-  const accent = isYounger ? "#43d98d" : isOlder ? "var(--accent-mustard)" : "#3dd6c8";
+  const accent = isYounger ? "var(--data-positive)" : isOlder ? "var(--accent-mustard)" : "var(--data-sleep)";
 
   // Pace of Aging tick gauge (-1.0x to 3.0x -> 41 ticks)
   const totalTicks = 41;
@@ -200,77 +203,65 @@ export function HealthAgeView({
   }, [summary.weeklyHistory]);
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-baseline gap-3">
-          <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
-            Ageing
-          </h1>
-          <span className="text-[12px] tabular-nums text-[var(--ink-muted)]">
+    <div className="space-y-4">
+      <PageHeader
+        title="Ageing"
+        meta={
+          <span className="meta tabular-nums">
             Updated weekly · {formatMonthLabel(summary.updatedDate)}
           </span>
-        </div>
-
+        }
+      >
         <button
           type="button"
           onClick={() => setEditing((v) => !v)}
-          className="btn-tactile inline-flex items-center gap-2 rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] px-3.5 py-1.5 text-[12px] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+          aria-expanded={editing}
+          className="btn-tactile btn btn-secondary"
         >
-          <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.7} />
-          <span>
+          <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
+          <span className="tabular-nums">
             {profile.chronologicalAge.toFixed(1)} yrs ·{" "}
-            {profile.sex === "not_specified" ? "Not specified" : profile.sex}
+            {profile.sex === "male" ? "Male" : profile.sex === "female" ? "Female" : "Sex not set"}
           </span>
         </button>
-      </header>
+      </PageHeader>
 
       {editing && (
-        <div className="glass-card flex flex-wrap items-end gap-4 rounded-[7px] p-5">
-          <label className="block text-[12px] text-[var(--ink-secondary)]">
+        <div className="glass-card flex flex-wrap items-end gap-4 p-4 sm:p-5">
+          <label className="field-label">
             Birth date
             <input
               type="date"
               value={birthDateDraft}
               max={new Date().toISOString().slice(0, 10)}
               onChange={(e) => setBirthDateDraft(e.target.value)}
-              className="mt-1.5 rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3 py-2 text-[14px] tabular-nums text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+              className="field mt-2 tabular-nums"
             />
           </label>
-          <div className="flex gap-1.5">
-            {(
-              [
-                { id: "male", label: "Male" },
-                { id: "female", label: "Female" },
-                { id: "not_specified", label: "Not specified" },
-              ] as const
-            ).map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setSexDraft(s.id)}
-                className={`btn-tactile rounded-full border px-4 py-2 text-[12px] ${
-                  sexDraft === s.id
-                    ? "border-[var(--border-strong)] bg-[var(--cta-bg)] font-medium text-[var(--cta-text)]"
-                    : "border-[var(--border-line)] bg-[var(--bg-cream)] text-[var(--ink-secondary)]"
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label="Sex"
+            options={[
+              { key: "male", label: "Male" },
+              { key: "female", label: "Female" },
+              { key: "not_specified", label: "Not specified" },
+            ]}
+            value={sexDraft}
+            onChange={setSexDraft}
+          />
           <div className="ml-auto flex gap-2">
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="btn-tactile rounded-full px-3.5 py-2 text-[12px] text-[var(--ink-secondary)]"
+              className="btn-tactile btn btn-ghost"
             >
               Cancel
             </button>
             <button
               type="button"
               disabled={saving}
+              aria-busy={saving}
               onClick={() => void saveProfile()}
-              className="btn-tactile rounded-full bg-[var(--cta-bg)] px-5 py-2 text-[12px] font-medium text-[var(--cta-text)] disabled:opacity-50"
+              className="btn-tactile btn btn-primary"
             >
               {saving ? "Saving…" : "Save"}
             </button>
@@ -280,7 +271,7 @@ export function HealthAgeView({
 
       {/* Hero Health Age Orb + Pace of Aging Gauge */}
       <section
-        className="glass-card rounded-[7px] px-6 py-8"
+        className="glass-card p-4 sm:p-5 sm:py-8"
         style={{
           backgroundImage: `radial-gradient(320px 180px at 50% 35%, color-mix(in oklab, ${accent} 18%, transparent), transparent 72%), var(--glass-card-bg)`,
         }}
@@ -288,12 +279,12 @@ export function HealthAgeView({
         <div className="grid grid-cols-1 items-center gap-6 sm:grid-cols-3">
           <div className="text-center sm:text-left">
             <div
-              className="text-[28px] font-light tabular-nums tracking-[-0.02em]"
+              className="kpi tabular-nums"
               style={{ color: accent }}
             >
               {Math.abs(summary.deltaYears).toFixed(1)}
             </div>
-            <div className="mt-1 text-[11px] font-medium tracking-[0.08em] uppercase text-[var(--ink-secondary)]">
+            <div className="card-label mt-2">
               {isYounger
                 ? "Years younger"
                 : isOlder
@@ -304,35 +295,35 @@ export function HealthAgeView({
 
           <div className="flex justify-center">
             <div
-              className="flex h-36 w-36 flex-col items-center justify-center rounded-full border-2 shadow-lg"
+              className="flex h-36 w-36 flex-col items-center justify-center rounded-full border-2"
               style={{
                 borderColor: `color-mix(in oklab, ${accent} 65%, transparent)`,
                 background: `radial-gradient(circle at 50% 42%, color-mix(in oklab, ${accent} 24%, var(--bg-surface)), var(--bg-canvas) 78%)`,
                 boxShadow: `0 0 42px -10px color-mix(in oklab, ${accent} 45%, transparent)`,
               }}
             >
-              <span className="text-[36px] font-light leading-none tabular-nums tracking-[-0.03em] text-[var(--ink-primary)]">
+              <span className="kpi tabular-nums">
                 {summary.healthAge.toFixed(1)}
               </span>
-              <span className="mt-1.5 text-[11px] font-medium tracking-[0.1em] uppercase text-[var(--ink-secondary)]">
+              <span className="card-label mt-2">
                 Health Age
               </span>
             </div>
           </div>
 
           <div className="text-center sm:text-right">
-            <div className="text-[28px] font-light tabular-nums tracking-[-0.02em] text-[var(--ink-primary)]">
+            <div className="kpi tabular-nums">
               {summary.paceOfAging.toFixed(1)}×
             </div>
-            <div className="mt-1 text-[11px] font-medium tracking-[0.08em] uppercase text-[var(--ink-secondary)]">
+            <div className="card-label mt-2">
               Pace of aging
             </div>
           </div>
         </div>
 
         {/* Pace of Aging horizontal tick gauge (-1.0x -> 1.0x -> 3.0x) */}
-        <div className="mx-auto mt-7 max-w-[560px]">
-          <div className="flex items-end justify-between gap-[3px]">
+        <div className="mx-auto mt-8 max-w-[560px]">
+          <div className="flex items-end justify-between">
             {Array.from({ length: totalTicks }).map((_, i) => {
               const dist = Math.abs(i - activeTickIdx);
               const isPointer = dist === 0;
@@ -340,7 +331,7 @@ export function HealthAgeView({
               return (
                 <span
                   key={i}
-                  className="block w-[2px] rounded-full transition-all"
+                  className="block w-0.5 rounded-full"
                   style={{
                     height: isPointer ? 22 : isNear ? 16 : 12,
                     backgroundColor: isPointer
@@ -355,7 +346,7 @@ export function HealthAgeView({
             })}
           </div>
           <div className="mt-2 flex items-center justify-between text-[11px] tabular-nums text-[var(--ink-muted)]">
-            <span>-1.0×</span>
+            <span>−1.0×</span>
             <span>1.0×</span>
             <span>3.0×</span>
           </div>
@@ -363,25 +354,25 @@ export function HealthAgeView({
       </section>
 
       {/* Trend View: Health Age Trend + Pace of Aging Trend */}
-      <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <div className="glass-card rounded-[7px] p-5 sm:p-6">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="glass-card p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
+            <h2 className="card-title">
               Health Age trend
             </h2>
-            <div className="flex items-center gap-4 text-[11px] text-[var(--ink-secondary)]">
-              <span className="inline-flex items-center gap-1.5">
+            <div className="legend">
+              <span>
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: accent }} />
                 Health Age
               </span>
-              <span className="inline-flex items-center gap-1.5">
+              <span>
                 <span className="h-2 w-2 rounded-full bg-[var(--ink-primary)]" />
                 Chronological
               </span>
             </div>
           </div>
 
-          <div className="mt-4 h-[220px] w-full">
+          <div className="mt-4 h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={summary.weeklyHistory}
@@ -408,12 +399,7 @@ export function HealthAgeView({
                   tickLine={false}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--bg-surface)",
-                    border: "1px solid var(--border-strong)",
-                    borderRadius: 12,
-                    fontSize: 12,
-                  }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
                   labelFormatter={(l) => `Week of ${formatMonthLabel(String(l))}`}
                 />
                 <Line
@@ -439,9 +425,9 @@ export function HealthAgeView({
           </div>
         </div>
 
-        <div className="glass-card rounded-[7px] p-5 sm:p-6">
+        <div className="glass-card p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
+            <h2 className="card-title">
               Pace of aging trend
             </h2>
             <span className="text-[11px] tabular-nums text-[var(--ink-muted)]">
@@ -449,7 +435,7 @@ export function HealthAgeView({
             </span>
           </div>
 
-          <div className="mt-4 h-[220px] w-full">
+          <div className="mt-4 h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={summary.weeklyHistory}
@@ -479,12 +465,7 @@ export function HealthAgeView({
                 />
                 <ReferenceLine y={1} stroke="var(--ink-primary)" strokeOpacity={0.55} />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--bg-surface)",
-                    border: "1px solid var(--border-strong)",
-                    borderRadius: 12,
-                    fontSize: 12,
-                  }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
                   formatter={(v: number) => [`${v.toFixed(1)}×`, "Pace of aging"]}
                   labelFormatter={(l) => `Week of ${formatMonthLabel(String(l))}`}
                 />
@@ -492,7 +473,7 @@ export function HealthAgeView({
                   type="monotone"
                   dataKey="paceOfAging"
                   name="Pace of aging"
-                  stroke="#7c96d6"
+                  stroke="var(--chart-1)"
                   strokeWidth={2.2}
                   dot={false}
                   isAnimationActive={false}
@@ -504,21 +485,19 @@ export function HealthAgeView({
       </section>
 
       {/* Legend for 6-month vs 30-day pointers */}
-      <div className="flex flex-wrap items-center justify-end gap-5 text-[12px] text-[var(--ink-secondary)]">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="text-[var(--ink-primary)]">▼</span> 6-Month avg (Health Age)
+      <div className="legend sm:justify-end">
+        <span>
+          <span aria-hidden="true" className="text-[var(--ink-primary)]">▼</span> 6-Month avg (Health Age)
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="text-[var(--ink-muted)]">▲</span> 30-Day avg (Pace of Aging)
+        <span>
+          <span aria-hidden="true" className="text-[var(--ink-muted)]">▲</span> 30-Day avg (Pace of Aging)
         </span>
       </div>
 
       {/* Pillar 1: Sleep */}
-      <section className="space-y-2.5">
-        <h2 className="text-[15px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-          Sleep
-        </h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <section className="space-y-3">
+        <h2 className="section-title">Sleep</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {sleepMetrics.map((m) => (
             <SegmentedMetricCard key={m.key} metric={m} />
           ))}
@@ -526,11 +505,9 @@ export function HealthAgeView({
       </section>
 
       {/* Pillar 2: Strain */}
-      <section className="space-y-2.5">
-        <h2 className="text-[15px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-          Strain
-        </h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="space-y-3">
+        <h2 className="section-title">Strain</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {strainMetrics.map((m) => (
             <SegmentedMetricCard key={m.key} metric={m} />
           ))}
@@ -538,11 +515,9 @@ export function HealthAgeView({
       </section>
 
       {/* Pillar 3: Fitness */}
-      <section className="space-y-2.5">
-        <h2 className="text-[15px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-          Fitness
-        </h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <section className="space-y-3">
+        <h2 className="section-title">Fitness</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {fitnessMetrics.map((m) => (
             <SegmentedMetricCard key={m.key} metric={m} />
           ))}

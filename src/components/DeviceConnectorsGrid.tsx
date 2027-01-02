@@ -9,6 +9,7 @@ import {
   Unplug,
   Watch,
 } from "lucide-react";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import {
   DEVICE_CONNECTORS,
   type DirectWearableProvider,
@@ -157,29 +158,19 @@ export function DeviceConnectorsGrid({
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           <Watch className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.6} aria-hidden="true" />
-          <h2 className="text-[17px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+          <h2 className="section-title">
             Wearables &amp; device connectors
           </h2>
         </div>
 
-        <div className="glass-pill-track inline-flex flex-wrap items-center gap-0.5 rounded-[5px] p-0.5">
-          {FILTER_TABS.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setFilter(t.key)}
-              className={`btn-tactile rounded-[4px] px-2.5 py-1 text-[11px] font-medium ${
-                filter === t.key
-                  ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
-                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Device category"
+          options={FILTER_TABS}
+          value={filter}
+          onChange={setFilter}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -192,12 +183,12 @@ export function DeviceConnectorsGrid({
           return (
             <div
               key={c.id}
-              className="glass-card glass-card-interactive flex flex-col justify-between rounded-[7px] p-5"
+              className="glass-card flex flex-col justify-between p-4 sm:p-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="text-[15px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+                    <h3 className="card-title">
                       {c.name}
                     </h3>
                     <div className="mt-0.5 text-[12px] text-[var(--ink-muted)]">
@@ -205,13 +196,7 @@ export function DeviceConnectorsGrid({
                     </div>
                   </div>
                   <span
-                    className={`shrink-0 rounded-[4px] px-2 py-0.5 text-[11px] font-medium ${
-                      connected
-                        ? "bg-[var(--accent-olive-soft)] text-[var(--accent-olive)]"
-                        : c.authKind === "bridge"
-                          ? "border border-[var(--border-line)] bg-[var(--bg-cream)] text-[var(--ink-secondary)]"
-                          : "border border-[var(--border-line)] bg-[var(--bg-cream)] text-[var(--ink-muted)]"
-                    }`}
+                    className={`badge ${connected ? "badge-positive" : ""}`}
                   >
                     {connected
                       ? "Connected"
@@ -222,11 +207,11 @@ export function DeviceConnectorsGrid({
                 </div>
 
                 {/* Data badges */}
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex flex-wrap gap-2">
                   {c.dataTypes.map((dt) => (
                     <span
                       key={dt}
-                      className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[11px] text-[var(--ink-secondary)]"
+                      className="badge"
                     >
                       {dt}
                     </span>
@@ -241,22 +226,24 @@ export function DeviceConnectorsGrid({
                         <input
                           type="email"
                           placeholder="Account email"
+                          aria-label={`${c.name} account email`}
                           value={emailInputs[c.id] ?? ""}
                           onChange={(e) =>
                             setEmailInputs((p) => ({ ...p, [c.id]: e.target.value }))
                           }
-                          className="w-full rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3 py-1.5 text-[12px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--border-strong)]"
+                          className="field"
                         />
                       )}
                       <div className="flex gap-2">
                         <input
                           type="password"
                           placeholder={c.tokenPlaceholder ?? "API token"}
+                          aria-label={`${c.name} API token`}
                           value={tokenInputs[c.id] ?? ""}
                           onChange={(e) =>
                             setTokenInputs((p) => ({ ...p, [c.id]: e.target.value }))
                           }
-                          className="min-w-0 flex-1 rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3 py-1.5 text-[12px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--border-strong)]"
+                          className="field flex-1"
                         />
                         <button
                           type="button"
@@ -264,9 +251,10 @@ export function DeviceConnectorsGrid({
                             void handleSaveToken(c.id as "oura" | "ultrahuman")
                           }
                           disabled={busy === `save-${c.id}`}
-                          className="btn-tactile rounded-[5px] bg-[var(--cta-bg)] px-3 py-1.5 text-[12px] font-medium text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)] disabled:opacity-50"
+                          aria-busy={busy === `save-${c.id}`}
+                          className="btn-tactile btn btn-primary"
                         >
-                          {busy === `save-${c.id}` ? "Saving..." : "Connect"}
+                          {busy === `save-${c.id}` ? "Saving…" : "Connect"}
                         </button>
                       </div>
                     </div>
@@ -277,7 +265,7 @@ export function DeviceConnectorsGrid({
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     <a
                       href={`/api/integrations/${c.id}/connect`}
-                      className="btn-tactile inline-flex h-8 items-center gap-1.5 rounded-[5px] bg-[var(--cta-bg)] px-3 text-[12px] font-medium text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)]"
+                      className="btn-tactile btn btn-primary btn-sm"
                     >
                       {connected ? "Reconnect" : `Connect ${c.name}`}
                       <ExternalLink className="h-3 w-3" strokeWidth={1.7} aria-hidden="true" />
@@ -288,7 +276,8 @@ export function DeviceConnectorsGrid({
                           type="button"
                           onClick={() => void handleSync(c.id as DirectWearableProvider)}
                           disabled={busy === `sync-${c.id}`}
-                          className="btn-tactile inline-flex h-8 items-center gap-1.5 rounded-[5px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-[12px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
+                          aria-busy={busy === `sync-${c.id}`}
+                          className="btn-tactile btn btn-secondary btn-sm"
                         >
                           <RefreshCw
                             className={`h-3 w-3 ${busy === `sync-${c.id}` ? "animate-spin" : ""}`}
@@ -300,8 +289,10 @@ export function DeviceConnectorsGrid({
                           type="button"
                           onClick={() => void handleDisconnect(c.id as DirectWearableProvider)}
                           disabled={busy === `disconnect-${c.id}`}
+                          aria-busy={busy === `disconnect-${c.id}`}
                           title={`Disconnect ${c.name}`}
-                          className="btn-tactile inline-flex h-8 w-8 items-center justify-center rounded-[5px] border border-[var(--border-line)] text-[var(--ink-muted)] hover:border-[var(--accent-danger)] hover:text-[var(--accent-danger)]"
+                        aria-label={`Disconnect ${c.name}`}
+                          className="btn-tactile btn-icon btn-secondary hover:text-[var(--accent-danger)]"
                         >
                           <Unplug className="h-3.5 w-3.5" strokeWidth={1.6} />
                         </button>
@@ -319,7 +310,8 @@ export function DeviceConnectorsGrid({
                         type="button"
                         onClick={() => void handleSync(c.id as DirectWearableProvider)}
                         disabled={busy === `sync-${c.id}`}
-                        className="btn-tactile inline-flex h-8 items-center gap-1.5 rounded-[5px] bg-[var(--cta-bg)] px-3 text-[12px] font-medium text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)] disabled:opacity-50"
+                          aria-busy={busy === `sync-${c.id}`}
+                        className="btn-tactile btn btn-primary btn-sm"
                       >
                         <RefreshCw
                           className={`h-3 w-3 ${busy === `sync-${c.id}` ? "animate-spin" : ""}`}
@@ -330,7 +322,7 @@ export function DeviceConnectorsGrid({
                       <button
                         type="button"
                         onClick={() => setEditingToken((p) => ({ ...p, [c.id]: true }))}
-                        className="btn-tactile inline-flex h-8 items-center rounded-[5px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-[12px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)]"
+                        className="btn-tactile btn btn-secondary btn-sm"
                       >
                         Replace key
                       </button>
@@ -338,8 +330,10 @@ export function DeviceConnectorsGrid({
                         type="button"
                         onClick={() => void handleDisconnect(c.id as DirectWearableProvider)}
                         disabled={busy === `disconnect-${c.id}`}
+                          aria-busy={busy === `disconnect-${c.id}`}
                         title={`Disconnect ${c.name}`}
-                        className="btn-tactile inline-flex h-8 w-8 items-center justify-center rounded-[5px] border border-[var(--border-line)] text-[var(--ink-muted)] hover:border-[var(--accent-danger)] hover:text-[var(--accent-danger)]"
+                        aria-label={`Disconnect ${c.name}`}
+                        className="btn-tactile btn-icon btn-secondary hover:text-[var(--accent-danger)]"
                       >
                         <Unplug className="h-3.5 w-3.5" strokeWidth={1.6} />
                       </button>
@@ -347,7 +341,7 @@ export function DeviceConnectorsGrid({
                   )}
 
                 {conn?.lastSync && (
-                  <div className="mt-2.5 text-[11px] tabular-nums text-[var(--ink-muted)]">
+                  <div className="mt-3 text-[11px] tabular-nums text-[var(--ink-muted)]">
                     Last sync: {conn.lastSync.finishedAt.slice(0, 16).replace("T", " ")} UTC ·{" "}
                     {conn.lastSync.status === "success"
                       ? `${conn.lastSync.recordsSynced} records`
@@ -356,10 +350,10 @@ export function DeviceConnectorsGrid({
                 )}
               </div>
 
-              <div className="mt-4 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+              <div className="mt-4 inset">
                 {c.setupHint}
                 {c.authKind === "oauth" && (
-                  <div className="mt-1.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                  <div className="mt-2 break-all font-mono text-[11px]">
                     Callback: {baseUrl}/api/integrations/{c.id}/callback
                   </div>
                 )}
@@ -370,9 +364,9 @@ export function DeviceConnectorsGrid({
       </div>
 
       {/* Universal GPX / TCX Workout File Importer */}
-      <div className="glass-card flex flex-wrap items-center justify-between gap-4 rounded-[7px] p-5">
+      <div className="glass-card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
         <div>
-          <h3 className="text-[14px] font-medium text-[var(--ink-primary)]">
+          <h3 className="card-title">
             Import workout files (.gpx, .tcx)
           </h3>
           <p className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">
@@ -391,11 +385,12 @@ export function DeviceConnectorsGrid({
           <button
             type="button"
             disabled={busy === "file-import"}
+            aria-busy={busy === "file-import"}
             onClick={() => fileInputRef.current?.click()}
-            className="btn-tactile inline-flex h-9 items-center gap-2 rounded-[5px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-[12px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
+            className="btn-tactile btn btn-secondary"
           >
             <Upload className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
-            {busy === "file-import" ? "Importing..." : "Upload GPX / TCX"}
+            {busy === "file-import" ? "Importing…" : "Upload GPX / TCX"}
           </button>
         </div>
       </div>

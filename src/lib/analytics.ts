@@ -1768,11 +1768,11 @@ export function computeHealthAge(
       avg30d: current.s30.stepsAvg !== null ? Math.round(current.s30.stepsAvg) : null,
       avg6mLabel:
         current.s6.stepsAvg !== null
-          ? `${Math.round(current.s6.stepsAvg).toLocaleString()} steps`
+          ? `${Math.round(current.s6.stepsAvg).toLocaleString("en-US")} steps`
           : "—",
       avg30dLabel:
         current.s30.stepsAvg !== null
-          ? `${Math.round(current.s30.stepsAvg).toLocaleString()} steps`
+          ? `${Math.round(current.s30.stepsAvg).toLocaleString("en-US")} steps`
           : "—",
       deltaYears: current.d6.dSteps,
       status: statusOf(current.d6.dSteps),

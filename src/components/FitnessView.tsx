@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -13,8 +13,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { CHART_TOOLTIP_STYLE } from "@/components/chart-theme";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { MuscleMap } from "@/components/MuscleMap";
+import { PageHeader } from "@/components/PageHeader";
+import { TimeRangeTabs } from "@/components/TimeRangeTabs";
 import { useTimeRange } from "@/components/TimeRangeProvider";
 import {
   aggregateWeeklyWorkouts,
@@ -27,14 +30,7 @@ import {
 } from "@/lib/analytics";
 import { HR_ZONES, hrZoneColor } from "@/lib/hr-zones";
 import { computeMuscleLoadFromWorkouts } from "@/lib/muscle-map";
-import type { DailyVital, TimeRangeKey, Workout } from "@/types/health";
-
-const RANGES: { key: TimeRangeKey; label: string }[] = [
-  { key: "30d", label: "30D" },
-  { key: "90d", label: "90D" },
-  { key: "180d", label: "180D" },
-  { key: "all", label: "ALL" },
-];
+import type { DailyVital, Workout } from "@/types/health";
 
 function formatAxisTick(value: number): string {
   if (!Number.isFinite(value)) return "";
@@ -160,7 +156,7 @@ function WorkoutDetailsDrawer({ w }: { w: Workout }) {
     const isSwim = w.title.toLowerCase().includes("swim");
     metricTiles.push({
       label: "Distance",
-      value: isSwim ? `${Math.round(w.distanceKm * 1000).toLocaleString()} m` : `${w.distanceKm} km`,
+      value: isSwim ? `${Math.round(w.distanceKm * 1000).toLocaleString("en-US")} m` : `${w.distanceKm} km`,
     });
   }
   if (w.avgPaceMinPerKm !== null) {
@@ -208,15 +204,12 @@ function WorkoutDetailsDrawer({ w }: { w: Workout }) {
   ).toISOString();
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {metricTiles.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {metricTiles.map((tile) => (
-            <div
-              key={tile.label}
-              className="rounded-[5px] bg-[var(--bg-surface)] px-4 py-3"
-            >
-              <div className="text-[11px] text-[var(--ink-muted)]">{tile.label}</div>
+            <div key={tile.label}>
+              <div className="meta">{tile.label}</div>
               <div className="mt-1 text-[16px] font-medium tabular-nums text-[var(--ink-primary)]">
                 {tile.value}
               </div>
@@ -226,9 +219,9 @@ function WorkoutDetailsDrawer({ w }: { w: Workout }) {
       )}
 
       {(hrSeries.length > 0 || w.hrZones) && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-4 border-t border-[var(--border-subtle)] pt-4 first:border-t-0 first:pt-0 lg:grid-cols-2">
           {hrSeries.length > 0 && (
-            <div className="rounded-[5px] bg-[var(--bg-surface)] p-4">
+            <div className="min-w-0">
               <div className="mb-3 flex items-baseline justify-between">
                 <span className="text-[13px] font-medium text-[var(--ink-primary)]">
                   Heart rate
@@ -238,14 +231,14 @@ function WorkoutDetailsDrawer({ w }: { w: Workout }) {
                   {w.maxHrBpm ? ` · ${w.maxHrBpm} max` : ""} bpm
                 </span>
               </div>
-              <div className="flex h-[92px] items-end gap-[2px] border-b border-[var(--border-subtle)] pb-1">
+              <div className="flex h-24 items-end gap-0.5 border-b border-[var(--border-subtle)] pb-1">
                 {hrSeries.map((pt, idx) => {
                   const pct = Math.max(12, Math.round(((pt.bpm - minHr) / hrSpan) * 100));
                   return (
                     <div
                       key={idx}
                       title={`${pt.min}m · ${pt.bpm} bpm`}
-                      className="flex-1 rounded-t-full transition-opacity hover:opacity-80"
+                      className="flex-1 rounded-t-[2px]"
                       style={{
                         height: `${pct}%`,
                         backgroundColor: hrZoneColor(pt.bpm),
@@ -254,7 +247,7 @@ function WorkoutDetailsDrawer({ w }: { w: Workout }) {
                   );
                 })}
               </div>
-              <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[var(--ink-muted)]">
+              <div className="mt-2 flex justify-between text-[11px] tabular-nums text-[var(--ink-muted)]">
                 <span>{formatClockTime(w.startedAt)}</span>
                 <span>{formatClockTime(midIso)}</span>
                 <span>{formatClockTime(w.endedAt)}</span>
@@ -263,20 +256,19 @@ function WorkoutDetailsDrawer({ w }: { w: Workout }) {
           )}
 
           {w.hrZones && (
-            <div className="rounded-[5px] bg-[var(--bg-surface)] p-4">
+            <div className="min-w-0">
               <div className="mb-3 text-[13px] font-medium text-[var(--ink-primary)]">
                 Heart rate zones
               </div>
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {HR_ZONES.map((z) => {
                   const mins = w.hrZones![z.key];
                   const pct = Math.round((mins / totalZoneMin) * 100);
                   return (
                     <div key={z.key} className="flex items-center gap-3 text-[12px] tabular-nums">
                       <span className="w-14 shrink-0 text-[var(--ink-secondary)]">{z.label}</span>
-                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-canvas)]">
+                      <div className="meter min-w-0 flex-1">
                         <div
-                          className="h-full rounded-full"
                           style={{
                             width: `${mins > 0 ? Math.max(4, pct) : 0}%`,
                             backgroundColor: z.color,
@@ -299,19 +291,19 @@ function WorkoutDetailsDrawer({ w }: { w: Workout }) {
       )}
 
       {splits.length > 0 && (
-        <div className="rounded-[5px] bg-[var(--bg-surface)] p-4">
-          <div className="mb-2.5 text-[13px] font-medium text-[var(--ink-primary)]">
+        <div className="border-t border-[var(--border-subtle)] pt-4 first:border-t-0 first:pt-0">
+          <div className="mb-3 text-[13px] font-medium text-[var(--ink-primary)]">
             Splits
           </div>
           <div className="divide-y divide-[var(--border-subtle)] text-[12px] tabular-nums">
-            <div className="grid grid-cols-4 pb-1.5 text-[11px] text-[var(--ink-muted)]">
+            <div className="grid grid-cols-4 pb-2 text-[11px] text-[var(--ink-muted)]">
               <span>Km</span>
               <span>Time</span>
               <span>Pace</span>
               <span className="text-right">Avg HR</span>
             </div>
             {splits.map((s) => (
-              <div key={s.index} className="grid grid-cols-4 py-1.5 text-[var(--ink-secondary)]">
+              <div key={s.index} className="grid grid-cols-4 py-2 text-[var(--ink-secondary)]">
                 <span className="text-[var(--ink-muted)]">{s.index}</span>
                 <span>{formatDurationSec(s.durationSec)}</span>
                 <span className="text-[var(--ink-primary)]">
@@ -336,7 +328,7 @@ export function FitnessView({
   initialWorkouts: Workout[];
   initialVitals: DailyVital[];
 }) {
-  const { range, setRange } = useTimeRange();
+  const { range } = useTimeRange();
   const workouts = useMemo(
     () => filterByRange(initialWorkouts, range),
     [initialWorkouts, range],
@@ -348,6 +340,10 @@ export function FitnessView({
   const [typeFilter, setTypeFilter] = useState<WorkoutTypeFilter>("strength");
   const [page, setPage] = useState<number>(1);
   const PAGE_SIZE = 10;
+
+  useEffect(() => {
+    setPage(1);
+  }, [range]);
 
   const filteredWorkouts = useMemo(
     () =>
@@ -444,111 +440,82 @@ export function FitnessView({
   }, [weeklySummary]);
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
-          Fitness
-        </h1>
-
-        <div
-          role="group"
-          aria-label="Time range"
-          className="glass-pill-track inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1"
-        >
-          {RANGES.map((r) => {
-            const active = range === r.key;
-            return (
-              <button
-                key={r.key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setRange(r.key)}
-                className={`btn-tactile rounded-full px-3.5 py-1.5 text-[12px] font-medium ${
-                  active
-                    ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
-                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                }`}
-              >
-                {r.label}
-              </button>
-            );
-          })}
-        </div>
-      </header>
+    <div className="space-y-4">
+      <PageHeader title="Fitness">
+        <TimeRangeTabs />
+      </PageHeader>
 
       {/* 4 Fitness KPI Cards */}
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
-          <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
+      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="glass-card p-4 sm:p-5">
+          <div className="card-label">
             VO2 max
           </div>
-          <div className="mt-2.5 flex items-baseline gap-1.5 tabular-nums sm:mt-3.5">
-            <span className="text-[26px] font-light leading-none tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[34px]">
+          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+            <span className="kpi">
               {latestVo2 ?? "—"}
             </span>
-            <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">ml/kg/min</span>
+            <span className="kpi-unit">ml/kg/min</span>
           </div>
         </div>
 
-        <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
-          <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
+        <div className="glass-card p-4 sm:p-5">
+          <div className="card-label">
             Cardio (30d)
           </div>
-          <div className="mt-2.5 flex items-baseline gap-1.5 tabular-nums sm:mt-3.5">
-            <span className="text-[26px] font-light leading-none tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[34px]">
+          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+            <span className="kpi">
               {cardioStats.distanceKm30d}
             </span>
-            <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">km</span>
+            <span className="kpi-unit">km</span>
           </div>
         </div>
 
-        <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
-          <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
+        <div className="glass-card p-4 sm:p-5">
+          <div className="card-label">
             Weekly HR zones
           </div>
-          <div className="mt-2.5 flex items-baseline gap-1.5 tabular-nums sm:mt-3.5">
-            <span className="text-[26px] font-light leading-none tracking-[-0.025em] text-[var(--accent-olive)] sm:text-[34px]">
+          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+            <span className="kpi text-[var(--accent-olive)]">
               {cardioStats.zone2MinPerWeek}
             </span>
-            <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">min Z2</span>
+            <span className="kpi-unit">min Z2</span>
           </div>
         </div>
 
-        <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
-          <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
+        <div className="glass-card p-4 sm:p-5">
+          <div className="card-label">
             Strength (4w avg)
           </div>
-          <div className="mt-2.5 flex items-baseline gap-1.5 tabular-nums sm:mt-3.5">
-            <span className="text-[26px] font-light leading-none tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[34px]">
-              {hevyAvgWeeklyKg.toLocaleString()}
+          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+            <span className="kpi">
+              {hevyAvgWeeklyKg.toLocaleString("en-US")}
             </span>
-            <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">kg/wk</span>
+            <span className="kpi-unit">kg/wk</span>
           </div>
         </div>
       </section>
 
       {/* Training Balance: EWMA Workload Ratio + Seiler Polarized Intensity Split */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="glass-card rounded-[7px] p-4 sm:p-6">
+        <div className="glass-card p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[13px] font-medium text-[var(--ink-secondary)]">
-              Workload ratio (7d vs. 28d)
-            </span>
+            <h2 className="card-label">Workload ratio (7d vs. 28d)</h2>
             <span
-              className={`rounded-[4px] px-2 py-0.5 text-[11px] font-medium ${
+              className={`badge ${
                 trainingBalance.acwr.zone === "sweet_spot"
-                  ? "bg-[var(--accent-olive-soft)] text-[var(--accent-olive)]"
+                  ? "badge-positive"
                   : trainingBalance.acwr.zone === "spike"
-                    ? "bg-[var(--accent-danger-soft)] text-[var(--accent-danger)]"
-                    : "border border-[var(--border-line)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]"
+                    ? "badge-danger"
+                    : ""
               }`}
             >
               {trainingBalance.acwr.label}
             </span>
           </div>
           <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 tabular-nums">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-[28px] font-light leading-none text-[var(--ink-primary)]">
+            <div className="flex items-baseline gap-2">
+              <span className="kpi">
                 {trainingBalance.acwr.ratio !== null
                   ? `${trainingBalance.acwr.ratio.toFixed(2)}×`
                   : "—"}
@@ -559,14 +526,14 @@ export function FitnessView({
               7d {trainingBalance.acwr.acuteLoad} · 28d {trainingBalance.acwr.chronicLoad}
             </span>
           </div>
-          <div className="relative mt-3.5 h-2 w-full overflow-hidden rounded-[2px] bg-[var(--bg-elevated)]">
+          <div className="meter relative mt-4">
             <div
               className="absolute inset-y-0 bg-[var(--accent-olive-soft)]"
               style={{ left: "40%", width: "25%" }}
             />
             {trainingBalance.acwr.ratio !== null && (
               <div
-                className="absolute inset-y-0 w-1 rounded-[1px]"
+                className="absolute inset-y-0 w-1"
                 style={{
                   left: `${Math.min(98, Math.max(2, (trainingBalance.acwr.ratio / 2.0) * 100))}%`,
                   backgroundColor:
@@ -581,18 +548,16 @@ export function FitnessView({
           </div>
         </div>
 
-        <div className="glass-card rounded-[7px] p-4 sm:p-6">
+        <div className="glass-card p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[13px] font-medium text-[var(--ink-secondary)]">
-              Cardio intensity balance (30d)
-            </span>
+            <h2 className="card-label">Cardio intensity balance (30d)</h2>
             <span
-              className={`rounded-[4px] px-2 py-0.5 text-[11px] font-medium ${
+              className={`badge ${
                 trainingBalance.polarization.style === "polarized"
-                  ? "bg-[var(--accent-olive-soft)] text-[var(--accent-olive)]"
+                  ? "badge-positive"
                   : trainingBalance.polarization.style === "threshold_heavy"
-                    ? "bg-[var(--accent-danger-soft)] text-[var(--accent-mustard)]"
-                    : "border border-[var(--border-line)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)]"
+                    ? "badge-warning"
+                    : ""
               }`}
             >
               {trainingBalance.polarization.label}
@@ -609,7 +574,7 @@ export function FitnessView({
               Hard Z4–5 <strong>{trainingBalance.polarization.hardPct}%</strong>
             </span>
           </div>
-          <div className="mt-3.5 flex h-2 w-full overflow-hidden rounded-[2px] bg-[var(--bg-elevated)]">
+          <div className="meter mt-4 flex gap-px [&>*]:rounded-none">
             {trainingBalance.polarization.totalZoneMin > 0 && (
               <>
                 <div
@@ -637,22 +602,22 @@ export function FitnessView({
       </section>
 
       {/* Training Load vs Recovery Overlay */}
-      <section className="glass-card glass-card-interactive rounded-[7px] p-6">
+      <section className="glass-card p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-[16px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+          <h2 className="card-title">
             Training load vs. HRV
           </h2>
-          <div className="flex items-center gap-4 text-[11px] text-[var(--ink-muted)]">
-            <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--chart-light-sleep)]" /> Weekly training min
+          <div className="legend">
+            <span>
+              <span className="h-2 w-2 rounded-full bg-[var(--chart-neutral)]" /> Weekly training min
             </span>
-            <span className="flex items-center gap-1.5">
+            <span>
               <span className="h-[2px] w-3.5 rounded-full bg-[var(--accent-olive)]" /> Weekly avg HRV (ms)
             </span>
           </div>
         </div>
 
-        <div className="h-[250px] w-full">
+        <div className="h-[240px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={loadVsRecovery}
@@ -683,13 +648,7 @@ export function FitnessView({
                 width={44}
               />
               <Tooltip
-                contentStyle={{
-                  backgroundColor: "var(--bg-cream)",
-                  borderColor: "var(--border-strong)",
-                  borderRadius: "12px",
-                  fontSize: "12px",
-                  color: "var(--ink-primary)",
-                }}
+                contentStyle={CHART_TOOLTIP_STYLE}
                 formatter={(v: unknown, name: string) => {
                   if (name === "trainingMinutes") return [`${v} min`, "Training"];
                   if (name === "avgHrvMs") return [`${v} ms`, "Avg HRV"];
@@ -699,8 +658,8 @@ export function FitnessView({
               <Bar
                 yAxisId="load"
                 dataKey="trainingMinutes"
-                fill="var(--chart-light-sleep)"
-                radius={[6, 6, 0, 0]}
+                fill="var(--chart-neutral)"
+                radius={[4, 4, 0, 0]}
                 isAnimationActive={false}
               />
               <Line
@@ -718,12 +677,12 @@ export function FitnessView({
       </section>
 
       {/* VO2 Max + Weekly Heart Rate Zones */}
-      <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <div className="glass-card glass-card-interactive rounded-[7px] p-6">
-          <h2 className="mb-4 text-[16px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="glass-card p-4 sm:p-5">
+          <h2 className="card-title mb-4">
             VO2 max
           </h2>
-          <div className="h-[220px] w-full">
+          <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={vo2Series}
@@ -746,13 +705,7 @@ export function FitnessView({
                   tickFormatter={formatAxisTick}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--bg-cream)",
-                    borderColor: "var(--border-strong)",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                    color: "var(--ink-primary)",
-                  }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
                   formatter={(v: unknown, name: string) => [
                     `${v} ml/kg/min`,
                     name === "trend" ? "14d trend" : "Daily",
@@ -771,14 +724,14 @@ export function FitnessView({
           </div>
         </div>
 
-        <div className="glass-card glass-card-interactive rounded-[7px] p-6">
+        <div className="glass-card p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[16px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+            <h2 className="card-title">
               Time in heart rate zones (min/wk)
             </h2>
-            <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--ink-secondary)]">
+            <div className="legend">
               {HR_ZONES.map((z, idx) => (
-                <span key={z.key} className="inline-flex items-center gap-1.5">
+                <span key={z.key}>
                   <span
                     className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: z.color }}
@@ -789,7 +742,7 @@ export function FitnessView({
               ))}
             </div>
           </div>
-          <div className="h-[220px] w-full">
+          <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={weeklySummary}
@@ -812,13 +765,7 @@ export function FitnessView({
                 />
                 <Tooltip
                   cursor={{ fill: "var(--chart-grid)", fillOpacity: 0.45 }}
-                  contentStyle={{
-                    backgroundColor: "var(--bg-cream)",
-                    borderColor: "var(--border-strong)",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                    color: "var(--ink-primary)",
-                  }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
                 />
                 {HR_ZONES.map((z) => (
                   <Bar
@@ -837,12 +784,12 @@ export function FitnessView({
       </section>
 
       {/* Strength Volume + Estimated 1RM */}
-      <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <div className="glass-card glass-card-interactive rounded-[7px] p-6">
-          <h2 className="mb-4 text-[16px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="glass-card p-4 sm:p-5">
+          <h2 className="card-title mb-4">
             Weekly strength volume (kg)
           </h2>
-          <div className="h-[220px] w-full">
+          <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={weeklySummary}
@@ -863,15 +810,9 @@ export function FitnessView({
                   width={52}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--bg-cream)",
-                    borderColor: "var(--border-strong)",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                    color: "var(--ink-primary)",
-                  }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
                   formatter={(v: unknown) => [
-                    `${Number(v).toLocaleString()} kg`,
+                    `${Number(v).toLocaleString("en-US")} kg`,
                     "Volume",
                   ]}
                 />
@@ -879,7 +820,7 @@ export function FitnessView({
                   dataKey="totalVolumeKg"
                   fill="var(--ink-primary)"
                   fillOpacity={0.82}
-                  radius={[6, 6, 0, 0]}
+                  radius={[4, 4, 0, 0]}
                   isAnimationActive={false}
                 />
               </BarChart>
@@ -887,9 +828,9 @@ export function FitnessView({
           </div>
         </div>
 
-        <div className="glass-card glass-card-interactive rounded-[7px] p-6">
+        <div className="glass-card p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[16px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+            <h2 className="card-title">
               Estimated 1RM
             </h2>
             <label className="sr-only" htmlFor="exercise-select">
@@ -899,7 +840,7 @@ export function FitnessView({
               id="exercise-select"
               value={selectedExercise}
               onChange={(e) => setSelectedExercise(e.target.value)}
-              className="rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] px-3.5 py-1 text-[12px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+              className="field w-auto max-w-full"
             >
               {exerciseNames.map((name) => (
                 <option key={name} value={name}>
@@ -909,7 +850,7 @@ export function FitnessView({
             </select>
           </div>
 
-          <div className="h-[220px] w-full">
+          <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={progression}
@@ -931,13 +872,7 @@ export function FitnessView({
                   width={48}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--bg-cream)",
-                    borderColor: "var(--border-strong)",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                    color: "var(--ink-primary)",
-                  }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
                   formatter={(v: unknown, name: string) => [
                     `${v} kg`,
                     name === "bestE1RmKg" ? "Est. 1RM" : "Top set",
@@ -959,20 +894,20 @@ export function FitnessView({
 
       {/* Latest Lifts & Progression Targets */}
       {liftTargets.length > 0 && (
-        <section className="glass-card overflow-hidden rounded-[7px]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-6 py-4">
-            <h2 className="text-[16px] font-medium text-[var(--ink-primary)]">
+        <section className="glass-card overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-4 sm:px-5">
+            <h2 className="card-title">
               Latest lifts &amp; next targets
             </h2>
             <span className="text-[12px] text-[var(--ink-muted)]">
               Double progression
             </span>
           </div>
-          <div className="grid grid-cols-1 gap-px bg-[var(--border-subtle)] md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-px bg-[var(--border-subtle)] md:grid-cols-2 lg:grid-cols-4">
             {liftTargets.map((item) => (
               <div
                 key={item.exercise}
-                className="flex flex-col justify-between bg-[var(--bg-surface)] p-5"
+                className="flex flex-col justify-between bg-[var(--bg-surface)] p-4 sm:p-5"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -984,17 +919,17 @@ export function FitnessView({
                     </span>
                   </div>
 
-                  <div className="mt-2.5 flex items-baseline justify-between gap-2 tabular-nums">
-                    <span className="text-[22px] font-light text-[var(--ink-primary)]">
+                  <div className="mt-3 flex items-baseline justify-between gap-2 tabular-nums">
+                    <span className="stat">
                       {item.headline}
                     </span>
                     {item.status === "stalled" && (
-                      <span className="rounded-full bg-[var(--accent-mustard)]/15 px-2 py-0.5 text-[11px] font-medium text-[var(--accent-mustard)]">
+                      <span className="badge badge-warning">
                         Stalled · {item.stalledSessions}×
                       </span>
                     )}
                     {item.status === "progressing" && (
-                      <span className="rounded-full bg-[var(--accent-olive-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-olive)]">
+                      <span className="badge badge-positive">
                         Up
                       </span>
                     )}
@@ -1005,7 +940,7 @@ export function FitnessView({
                   </div>
                 </div>
 
-                <div className="mt-3.5 border-t border-[var(--border-subtle)] pt-3">
+                <div className="mt-4 border-t border-[var(--border-subtle)] pt-3">
                   <div className="text-[12px] font-medium tabular-nums text-[var(--accent-olive)]">
                     Next: {item.nextTarget}
                   </div>
@@ -1020,9 +955,9 @@ export function FitnessView({
       )}
 
       {/* Session Log */}
-      <section className="glass-card overflow-hidden rounded-[7px]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-6 py-4">
-          <h2 className="text-[16px] font-medium text-[var(--ink-primary)]">
+      <section className="glass-card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-4 sm:px-5">
+          <h2 className="card-title">
             Sessions{" "}
             <span className="text-[13px] font-normal tabular-nums text-[var(--ink-muted)]">
               ({filteredWorkouts.length})
@@ -1039,7 +974,7 @@ export function FitnessView({
               setTypeFilter(e.target.value as WorkoutTypeFilter);
               setPage(1);
             }}
-            className="rounded-full border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3.5 py-1.5 text-[12px] text-[var(--ink-primary)] focus:border-[var(--border-strong)]"
+            className="field w-auto max-w-full"
           >
             <option value="strength">Strength</option>
             <option value="all">All workouts</option>
@@ -1067,7 +1002,7 @@ export function FitnessView({
                   onClick={() =>
                     hasDetails && setExpandedId(expanded ? null : w.id)
                   }
-                  className={`row-hover flex w-full items-center gap-3 px-4 py-3.5 text-left sm:gap-4 sm:px-6 ${
+                  className={`row-hover flex w-full items-center gap-3 min-h-[52px] px-4 py-3 text-left sm:gap-4 sm:px-5 ${
                     hasDetails ? "cursor-pointer" : "cursor-default"
                   }`}
                 >
@@ -1086,7 +1021,7 @@ export function FitnessView({
                     {w.date}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14px] text-[var(--ink-primary)]">
+                    <div className="truncate text-[13px] font-medium text-[var(--ink-primary)]">
                       {w.title}
                     </div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] tabular-nums text-[var(--ink-muted)] sm:hidden">
@@ -1104,7 +1039,7 @@ export function FitnessView({
                       )}
                     </div>
                   </div>
-                  <span className="hidden rounded-full bg-[var(--bg-cream)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)] md:inline-block">
+                  <span className="badge max-md:hidden">
                     {sourceLabel(w.source)}
                   </span>
                   <span className="hidden w-20 text-right text-[12px] tabular-nums text-[var(--ink-secondary)] sm:inline-block">
@@ -1117,7 +1052,7 @@ export function FitnessView({
                   </span>
                   <span className="shrink-0 text-right text-[12px] tabular-nums text-[var(--ink-primary)] sm:w-36">
                     {w.volumeKg
-                      ? `${w.volumeKg.toLocaleString()} kg`
+                      ? `${w.volumeKg.toLocaleString("en-US")} kg`
                       : w.distanceKm
                         ? `${w.distanceKm} km${w.avgPaceMinPerKm ? ` · ${formatPace(w.avgPaceMinPerKm)}` : ""}`
                         : w.avgHrBpm
@@ -1127,14 +1062,14 @@ export function FitnessView({
                 </button>
 
                 {expanded && hasDetails && (
-                  <div className="space-y-5 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-5 sm:px-10">
+                  <div className="space-y-4 border-t border-[var(--border-subtle)] bg-[var(--bg-cream)] p-4 sm:px-12 sm:py-5">
                     <WorkoutDetailsDrawer w={w} />
                     {hasExercises && (() => {
                       const sessionMuscles = computeMuscleLoadFromWorkouts([w]);
                       return (
-                        <div className="space-y-5">
+                        <div className="space-y-4">
                           {sessionMuscles.ranked.length > 0 && (
-                            <div className="rounded-[5px] bg-[var(--bg-surface)] p-4">
+                            <div className="border-t border-[var(--border-subtle)] pt-4">
                               <div className="mb-3 text-[13px] font-medium text-[var(--ink-primary)]">
                                 Muscles worked
                               </div>
@@ -1146,11 +1081,10 @@ export function FitnessView({
                               />
                             </div>
                           )}
-                          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                          <div className="grid grid-cols-1 gap-x-8 gap-y-4 border-t border-[var(--border-subtle)] pt-4 md:grid-cols-2 lg:grid-cols-3">
                             {w.exercises.map((ex, idx) => (
                               <div
                                 key={`${w.id}-${idx}`}
-                                className="rounded-[5px] bg-[var(--bg-surface)] p-4"
                               >
                                 <div className="text-[13px] font-medium text-[var(--ink-primary)]">
                                   {ex.title}
@@ -1178,18 +1112,23 @@ export function FitnessView({
           })}
         </div>
 
+        {filteredWorkouts.length === 0 && (
+          <div className="empty-state">No sessions match this filter and time range.</div>
+        )}
+
         {filteredWorkouts.length > PAGE_SIZE && (
-          <div className="flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-4 py-3 text-[12px] text-[var(--ink-secondary)] sm:px-6">
+          <div className="flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-4 py-3 text-[12px] text-[var(--ink-secondary)] sm:px-5">
             <span className="tabular-nums text-[var(--ink-muted)]">
-              Showing {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filteredWorkouts.length)} of{" "}
+              <span className="max-sm:sr-only">Showing </span>
+              {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filteredWorkouts.length)} of{" "}
               {filteredWorkouts.length}
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={safePage <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="btn-tactile rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3 py-1 text-[12px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+                onClick={() => setPage(Math.max(1, safePage - 1))}
+                className="btn-tactile btn btn-secondary btn-sm"
               >
                 Previous
               </button>
@@ -1199,8 +1138,8 @@ export function FitnessView({
               <button
                 type="button"
                 disabled={safePage >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="btn-tactile rounded-[4px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3 py-1 text-[12px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+                onClick={() => setPage(Math.min(totalPages, safePage + 1))}
+                className="btn-tactile btn btn-secondary btn-sm"
               >
                 Next
               </button>

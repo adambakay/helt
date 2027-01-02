@@ -3,12 +3,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ═══════════════════════════════════════════════════════════════
-   Helt Design System
-   - Monochrome precision: flat near-black panels on #050505 (dark)
-     and cool crisp white panels on #f4f5f7 (light).
-   - Concentric sharp radii: 7px panels, 5px controls, 4px pills, 10px overlays.
-   - Single Geist Sans + Geist Mono family with global tabular-nums.
-   - Semantic data colours only where encoding data.
+   Helt Design System — DESIGN.md is the source of truth.
+   - Layers: canvas → surface → elevated → border → ink → data.
+   - Radii: 4px badges, 5px controls, 7px cards, 10px popovers, full for status/rings.
+   - Spacing: 4 / 8 / 12 / 16 / 20 / 24 / 32.
+   - DM Sans + IBM Plex Mono, tabular numerals everywhere.
+   - Every colour is a token with a light and a dark value.
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
@@ -22,22 +22,56 @@
   --border-line: rgba(24, 26, 30, 0.11);
   --border-strong: rgba(24, 26, 30, 0.24);
   --border-subtle: rgba(24, 26, 30, 0.07);
+  --border-control: rgba(24, 26, 30, 0.5);
 
   --ink-primary: #181a1e;
   --ink-secondary: rgba(24, 26, 30, 0.74);
-  --ink-muted: rgba(24, 26, 30, 0.56);
+  --ink-muted: rgba(24, 26, 30, 0.64);
 
   --cta-bg: #181a1e;
   --cta-bg-hover: #2a2d34;
   --cta-text: #f4f5f7;
 
   /* Data semantic colours (Helt light palette) */
-  --accent-olive: #01827d;
-  --accent-mustard: #b45309;
-  --accent-indigo: #2563eb;
-  --accent-danger: #d94040;
-  --accent-olive-soft: rgba(1, 130, 125, 0.12);
-  --accent-danger-soft: rgba(217, 64, 64, 0.12);
+  --accent-olive: #016f6b;
+  --accent-mustard: #9a4a08;
+  --accent-indigo: #1d55d3;
+  --accent-danger: #bd2c2c;
+  --accent-olive-soft: rgba(1, 111, 107, 0.12);
+  --accent-mustard-soft: rgba(154, 74, 8, 0.12);
+  --accent-danger-soft: rgba(189, 44, 44, 0.12);
+  --on-danger: #ffffff;
+
+  /* Data colours: one metric, one token, every screen */
+  --data-sleep: #0b6a85;
+  --data-strain: #1d55d3;
+  --data-rest: #5b4fc7;
+  --data-positive: #15703a;
+  --data-burn: #b43c0a;
+  --macro-fat: #4453c4;
+  --macro-carbs: #8a5a00;
+  --macro-protein: #b81a5b;
+  --quality-high: #6d45d9;
+  --quality-mid: #1d55d3;
+  --quality-low: #b81a5b;
+  --energy-deficit: #d9541e;
+  --energy-even: #e3b04b;
+  --energy-surplus: #4c6fe0;
+  --stage-awake: #c02a63;
+  --stage-rem: #0e8fb5;
+  --stage-light: #4d7cf0;
+  --stage-deep: #6d45d9;
+  --zone-1: #2563eb;
+  --zone-2: #0e8f86;
+  --zone-3: #4d8a1f;
+  --zone-4: #b86e00;
+  --zone-5: #c92a3b;
+  --muscle-base: #d5d9e0;
+  --muscle-stroke: #aab1bd;
+  --muscle-outline: #8a92a0;
+  --muscle-low: #d9a066;
+  --muscle-mid: #c06a1c;
+  --muscle-high: #8a3f08;
 
   /* Chart colours (Helt light ring) */
   --chart-1: #2563eb;
@@ -49,9 +83,7 @@
   --chart-grid: rgba(24, 26, 30, 0.1);
   --chart-band: rgba(24, 26, 30, 0.12);
   --chart-dot: rgba(24, 26, 30, 0.45);
-  --chart-deep-sleep: #2563eb;
-  --chart-rem-sleep: #7c3aed;
-  --chart-light-sleep: #94a3b8;
+  --chart-neutral: #7d8ba1;
   --chart-steps: #181a1e;
 
   /* Surface & panel geometry */
@@ -76,7 +108,8 @@
   --glass-pill-track: #e9ebef;
   --glass-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 
-  --focus-ring: rgba(24, 26, 30, 0.24);
+  --focus-ring: rgba(24, 26, 30, 0.72);
+  --scrim: rgba(0, 0, 0, 0.6);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-swap: cubic-bezier(0.2, 0, 0, 1);
 }
@@ -93,6 +126,7 @@
   --border-line: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
   --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-control: rgba(255, 255, 255, 0.38);
 
   --ink-primary: #f0f2f5;
   --ink-secondary: rgba(240, 242, 245, 0.76);
@@ -107,8 +141,40 @@
   --accent-mustard: #d9ae51;
   --accent-indigo: #7c96d6;
   --accent-danger: #ec4f4b;
-  --accent-olive-soft: rgba(34, 161, 118, 0.18);
-  --accent-danger-soft: rgba(236, 79, 75, 0.18);
+  --accent-olive-soft: rgba(34, 161, 118, 0.16);
+  --accent-mustard-soft: rgba(217, 174, 81, 0.16);
+  --accent-danger-soft: rgba(236, 79, 75, 0.15);
+  --on-danger: #060709;
+
+  --data-sleep: #3dd6c8;
+  --data-strain: #5fa8ff;
+  --data-rest: #a8a9fc;
+  --data-positive: #43d98d;
+  --data-burn: #f2994a;
+  --macro-fat: #7b8ff7;
+  --macro-carbs: #ebb057;
+  --macro-protein: #eb6fa2;
+  --quality-high: #a898ff;
+  --quality-mid: #6e9bf7;
+  --quality-low: #e8729a;
+  --energy-deficit: #eb6a34;
+  --energy-even: #f2c97d;
+  --energy-surplus: #6e8cf7;
+  --stage-awake: #f085a8;
+  --stage-rem: #7fd4ff;
+  --stage-light: #6d9aff;
+  --stage-deep: #9c7cf8;
+  --zone-1: #5fa8ff;
+  --zone-2: #3dd6c8;
+  --zone-3: #8fcf5f;
+  --zone-4: #f2a93b;
+  --zone-5: #ef5b67;
+  --muscle-base: #2a2f3a;
+  --muscle-stroke: #3f4654;
+  --muscle-outline: #4b5362;
+  --muscle-low: #6e4722;
+  --muscle-mid: #b96d26;
+  --muscle-high: #eb9034;
 
   /* Chart colours (Helt dark pastel ring: periwinkle, lavender, sand, sky, sage, orange) */
   --chart-1: #7c96d6;
@@ -120,9 +186,7 @@
   --chart-grid: rgba(255, 255, 255, 0.07);
   --chart-band: rgba(255, 255, 255, 0.14);
   --chart-dot: rgba(240, 242, 245, 0.48);
-  --chart-deep-sleep: #7c96d6;
-  --chart-rem-sleep: #ac9fed;
-  --chart-light-sleep: #3d4452;
+  --chart-neutral: #646e80;
   --chart-steps: #d8bb88;
 
   /* Precision panels: subtle top-edge hairline */
@@ -137,7 +201,7 @@
   --glass-pill-track: #151820;
   --glass-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 
-  --focus-ring: rgba(240, 242, 245, 0.3);
+  --focus-ring: rgba(240, 242, 245, 0.78);
 }
 
 * {
@@ -214,21 +278,310 @@ nav a {
   }
 }
 
-/* Typography utilities matching Helt */
-@utility page-title {
-  font-size: 1.75rem;
-  line-height: 2.125rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+@layer components {
+  /* ── Type roles ─────────────────────────────────────────────── */
+  .section-title,
+  .card-title {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+  }
+  .section-title {
+    font-weight: 600;
+  }
+  .card-label,
+  .field-label {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+  .field-label {
+    display: block;
+  }
+  .kpi {
+    font-size: 1.75rem;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    color: var(--ink-primary);
+  }
+  .kpi-unit {
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+  .stat {
+    font-size: 1.25rem;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+  }
+  .meta {
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    font-size: 0.6875rem;
+    color: var(--ink-secondary);
+  }
+  .legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  @media (min-width: 40rem) {
+    .kpi {
+      font-size: 2.125rem;
+    }
+  }
+
+  /* ── Buttons: 36px visual height, 5px radius ────────────────── */
+  .btn,
+  .btn-icon {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .btn {
+    padding-inline: 16px;
+  }
+  .btn-sm {
+    min-height: 32px;
+    padding-inline: 12px;
+    font-size: 0.75rem;
+  }
+  .btn-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--ink-secondary);
+  }
+  .btn-primary {
+    background-color: var(--cta-bg);
+    color: var(--cta-text);
+  }
+  .btn-secondary {
+    border-color: var(--border-line);
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+  }
+  .btn-ghost {
+    color: var(--ink-secondary);
+  }
+  .btn-danger {
+    background-color: var(--accent-danger);
+    color: var(--on-danger);
+  }
+  .btn:disabled,
+  .btn-icon:disabled,
+  .field:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .btn[aria-busy="true"],
+  .btn-icon[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  /* ── Form fields ────────────────────────────────────────────── */
+  .field {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding-inline: 12px;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-cream);
+    font-size: 0.8125rem;
+    color: var(--ink-primary);
+  }
+  .field::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--accent-danger);
+  }
+
+  /* ── Segmented control: 7px track, 2px inset, 5px segment ───── */
+  .segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    padding: 2px;
+    border-radius: var(--radius-xl);
+  }
+  .segmented-item {
+    position: relative;
+    min-height: 30px;
+    padding-inline: 12px;
+    border-radius: var(--radius-lg);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+  .segmented-item[aria-pressed="true"] {
+    background-color: var(--cta-bg);
+    color: var(--cta-text);
+  }
+
+  /* ── Badges: 4px, 11px, never interactive ───────────────────── */
+  .badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-elevated);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--ink-secondary);
+  }
+  .badge-positive {
+    background-color: var(--accent-olive-soft);
+    color: var(--accent-olive);
+  }
+  .badge-warning {
+    background-color: var(--accent-mustard-soft);
+    color: var(--accent-mustard);
+  }
+  .badge-danger {
+    background-color: var(--accent-danger-soft);
+    color: var(--accent-danger);
+  }
+  .badge-strain {
+    background-color: color-mix(in oklab, var(--data-strain) 15%, transparent);
+    color: var(--data-strain);
+  }
+  .badge-rest {
+    background-color: color-mix(in oklab, var(--data-rest) 15%, transparent);
+    color: var(--data-rest);
+  }
+
+  /* ── Meters and recessed notes ──────────────────────────────── */
+  .meter {
+    width: 100%;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background-color: var(--bg-elevated);
+  }
+  .meter > * {
+    height: 100%;
+    border-radius: 9999px;
+  }
+  .inset {
+    padding: 12px;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-cream);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+  .empty-state {
+    padding-block: 24px;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--cta-bg-hover);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background-color: var(--bg-elevated);
+    }
+    .btn-ghost:hover:not(:disabled),
+    .btn-icon:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+    .btn-icon.btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-elevated);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--accent-danger) 88%, var(--ink-primary));
+    }
+    .segmented-item:hover {
+      color: var(--ink-primary);
+    }
+    .segmented-item[aria-pressed="true"]:hover {
+      color: var(--cta-text);
+    }
+    .field:hover:not(:disabled) {
+      border-color: var(--ink-muted);
+    }
+  }
+
+  /* Touch: fields and form buttons grow to 44px. Compact controls keep their
+     drawn size and extend an invisible hit area to 44px instead. */
+  @media (pointer: coarse) {
+    .field,
+    .btn:not(.btn-sm) {
+      min-height: 44px;
+    }
+    /* 16px stops iOS from zooming the page when a field takes focus. */
+    .field {
+      font-size: 1rem;
+    }
+    .page-header .btn {
+      min-height: 36px;
+    }
+    .btn::after,
+    .btn-icon::after,
+    .hit-target::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+    .segmented {
+      row-gap: 8px;
+    }
+    .segmented-item {
+      min-width: 44px;
+    }
+    .segmented-item::after {
+      content: "";
+      position: absolute;
+      inset: -7px 0;
+    }
+  }
 }
 
-@utility eyebrow {
-  font-size: 11px;
-  line-height: 1rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+/* Recharts tooltip items: guarantee readable high-contrast text in both themes */
+.recharts-tooltip-item {
+  color: var(--ink-primary) !important;
 }
 
 /* Chrome Navigation Bar — translucent ground + 1px hairline */
@@ -264,7 +617,7 @@ nav a {
     box-shadow 200ms var(--ease-out);
 }
 
-/* Floating Popover / Dropdown — lifted #111111 surface, 10px radius */
+/* Floating Popover / Dropdown — lifted surface, 10px radius */
 @keyframes popover-in {
   from {
     opacity: 0;
@@ -308,12 +661,21 @@ nav a {
   transform: scale(0.98);
 }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
+/* One focus ring for every interactive element. Outline survives forced-colors mode. */
+:where(a, button, input, select, textarea, summary, [tabindex], [role="button"]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+main:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+/* Inside clipped containers and full-width rows the ring is drawn inwards. */
+.row-hover:focus-visible,
+.row-hover :focus-visible,
+.glass-bottom-nav a:focus-visible {
+  outline-offset: -2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -329,6 +691,25 @@ select:focus-visible {
 }
 
 /* Accessibility */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-nav,
+  .glass-bottom-nav {
+    background: var(--glass-nav-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  .dark {
+    --ink-muted: var(--ink-secondary);
+    --border-line: var(--border-control);
+    --border-subtle: var(--border-strong);
+    --glass-card-border: var(--border-control);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn-tactile,
   .btn-tactile:active:not(:disabled),

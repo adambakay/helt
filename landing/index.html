@@ -28,6 +28,7 @@
     :root {
       --fg: 240, 242, 245;
       --ink: #060709;
+      --header: rgba(6, 7, 9, 0.88);
       --panel: #0d0f13;
       --raised: #151820;
       --rule: rgba(255, 255, 255, 0.08);
@@ -43,30 +44,31 @@
       --accent: #7c96d6;
       --accent-2: #ac9fed;
       --warn: #d9ae51;
-      --focus: rgba(240, 242, 245, 0.35);
+      --focus: rgba(240, 242, 245, 0.78);
       --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
       --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     :root[data-theme="light"] {
-      --fg: 20, 23, 28;
+      --fg: 24, 26, 30;
       --ink: #f4f5f7;
+      --header: rgba(244, 245, 247, 0.88);
       --panel: #ffffff;
-      --raised: #e9ecf0;
-      --rule: rgba(20, 23, 28, 0.11);
-      --edge: rgba(20, 23, 28, 0.22);
-      --highlight: rgba(255, 255, 255, 0.9);
+      --raised: #e9ebef;
+      --rule: rgba(24, 26, 30, 0.11);
+      --edge: rgba(24, 26, 30, 0.24);
+      --highlight: rgba(255, 255, 255, 0.95);
       --text-2: rgba(var(--fg), 0.74);
-      --text-3: rgba(var(--fg), 0.58);
-      --cta-bg: #14171c;
+      --text-3: rgba(var(--fg), 0.64);
+      --cta-bg: #181a1e;
       --cta-text: #f4f5f7;
-      --pos: #01827d;
-      --pos-soft: rgba(1, 130, 125, 0.12);
-      --accent: #2563eb;
-      --accent-2: #7c3aed;
-      --warn: #b45309;
-      --focus: rgba(20, 23, 28, 0.28);
+      --pos: #016f6b;
+      --pos-soft: rgba(1, 111, 107, 0.12);
+      --accent: #1d55d3;
+      --accent-2: #6d45d9;
+      --warn: #9a4a08;
+      --focus: rgba(24, 26, 30, 0.72);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -85,9 +87,9 @@
       color: var(--text);
     }
     a { color: inherit; text-decoration: none; text-underline-offset: 3px; }
-    a:focus-visible, button:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 2px var(--focus);
+    :where(a, button, [tabindex]):focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
     }
 
     .container {
@@ -101,7 +103,9 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: var(--ink);
+      background: var(--header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--rule);
       box-shadow: 0 1px 0 var(--highlight);
     }
@@ -115,27 +119,26 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      font-size: 14px;
+      position: relative;
+      min-height: 36px;
+      font-size: 15px;
       font-weight: 500;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      display: block;
-    }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
     .nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
       font-size: 13px;
       color: var(--text-2);
-      padding: 6px 11px;
+      padding: 0 12px;
       border-radius: 5px;
       transition: background-color 150ms ease, color 150ms ease;
     }
@@ -144,8 +147,9 @@
       color: var(--text);
     }
     .theme-btn {
-      width: 34px;
-      height: 34px;
+      position: relative;
+      width: 36px;
+      height: 36px;
       border-radius: 5px;
       border: 1px solid var(--rule);
       background: var(--panel);
@@ -190,7 +194,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       margin-top: 28px;
     }
     .btn-primary {
@@ -198,7 +202,7 @@
       align-items: center;
       gap: 8px;
       height: 40px;
-      padding: 0 18px;
+      padding: 0 16px;
       border-radius: 5px;
       background: var(--cta-bg);
       color: var(--cta-text);
@@ -209,6 +213,7 @@
     .btn-primary:hover { opacity: 0.9; }
     .btn-primary:active { transform: scale(0.98); }
     .btn-secondary {
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -228,8 +233,7 @@
     .hero {
       padding: 72px 0 48px;
     }
-    .hero h1 { margin-top: 14px; }
-    .hero .lede { margin-top: 18px; }
+        .hero .lede { margin-top: 20px; }
 
     /* Framed product preview */
     .preview-shell {
@@ -245,8 +249,8 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
+      gap: 12px;
+      padding: 8px 16px;
       border-bottom: 1px solid var(--rule);
       background: var(--ink);
     }
@@ -256,14 +260,16 @@
       gap: 4px;
     }
     .preview-tab {
+      position: relative;
+      min-height: 32px;
       font-family: var(--sans);
       font-size: 12px;
       font-weight: 500;
-      color: var(--text-3);
+      color: var(--text-2);
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 4px;
-      padding: 4px 10px;
+      border-radius: 5px;
+      padding: 0 12px;
       cursor: pointer;
       transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
     }
@@ -302,22 +308,21 @@
       background: var(--ink);
     }
     .preview-hl {
-      padding: 11px 14px;
+      padding: 12px 16px;
       border-right: 1px solid var(--rule);
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
     }
     .preview-hl:last-child { border-right: none; }
     .preview-hl-k {
       font-size: 11px;
       font-family: var(--mono);
-      text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-3);
     }
     .preview-hl-v {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--text);
     }
@@ -337,7 +342,7 @@
       align-items: flex-end;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
     .section-head h2 { margin-top: 8px; }
 
@@ -345,7 +350,7 @@
     .feature-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      gap: 16px;
     }
     .card {
       border-radius: 7px;
@@ -353,43 +358,38 @@
       background: var(--panel);
       box-shadow: inset 0 1px 0 var(--highlight);
       padding: 20px;
-      transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
-    }
-    .card:hover {
-      border-color: var(--edge);
-      background: var(--raised);
     }
     .card-domain {
       font-family: var(--mono);
       font-size: 11px;
       letter-spacing: 0.04em;
       color: var(--text-3);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .card h3 {
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 600;
       letter-spacing: -0.014em;
     }
     .card p {
       margin-top: 8px;
-      font-size: 14px;
+      font-size: 15px;
       line-height: 1.58;
       color: var(--text-2);
     }
     .tags {
-      margin-top: 14px;
+      margin-top: 16px;
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
     }
     .tag {
-      font-size: 11.5px;
+      font-size: 11px;
       font-family: var(--mono);
       color: var(--text-2);
       border: 1px solid var(--rule);
       background: var(--ink);
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 4px;
     }
 
@@ -397,19 +397,19 @@
     .device-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
+      gap: 16px;
     }
     .device-item {
       border-radius: 7px;
       border: 1px solid var(--rule);
       background: var(--panel);
-      padding: 13px 15px;
+      padding: 12px 16px;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
     .device-name {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 500;
     }
     .device-mode {
@@ -432,7 +432,7 @@
     }
     .code-pre {
       font-family: var(--mono);
-      font-size: 12.5px;
+      font-size: 12px;
       line-height: 1.65;
       color: var(--text);
       overflow-x: auto;
@@ -443,8 +443,8 @@
     /* Footer */
     footer {
       border-top: 1px solid var(--rule);
-      padding: 28px 0 40px;
-      font-size: 12.5px;
+      padding: 24px 0 40px;
+      font-size: 12px;
       color: var(--text-3);
     }
     .footer-inner {
@@ -456,7 +456,10 @@
     }
     .footer-links {
       display: flex;
-      gap: 18px;
+      gap: 20px;
+    }
+    .footer-links a {
+      position: relative;
     }
     .footer-links a:hover { color: var(--text); }
 
@@ -466,10 +469,35 @@
     }
     @media (max-width: 640px) {
       .hero { padding: 48px 0 36px; }
-      .score-grid, .vitals-strip, .feature-grid, .device-grid {
+      .feature-grid, .device-grid {
         grid-template-columns: 1fr;
       }
       .nav-link.hide-sm { display: none; }
+    }
+    /* Touch: compact controls keep their drawn size, the hit area grows to 44px. */
+    @media (pointer: coarse) {
+      .brand::after, .nav-link::after, .theme-btn::after, .footer-links a::after, .preview-tab::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 44px);
+        height: 44px;
+        transform: translate(-50%, -50%);
+      }
+      .btn-primary, .btn-secondary { min-height: 44px; }
+      .preview-tabs { row-gap: 12px; }
+    }
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      header {
+        background: var(--ink);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
@@ -485,7 +513,7 @@
         <a href="#devices" class="nav-link hide-sm">Devices</a>
         <a href="/docs" class="nav-link">Docs</a>
         <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub ↗</a>
-        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle theme" title="Toggle theme">◐</button>
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle theme" title="Toggle theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
       </nav>
     </div>
   </header>
@@ -512,13 +540,13 @@
         <!-- Real Demo-Data Dashboard Showcase -->
         <div class="preview-shell" aria-label="Helt dashboard screenshots">
           <div class="preview-bar">
-            <div class="preview-tabs" role="tablist" aria-label="Dashboard views">
-              <button type="button" class="preview-tab active" data-shot="overview" data-alt="Helt Overview screen with Sleep, Recovery, Strain, vitals, and Health Age">Overview</button>
-              <button type="button" class="preview-tab" data-shot="health" data-alt="Helt Health screen with Personal Recovery Drivers and long-term vital trends">Health</button>
-              <button type="button" class="preview-tab" data-shot="sleep" data-alt="Helt Sleep screen with stages, efficiency, consistency, and duration vs need">Sleep</button>
-              <button type="button" class="preview-tab" data-shot="fitness" data-alt="Helt Fitness screen with HR zones, lift progression, and workout sessions">Fitness</button>
-              <button type="button" class="preview-tab" data-shot="nutrition" data-alt="Helt Nutrition screen with AHEI Food Quality score, Macro Dot Matrix, and Net Energy">Nutrition</button>
-              <button type="button" class="preview-tab" data-shot="ageing" data-alt="Helt Ageing screen with Health Age, Pace of Aging, and metric contributors">Ageing</button>
+            <div class="preview-tabs" role="group" aria-label="Dashboard views">
+              <button type="button" class="preview-tab active" aria-pressed="true" data-shot="overview" data-alt="Helt Overview screen with Sleep, Recovery, Strain, vitals, and Health Age">Overview</button>
+              <button type="button" class="preview-tab" aria-pressed="false" data-shot="health" data-alt="Helt Health screen with Personal Recovery Drivers and long-term vital trends">Health</button>
+              <button type="button" class="preview-tab" aria-pressed="false" data-shot="sleep" data-alt="Helt Sleep screen with stages, efficiency, consistency, and duration vs need">Sleep</button>
+              <button type="button" class="preview-tab" aria-pressed="false" data-shot="fitness" data-alt="Helt Fitness screen with HR zones, lift progression, and workout sessions">Fitness</button>
+              <button type="button" class="preview-tab" aria-pressed="false" data-shot="nutrition" data-alt="Helt Nutrition screen with AHEI Food Quality score, Macro Dot Matrix, and Net Energy">Nutrition</button>
+              <button type="button" class="preview-tab" aria-pressed="false" data-shot="ageing" data-alt="Helt Ageing screen with Health Age, Pace of Aging, and metric contributors">Ageing</button>
             </div>
             <span class="preview-badge">Demo data</span>
           </div>
@@ -591,7 +619,7 @@
         <div class="section-head">
           <div>
             <h2>Every formula is cited, inspectable, and adapts to your habits.</h2>
-            <p class="lede" style="margin-top:10px;font-size:15px;">
+            <p class="lede" style="margin-top:12px;font-size:15px;">
               Built on published clinical and sports-science research, Helt also runs longitudinal N-of-1 machine learning on your own history — learning how your sleep, training load, bedtime consistency, and nutrition affect your body over time, privately on your own database.
             </p>
           </div>
@@ -602,42 +630,42 @@
 
         <div class="feature-grid">
           <div class="card">
-            <div class="card-domain">HRV &amp; RECOVERY</div>
+            <div class="card-domain">HRV &amp; recovery</div>
             <h3>Plews &amp; Altini ln(RMSSD) SWC</h3>
             <p>60-day rolling log-transformed RMSSD smallest worthwhile change (±0.5 SD) combined with acute resting HR, temperature, respiratory, and SpO2 z-scores.</p>
             <div class="tags"><span class="tag">Plews et al. 2013</span><span class="tag">analytics.ts</span></div>
           </div>
 
           <div class="card">
-            <div class="card-domain">EARLY WARNING</div>
+            <div class="card-domain">Early warning</div>
             <h3>Mahalanobis &amp; Stanford NightSignal</h3>
             <p>Regularized Ledoit-Wolf covariance distance across 5 overnight vitals paired with multi-night elevated RHR persistence flags physiological strain and illness early.</p>
             <div class="tags"><span class="tag">Mishra et al. 2020</span><span class="tag">TemPredict 2020</span></div>
           </div>
 
           <div class="card">
-            <div class="card-domain">STRAIN &amp; BALANCE</div>
+            <div class="card-domain">Strain &amp; balance</div>
             <h3>TRIMP · EWMA ACWR · Polarized / Pyramidal</h3>
             <p>Cardio HR-zone TRIMP and strength INOL paired with Banister fatigue decay, 7d:28d EWMA workload ratio, and polarized vs. pyramidal cardio intensity balance.</p>
             <div class="tags"><span class="tag">Oliveira et al. 2024</span><span class="tag">Williams et al. 2017</span></div>
           </div>
 
           <div class="card">
-            <div class="card-domain">SLEEP &amp; AGEING</div>
+            <div class="card-domain">Sleep &amp; ageing</div>
             <h3>Sleep Regularity (SRI) &amp; Health Age</h3>
             <p>Sleep Regularity Index (0–100) and social jetlag alongside weekly Health Age grounded in 20.9M-person VO2 max longevity reviews and UK Biobank cohorts.</p>
             <div class="tags"><span class="tag">Windred et al. 2024</span><span class="tag">Lang et al. 2024</span><span class="tag">Angadi et al. 2025</span></div>
           </div>
 
           <div class="card">
-            <div class="card-domain">FOOD QUALITY</div>
+            <div class="card-domain">Food quality</div>
             <h3>AHEI-2010 · Ultra-Processed · Protein · Fiber</h3>
             <p>Diet quality scoring (#1 dietary pattern for healthy aging in 2025) with ultra-processed food penalties, body-weight protein targets (≥1.6 g/kg), and the 30g daily fiber floor.</p>
             <div class="tags"><span class="tag">Tessier et al. 2025</span><span class="tag">Lane et al. 2024</span><span class="tag">Morton 2018</span></div>
           </div>
 
           <div class="card">
-            <div class="card-domain">ENERGY &amp; DRIVERS</div>
+            <div class="card-domain">Energy &amp; drivers</div>
             <h3>Hall Energy Balance &amp; Ridge</h3>
             <p>Adaptive TDEE estimated from Kalman-smoothed weight trends and logged intake, alongside Bayesian-shrunk Ridge regression to learn your personal recovery drivers.</p>
             <div class="tags"><span class="tag">Hall et al. 2011</span><span class="tag">ml-engine.ts</span></div>
@@ -812,8 +840,9 @@ docker compose up -d</pre>
           var name = tab.getAttribute('data-shot');
           var alt = tab.getAttribute('data-alt') || '';
           if (!name) return;
-          tabs.forEach(function (t) { t.classList.remove('active'); });
+          tabs.forEach(function (t) { t.classList.remove('active'); t.setAttribute('aria-pressed', 'false'); });
           tab.classList.add('active');
+          tab.setAttribute('aria-pressed', 'true');
           applyShot(name, alt, true);
         });
       });

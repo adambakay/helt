@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
+import { PageHeader } from "@/components/PageHeader";
+import { TimeRangeTabs } from "@/components/TimeRangeTabs";
 import { useTimeRange } from "@/components/TimeRangeProvider";
 import {
   Bar,
@@ -14,6 +16,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { CHART_TOOLTIP_STYLE } from "@/components/chart-theme";
 import {
   buildRollingSeries,
   computeSleepAnalytics,
@@ -23,14 +26,7 @@ import {
   round1,
   round2,
 } from "@/lib/analytics";
-import type { DailyVital, TimeRangeKey } from "@/types/health";
-
-const RANGES: { key: TimeRangeKey; label: string }[] = [
-  { key: "30d", label: "30D" },
-  { key: "90d", label: "90D" },
-  { key: "180d", label: "180D" },
-  { key: "all", label: "ALL" },
-];
+import type { DailyVital } from "@/types/health";
 
 const DEFAULT_SLEEP_TARGET_HOURS = 8;
 
@@ -43,7 +39,7 @@ function formatHoursHM(hours: number | null): string {
 }
 
 export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
-  const { range, setRange } = useTimeRange();
+  const { range } = useTimeRange();
   const targetHours = DEFAULT_SLEEP_TARGET_HOURS;
 
   const analytics = useMemo(
@@ -80,7 +76,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
     [analytics.series, visibleDates],
   );
 
-  // Floating bedtime -> wake-time range bars (Whoop Sleep Consistency style)
+  // Floating bedtime -> wake-time range bars
   const consistencyData = useMemo(
     () =>
       timingSeries.map((p) => ({
@@ -129,7 +125,6 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
     });
 
     const filtered = full.filter((p) => visibleDates.has(p.date));
-    // Keep the chart crisp & readable like the Whoop Hours vs. Need view (last 14 days when range is 30d, or full range)
     return filtered;
   }, [initialVitals, targetHours, visibleDates]);
 
@@ -161,64 +156,37 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
   const showNodes = hoursVsNeedData.length <= 31;
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
-          Sleep
-        </h1>
-
-        <div
-          role="group"
-          aria-label="Time range"
-          className="glass-pill-track inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1"
-        >
-          {RANGES.map((r) => {
-            const active = range === r.key;
-            return (
-              <button
-                key={r.key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setRange(r.key)}
-                className={`btn-tactile rounded-full px-3.5 py-1.5 text-[12px] font-medium ${
-                  active
-                    ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
-                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                }`}
-              >
-                {r.label}
-              </button>
-            );
-          })}
-        </div>
-      </header>
+    <div className="space-y-4">
+      <PageHeader title="Sleep">
+        <TimeRangeTabs />
+      </PageHeader>
 
       {/* 4 Sleep Summary Cards */}
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
-          <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
+      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="glass-card p-4 sm:p-5">
+          <div className="card-label">
             Duration (30d avg)
           </div>
-          <div className="mt-2.5 flex items-baseline gap-1.5 tabular-nums sm:mt-3.5">
-            <span className="text-[26px] font-light leading-none tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[34px]">
+          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+            <span className="kpi">
               {formatHoursHM(analytics.avgDurationHours30d)}
             </span>
           </div>
         </div>
 
-        <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
+        <div className="glass-card p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="card-label">
               Regularity (SRI)
             </span>
             {analytics.sleepRegularityIndex !== null && (
               <span
-                className={`rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium ${
+                className={`badge ${
                   analytics.sleepRegularityIndex >= 80
-                    ? "bg-[var(--accent-olive-soft)] text-[var(--accent-olive)]"
+                    ? "badge-positive"
                     : analytics.sleepRegularityIndex >= 65
-                      ? "bg-[var(--bg-elevated)] text-[var(--accent-mustard)]"
-                      : "bg-[var(--accent-danger-soft)] text-[var(--accent-danger)]"
+                      ? "badge-warning"
+                      : "badge-danger"
                 }`}
               >
                 {analytics.sleepRegularityIndex >= 80
@@ -229,66 +197,66 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
               </span>
             )}
           </div>
-          <div className="mt-2.5 flex items-baseline gap-1.5 tabular-nums sm:mt-3.5">
-            <span className="text-[26px] font-light leading-none tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[34px]">
+          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+            <span className="kpi">
               {analytics.sleepRegularityIndex ?? `±${analytics.bedtimeStdDevMin30d ?? "—"}`}
             </span>
-            <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">
+            <span className="kpi-unit">
               {analytics.sleepRegularityIndex !== null ? "/ 100" : "min"}
             </span>
           </div>
         </div>
 
-        <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
-          <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
+        <div className="glass-card p-4 sm:p-5">
+          <div className="card-label">
             Hours vs. need (7d avg)
           </div>
-          <div className="mt-2.5 flex flex-wrap items-baseline gap-1.5 tabular-nums sm:mt-3.5 sm:gap-2">
-            <span className="text-[26px] font-light leading-none tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[34px]">
+          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+            <span className="kpi">
               {formatHoursHM(recent7ActualVsNeed.actual)}
             </span>
-            <span className="text-[12px] text-[var(--accent-olive)] sm:text-[14px]">
+            <span className="text-[13px] text-[var(--accent-olive)]">
               / {formatHoursHM(recent7ActualVsNeed.needed)}
             </span>
           </div>
         </div>
 
-        <div className="glass-card glass-card-interactive rounded-[7px] p-4 sm:rounded-[7px] sm:p-6">
-          <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
+        <div className="glass-card p-4 sm:p-5">
+          <div className="card-label">
             Efficiency (30d avg)
           </div>
-          <div className="mt-2.5 flex items-baseline gap-1.5 tabular-nums sm:mt-3.5">
-            <span className="text-[26px] font-light leading-none tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[34px]">
+          <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
+            <span className="kpi">
               {analytics.avgEfficiency30d ?? "—"}
             </span>
-            <span className="text-[12px] text-[var(--ink-muted)] sm:text-[13px]">%</span>
+            <span className="kpi-unit">%</span>
           </div>
         </div>
       </section>
 
       {/* Sleep Stages Stacked Chart */}
-      <section className="glass-card glass-card-interactive rounded-[7px] p-6">
+      <section className="glass-card p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-[16px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+          <h2 className="card-title">
             Sleep stages &amp; duration
           </h2>
-          <div className="flex items-center gap-4 text-[11px] text-[var(--ink-muted)]">
-            <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--chart-deep-sleep)]" /> Deep
+          <div className="legend">
+            <span>
+              <span className="h-2 w-2 rounded-full bg-[var(--stage-deep)]" /> Deep
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--chart-rem-sleep)]" /> REM
+            <span>
+              <span className="h-2 w-2 rounded-full bg-[var(--stage-rem)]" /> REM
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--chart-light-sleep)]" /> Light
+            <span>
+              <span className="h-2 w-2 rounded-full bg-[var(--stage-light)]" /> Light
             </span>
-            <span className="flex items-center gap-1.5">
+            <span>
               <span className="h-[2px] w-3.5 rounded-full bg-[var(--accent-mustard)]" /> 30d avg
             </span>
           </div>
         </div>
 
-        <div className="h-[260px] w-full">
+        <div className="h-[240px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={stageChartData}
@@ -317,13 +285,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
                 strokeOpacity={0.5}
               />
               <Tooltip
-                contentStyle={{
-                  backgroundColor: "var(--bg-cream)",
-                  borderColor: "var(--border-strong)",
-                  borderRadius: "12px",
-                  fontSize: "12px",
-                  color: "var(--ink-primary)",
-                }}
+                contentStyle={CHART_TOOLTIP_STYLE}
                 formatter={(value: unknown, name: string) => {
                   const labels: Record<string, string> = {
                     deepH: "Deep",
@@ -334,9 +296,9 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
                   return [`${value} h`, labels[name] ?? name];
                 }}
               />
-              <Bar dataKey="deepH" stackId="sleep" fill="var(--chart-deep-sleep)" fillOpacity={0.82} isAnimationActive={false} />
-              <Bar dataKey="remH" stackId="sleep" fill="var(--chart-rem-sleep)" fillOpacity={0.78} isAnimationActive={false} />
-              <Bar dataKey="lightH" stackId="sleep" fill="var(--chart-light-sleep)" fillOpacity={0.85} isAnimationActive={false} />
+              <Bar dataKey="deepH" stackId="sleep" fill="var(--stage-deep)" fillOpacity={0.82} isAnimationActive={false} />
+              <Bar dataKey="remH" stackId="sleep" fill="var(--stage-rem)" fillOpacity={0.78} isAnimationActive={false} />
+              <Bar dataKey="lightH" stackId="sleep" fill="var(--stage-light)" fillOpacity={0.85} isAnimationActive={false} />
               <Line
                 type="monotone"
                 dataKey="rolling30dH"
@@ -351,14 +313,14 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
       </section>
 
       {/* Sleep Consistency + Hours vs. Need */}
-      <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <div className="glass-card glass-card-interactive rounded-[7px] p-6">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="glass-card p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[16px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+            <h2 className="card-title">
               Sleep consistency
             </h2>
-            <div className="flex items-center gap-3 text-[11px] text-[var(--ink-muted)]">
-              <span className="flex items-center gap-1.5">
+            <div className="legend">
+              <span>
                 <span className="inline-block h-[1px] w-3.5 border-t border-dashed border-[var(--ink-secondary)]" />
                 Avg bed / wake
               </span>
@@ -407,13 +369,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
                   />
                 )}
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--bg-cream)",
-                    borderColor: "var(--border-strong)",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                    color: "var(--ink-primary)",
-                  }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
                   formatter={(value: unknown) => {
                     if (Array.isArray(value) && value.length === 2) {
                       return [
@@ -436,18 +392,18 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
           </div>
         </div>
 
-        <div className="glass-card glass-card-interactive rounded-[7px] p-6">
+        <div className="glass-card p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[16px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+            <h2 className="card-title">
               Hours vs. need
             </h2>
-            <div className="flex items-center gap-4 text-[11px] text-[var(--ink-muted)]">
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-[var(--ink-secondary)]" />
+            <div className="legend">
+              <span>
+                <span className="inline-block h-2 w-2 rounded-full border-2 border-[var(--ink-secondary)]" />
                 Hours of sleep
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-[var(--accent-olive)]" />
+              <span>
+                <span className="inline-block h-2 w-2 rounded-full border-2 border-[var(--accent-olive)]" />
                 Sleep needed
               </span>
             </div>
@@ -477,13 +433,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
                   width={44}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--bg-cream)",
-                    borderColor: "var(--border-strong)",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                    color: "var(--ink-primary)",
-                  }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
                   formatter={(value: unknown, name: string) => [
                     typeof value === "number" ? formatHoursHM(value) : "—",
                     name === "actualH" ? "Hours of sleep" : "Sleep needed",

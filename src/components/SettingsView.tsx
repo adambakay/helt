@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, RefreshCw, Database, Cpu, User, Sparkles } from "lucide-react";
 import { DeviceConnectorsGrid } from "@/components/DeviceConnectorsGrid";
+import { PageHeader } from "@/components/PageHeader";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import type { BiologicalSex, IntegrationStatus, UserProfile } from "@/types/health";
 
 function balanceMacrosForCalories(calories: number): {
@@ -169,67 +171,40 @@ export function SettingsView({
   }
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
-          Settings
-        </h1>
-
-        <div
-          role="tablist"
-          aria-label="Settings sections"
-          className="glass-pill-track inline-flex items-center gap-1 rounded-full p-1"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "profile"}
-            onClick={() => setTab("profile")}
-            className={`btn-tactile rounded-full px-4 py-1.5 text-[12px] font-medium ${
-              tab === "profile"
-                ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
-                : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-            }`}
-          >
-            Profile &amp; Targets
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "connections"}
-            onClick={() => setTab("connections")}
-            className={`btn-tactile rounded-full px-4 py-1.5 text-[12px] font-medium ${
-              tab === "connections"
-                ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
-                : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-            }`}
-          >
-            Connections &amp; MCP
-          </button>
-        </div>
-      </header>
+    <div className="space-y-4">
+      <PageHeader title="Settings">
+        <SegmentedControl
+          label="Settings sections"
+          options={[
+            { key: "profile", label: "Profile & Targets" },
+            { key: "connections", label: "Connections & MCP" },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      </PageHeader>
 
       {message && (
         <div
           role="status"
-          className="rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-cream)] px-4 py-2.5 text-[13px] text-[var(--ink-secondary)]"
+          className="inset text-[13px]"
         >
           {message}
         </div>
       )}
 
       {tab === "profile" ? (
-        <form onSubmit={handleSaveProfile} className="space-y-6">
-          <section className="glass-card rounded-[7px] p-6">
-            <div className="flex items-center gap-2.5">
+        <form onSubmit={handleSaveProfile} className="space-y-4">
+          <section className="glass-card p-4 sm:p-5">
+            <div className="flex items-center gap-3">
               <User className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.6} aria-hidden="true" />
-              <h2 className="text-[17px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+              <h2 className="card-title">
                 Personal details
               </h2>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <label className="block text-[12px] text-[var(--ink-secondary)]">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <label className="field-label">
                 Birth date ({profile.chronologicalAge.toFixed(1)} yrs)
                 <input
                   type="date"
@@ -241,11 +216,11 @@ export function SettingsView({
                       birthDate: e.target.value,
                     }))
                   }
-                  className="mt-1.5 w-full rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[14px] tabular-nums text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                  className="field mt-2 tabular-nums"
                 />
               </label>
 
-              <label className="block text-[12px] text-[var(--ink-secondary)]">
+              <label className="field-label">
                 Sex
                 <select
                   value={profile.sex}
@@ -255,7 +230,7 @@ export function SettingsView({
                       sex: e.target.value as BiologicalSex,
                     }))
                   }
-                  className="mt-1.5 w-full rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[14px] text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                  className="field mt-2"
                 >
                   <option value="male">Male</option>
                   <option value="female">Female</option>
@@ -263,7 +238,7 @@ export function SettingsView({
                 </select>
               </label>
 
-              <label className="block text-[12px] text-[var(--ink-secondary)]">
+              <label className="field-label">
                 Height (cm)
                 <input
                   type="number"
@@ -276,11 +251,11 @@ export function SettingsView({
                       heightCm: Number(e.target.value) || 175,
                     }))
                   }
-                  className="mt-1.5 w-full rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[14px] tabular-nums text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                  className="field mt-2 tabular-nums"
                 />
               </label>
 
-              <label className="block text-[12px] text-[var(--ink-secondary)]">
+              <label className="field-label">
                 Units
                 <select
                   value={profile.units}
@@ -290,7 +265,7 @@ export function SettingsView({
                       units: e.target.value === "imperial" ? "imperial" : "metric",
                     }))
                   }
-                  className="mt-1.5 w-full rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[14px] text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                  className="field mt-2"
                 >
                   <option value="metric">Metric (kg / km)</option>
                   <option value="imperial">Imperial (lb / mi)</option>
@@ -299,14 +274,14 @@ export function SettingsView({
             </div>
           </section>
 
-          <section className="glass-card rounded-[7px] p-6">
+          <section className="glass-card p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[17px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+              <h2 className="card-title">
                 Daily nutrition targets
               </h2>
 
               <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex cursor-pointer items-center gap-2 text-[12px] text-[var(--ink-secondary)]">
+                <label className="hit-target relative inline-flex cursor-pointer items-center gap-2 text-[12px] text-[var(--ink-secondary)]">
                   <input
                     type="checkbox"
                     checked={autoBalanceMacros}
@@ -320,7 +295,7 @@ export function SettingsView({
                         }));
                       }
                     }}
-                    className="h-3.5 w-3.5 accent-[var(--accent-olive)]"
+                    className="h-4 w-4 accent-[var(--accent-olive)]"
                   />
                   <span>Auto-balance macros on calorie change</span>
                 </label>
@@ -333,7 +308,7 @@ export function SettingsView({
                       ...balanceMacrosForCalories(p.calorieTarget),
                     }))
                   }
-                  className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                  className="btn-tactile btn btn-secondary btn-sm"
                 >
                   <Sparkles className="h-3.5 w-3.5 text-[var(--accent-olive)]" strokeWidth={1.7} />
                   <span>Balance macros</span>
@@ -341,8 +316,8 @@ export function SettingsView({
               </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <label className="block text-[12px] text-[var(--ink-secondary)]">
+            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <label className="field-label">
                 Calories (kcal)
                 <input
                   type="number"
@@ -358,11 +333,11 @@ export function SettingsView({
                       ...(autoBalanceMacros ? balanceMacrosForCalories(nextKcal) : {}),
                     }));
                   }}
-                  className="mt-1.5 w-full rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[14px] tabular-nums text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                  className="field mt-2 tabular-nums"
                 />
               </label>
 
-              <label className="block text-[12px] text-[var(--ink-secondary)]">
+              <label className="field-label">
                 Protein (g)
                 <input
                   type="number"
@@ -375,11 +350,11 @@ export function SettingsView({
                       proteinTargetG: Number(e.target.value) || 150,
                     }))
                   }
-                  className="mt-1.5 w-full rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[14px] tabular-nums text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                  className="field mt-2 tabular-nums"
                 />
               </label>
 
-              <label className="block text-[12px] text-[var(--ink-secondary)]">
+              <label className="field-label">
                 Carbs (g)
                 <input
                   type="number"
@@ -392,11 +367,11 @@ export function SettingsView({
                       carbsTargetG: Number(e.target.value) || 240,
                     }))
                   }
-                  className="mt-1.5 w-full rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[14px] tabular-nums text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                  className="field mt-2 tabular-nums"
                 />
               </label>
 
-              <label className="block text-[12px] text-[var(--ink-secondary)]">
+              <label className="field-label">
                 Fat (g)
                 <input
                   type="number"
@@ -409,25 +384,26 @@ export function SettingsView({
                       fatTargetG: Number(e.target.value) || 70,
                     }))
                   }
-                  className="mt-1.5 w-full rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[14px] tabular-nums text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                  className="field mt-2 tabular-nums"
                 />
               </label>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <span className="text-[12px] tabular-nums text-[var(--ink-muted)]">
                 Macro total:{" "}
                 {(
                   profile.proteinTargetG * 4 +
                   profile.carbsTargetG * 4 +
                   profile.fatTargetG * 9
-                ).toLocaleString()}{" "}
+                ).toLocaleString("en-US")}{" "}
                 kcal (30% P · 45% C · 25% F when balanced)
               </span>
               <button
                 type="submit"
                 disabled={busy === "profile-save"}
-                className="btn-tactile rounded-full bg-[var(--cta-bg)] px-6 py-2.5 text-[13px] font-medium text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)] disabled:opacity-50"
+                aria-busy={busy === "profile-save"}
+                className="btn-tactile btn btn-primary"
               >
                 {busy === "profile-save" ? "Saving…" : "Save profile"}
               </button>
@@ -435,268 +411,261 @@ export function SettingsView({
           </section>
         </form>
       ) : (
-        <div className="space-y-8">
-      <section className="glass-card flex items-center gap-3 rounded-[7px] px-6 py-4">
-        <Database className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.6} aria-hidden="true" />
-        <div className="text-[14px] text-[var(--ink-primary)]">
-          <span className="font-medium">
-            {status.storageMode === "postgres" ? "PostgreSQL" : "Local demo store"}
-          </span>
-          <span className="ml-2 text-[13px] text-[var(--ink-secondary)]">
-            {status.storageMode === "postgres"
-              ? "Connected via DATABASE_URL"
-              : "Set DATABASE_URL and run npm run db:push for Postgres"}
-          </span>
-        </div>
-      </section>
-
-      <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-        {/* Google Health API */}
-        <div className="glass-card glass-card-interactive rounded-[7px] p-6">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-[17px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-              Google Health API
-            </h2>
-            <span
-              className={`rounded-full px-3 py-1 text-[11px] font-medium ${
-                status.googleHealth.connected
-                  ? "bg-[var(--accent-olive-soft)] text-[var(--accent-olive)]"
-                  : "bg-[var(--bg-cream)] text-[var(--ink-secondary)]"
-              }`}
-            >
-              {status.googleHealth.connected ? "Connected" : "Not connected"}
-            </span>
-          </div>
-
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            <a
-              href="/api/integrations/google/connect"
-              className="btn-tactile inline-flex h-10 items-center gap-2 rounded-full bg-[var(--cta-bg)] px-4 text-[13px] font-medium text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)]"
-            >
-              Connect Google
-              <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
-            </a>
-            <button
-              type="button"
-              onClick={() => handleSync("google")}
-              disabled={busy === "google"}
-              className="btn-tactile inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 text-[13px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-cream)] disabled:opacity-50"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${busy === "google" ? "animate-spin" : ""}`}
-                strokeWidth={1.6}
-                aria-hidden="true"
-              />
-              Sync 30d
-            </button>
-          </div>
-
-          {status.googleHealth.lastSync && (
-            <div className="mt-3 text-[12px] tabular-nums text-[var(--ink-muted)]">
-              Last sync: {status.googleHealth.lastSync.finishedAt.slice(0, 16).replace("T", " ")} UTC (
-              {status.googleHealth.lastSync.recordsSynced} days)
+        <div className="space-y-4">
+          <section className="glass-card flex items-center gap-3 p-4 sm:px-5">
+            <Database className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.6} aria-hidden="true" />
+            <div className="text-[13px] text-[var(--ink-primary)]">
+              <span className="font-medium">
+                {status.storageMode === "postgres" ? "PostgreSQL" : "Local demo store"}
+              </span>
+              <span className="ml-2 text-[var(--ink-secondary)]">
+                {status.storageMode === "postgres"
+                  ? "Connected via DATABASE_URL"
+                  : "Set DATABASE_URL and run npm run db:push for Postgres"}
+              </span>
             </div>
-          )}
+          </section>
 
-          <div className="mt-5 rounded-[5px] bg-[var(--bg-canvas)] p-4 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
-            Primary source for Fitbit Air overnight vitals &amp; sleep. Redirect URI:{" "}
-            <code className="font-mono text-[11px] text-[var(--ink-primary)]">
-              {base}/api/integrations/google/callback
-            </code>
-          </div>
-        </div>
+          <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {/* Google Health API */}
+            <div className="glass-card p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="card-title">
+                  Google Health API
+                </h2>
+                <span
+                  className={`badge ${status.googleHealth.connected ? "badge-positive" : ""}`}
+                >
+                  {status.googleHealth.connected ? "Connected" : "Not connected"}
+                </span>
+              </div>
 
-        {/* Apple Health / Apple Watch */}
-        <div className="glass-card glass-card-interactive rounded-[7px] p-6">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-[17px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-              Apple Health
-            </h2>
-            <span className="rounded-full bg-[var(--accent-olive-soft)] px-3 py-1 text-[11px] font-medium text-[var(--accent-olive)]">
-              Webhook ready
-            </span>
-          </div>
-
-          <div className="mt-5 flex items-center gap-2">
-            <code className="flex-1 truncate rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-[11px] text-[var(--ink-primary)]">
-              {appleUrl}
-            </code>
-            <button
-              type="button"
-              onClick={() => handleCopy("apple", appleUrl)}
-              className="btn-tactile inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--cta-bg)] px-3.5 text-[12px] font-medium text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)]"
-            >
-              {copied === "apple" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied === "apple" ? "Copied" : "Copy"}
-            </button>
-          </div>
-
-          {status.appleHealth.lastSync && (
-            <div className="mt-3 text-[12px] tabular-nums text-[var(--ink-muted)]">
-              Last push: {status.appleHealth.lastSync.finishedAt.slice(0, 16).replace("T", " ")} UTC (
-              {status.appleHealth.lastSync.recordsSynced} items)
-            </div>
-          )}
-
-          <div className="mt-5 rounded-[5px] bg-[var(--bg-canvas)] p-4 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
-            Point iOS <strong>Health Auto Export</strong> (REST API) to this URL for Apple Watch runs &amp; VO2 max. Overlapping workouts (±15m) auto-deduplicate against Hevy and Google Health. On a hosted server, set <code className="font-mono text-[11px] text-[var(--ink-primary)]">APPLE_HEALTH_INGEST_KEY</code> and send it in an <code className="font-mono text-[11px] text-[var(--ink-primary)]">Authorization: Bearer</code> header.
-          </div>
-        </div>
-
-        {/* Hevy API */}
-        <div className="glass-card glass-card-interactive rounded-[7px] p-6">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-[17px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-              Hevy
-            </h2>
-            <span
-              className={`rounded-full px-3 py-1 text-[11px] font-medium ${
-                status.hevy.connected
-                  ? "bg-[var(--accent-olive-soft)] text-[var(--accent-olive)]"
-                  : "bg-[var(--bg-cream)] text-[var(--ink-secondary)]"
-              }`}
-            >
-              {status.hevy.connected ? "Connected" : "Not connected"}
-            </span>
-          </div>
-
-          {!status.hevy.connected || editingHevyKey ? (
-            <form onSubmit={handleSaveHevyKey} className="mt-5 flex gap-2">
-              <label htmlFor="hevy-key" className="sr-only">
-                Hevy API Key
-              </label>
-              <input
-                id="hevy-key"
-                type="password"
-                placeholder="Hevy Pro API key"
-                value={hevyKey}
-                onChange={(e) => setHevyKey(e.target.value)}
-                className="min-w-0 flex-1 rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3 py-2 text-[13px] text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:border-[var(--border-strong)]"
-              />
-              <button
-                type="submit"
-                disabled={busy === "hevy-save"}
-                className="btn-tactile h-10 rounded-full bg-[var(--cta-bg)] px-4 text-[13px] font-medium text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)] disabled:opacity-50"
-              >
-                Save
-              </button>
-              {status.hevy.connected && (
+              <div className="mt-4 flex flex-wrap gap-3">
+                <a
+                  href="/api/integrations/google/connect"
+                  className="btn-tactile btn btn-primary"
+                >
+                  Connect Google
+                  <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                </a>
                 <button
                   type="button"
-                  onClick={() => {
-                    setEditingHevyKey(false);
-                    setHevyKey("");
-                  }}
-                  className="btn-tactile h-10 rounded-full border border-[var(--border-line)] px-3 text-[12px] text-[var(--ink-secondary)] hover:bg-[var(--bg-cream)]"
+                  onClick={() => handleSync("google")}
+                  disabled={busy === "google"}
+                  aria-busy={busy === "google"}
+                  className="btn-tactile btn btn-secondary"
                 >
-                  Cancel
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${busy === "google" ? "animate-spin" : ""}`}
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
+                  Sync 30d
                 </button>
-              )}
-            </form>
-          ) : null}
+              </div>
 
-          <div className={`${!status.hevy.connected || editingHevyKey ? "mt-3" : "mt-5"} flex flex-wrap items-center gap-2.5`}>
-            <button
-              type="button"
-              onClick={() => handleSync("hevy")}
-              disabled={busy === "hevy"}
-              className={`btn-tactile inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13px] font-medium disabled:opacity-50 ${
-                status.hevy.connected && !editingHevyKey
-                  ? "bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)]"
-                  : "border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--ink-primary)] hover:bg-[var(--bg-cream)]"
-              }`}
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${busy === "hevy" ? "animate-spin" : ""}`}
-                strokeWidth={1.6}
-                aria-hidden="true"
-              />
-              Sync workouts
-            </button>
-            {status.hevy.connected && !editingHevyKey && (
+              {status.googleHealth.lastSync && (
+                <div className="mt-3 text-[12px] tabular-nums text-[var(--ink-muted)]">
+                  Last sync: {status.googleHealth.lastSync.finishedAt.slice(0, 16).replace("T", " ")} UTC (
+                  {status.googleHealth.lastSync.recordsSynced} days)
+                </div>
+              )}
+
+              <div className="mt-4 inset break-words">
+                Primary source for Fitbit Air overnight vitals &amp; sleep. Redirect URI:{" "}
+                <code className="break-all font-mono text-[11px] text-[var(--ink-primary)]">
+                  {base}/api/integrations/google/callback
+                </code>
+              </div>
+            </div>
+
+            {/* Apple Health / Apple Watch */}
+            <div className="glass-card p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="card-title">
+                  Apple Health
+                </h2>
+                <span className="badge badge-positive">
+                  Webhook ready
+                </span>
+              </div>
+
+              <div className="mt-4 flex items-center gap-2">
+                <code className="inset min-w-0 flex-1 truncate px-3 py-2 font-mono text-[11px] text-[var(--ink-primary)]">
+                  {appleUrl}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => handleCopy("apple", appleUrl)}
+                  className="btn-tactile btn btn-primary"
+                >
+                  {copied === "apple" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied === "apple" ? "Copied" : "Copy"}
+                </button>
+              </div>
+
+              {status.appleHealth.lastSync && (
+                <div className="mt-3 text-[12px] tabular-nums text-[var(--ink-muted)]">
+                  Last push: {status.appleHealth.lastSync.finishedAt.slice(0, 16).replace("T", " ")} UTC (
+                  {status.appleHealth.lastSync.recordsSynced} items)
+                </div>
+              )}
+
+              <div className="mt-4 inset break-words">
+                Point iOS <strong>Health Auto Export</strong> (REST API) to this URL for Apple Watch runs &amp; VO2 max. Overlapping workouts (±15m) auto-deduplicate against Hevy and Google Health. On a hosted server, set <code className="font-mono text-[11px] text-[var(--ink-primary)]">APPLE_HEALTH_INGEST_KEY</code> and send it in an <code className="font-mono text-[11px] text-[var(--ink-primary)]">Authorization: Bearer</code> header.
+              </div>
+            </div>
+
+            {/* Hevy API */}
+            <div className="glass-card p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="card-title">
+                  Hevy
+                </h2>
+                <span
+                  className={`badge ${status.hevy.connected ? "badge-positive" : ""}`}
+                >
+                  {status.hevy.connected ? "Connected" : "Not connected"}
+                </span>
+              </div>
+
+              {!status.hevy.connected || editingHevyKey ? (
+                <form onSubmit={handleSaveHevyKey} className="mt-4 flex gap-2">
+                  <label htmlFor="hevy-key" className="sr-only">
+                    Hevy API Key
+                  </label>
+                  <input
+                    id="hevy-key"
+                    type="password"
+                    placeholder="Hevy Pro API key"
+                    value={hevyKey}
+                    onChange={(e) => setHevyKey(e.target.value)}
+                    className="field flex-1"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy === "hevy-save"}
+                  aria-busy={busy === "hevy-save"}
+                    className="btn-tactile btn btn-primary"
+                  >
+                    Save
+                  </button>
+                  {status.hevy.connected && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingHevyKey(false);
+                        setHevyKey("");
+                      }}
+                      className="btn-tactile btn btn-secondary"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </form>
+              ) : null}
+
+              <div className={`${!status.hevy.connected || editingHevyKey ? "mt-3" : "mt-4"} flex flex-wrap items-center gap-3`}>
+                <button
+                  type="button"
+                  onClick={() => handleSync("hevy")}
+                  disabled={busy === "hevy"}
+                  aria-busy={busy === "hevy"}
+                  className={`btn-tactile btn ${
+                    status.hevy.connected && !editingHevyKey ? "btn-primary" : "btn-secondary"
+                  }`}
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${busy === "hevy" ? "animate-spin" : ""}`}
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
+                  Sync workouts
+                </button>
+                {status.hevy.connected && !editingHevyKey && (
+                  <button
+                    type="button"
+                    onClick={() => setEditingHevyKey(true)}
+                    className="btn-tactile btn btn-secondary"
+                  >
+                    Replace key
+                  </button>
+                )}
+              </div>
+
+              {status.hevy.lastSync && (
+                <div className="mt-3 text-[12px] tabular-nums text-[var(--ink-muted)]">
+                  Last sync: {status.hevy.lastSync.finishedAt.slice(0, 16).replace("T", " ")} UTC (
+                  {status.hevy.lastSync.recordsSynced} workouts)
+                </div>
+              )}
+
+              <div className="mt-4 inset break-words">
+                Settings → Developer → API Key in Hevy Web, or set{" "}
+                <code className="font-mono text-[11px] text-[var(--ink-primary)]">HEVY_API_KEY</code>.
+              </div>
+            </div>
+          </section>
+
+          {/* Multi-Device Wearable Connectors (Oura, WHOOP, Polar, Strava, Withings, Ultrahuman, Garmin, Amazfit, Samsung, Coros/Suunto + GPX/TCX) */}
+          <DeviceConnectorsGrid
+            status={status}
+            baseUrl={base}
+            onMessage={(msg) => setMessage(msg || null)}
+            onRefreshStatus={refreshStatus}
+          />
+
+          {/* MCP Server Panel */}
+          <section className="glass-card p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <Cpu className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.6} aria-hidden="true" />
+                <div className="min-w-0">
+                  <h2 className="card-title">
+                    MCP server
+                  </h2>
+                  <p className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">
+                    <code className="break-all font-mono text-[12px] text-[var(--accent-indigo)]">{mcpUrl}</code>
+                    {" · "}
+                    {status.mcp.authRequired ? "Bearer auth enabled" : "Set MCP_API_KEY before hosting"}
+                  </p>
+                </div>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setEditingHevyKey(true)}
-                className="btn-tactile inline-flex h-10 items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 text-[13px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-cream)]"
+                onClick={() => handleCopy("mcp", claudeConfig)}
+                className="btn-tactile btn btn-primary"
               >
-                Replace key
+                {copied === "mcp" ? (
+                  <Check className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+                )}
+                {copied === "mcp" ? "Copied" : "Copy config"}
               </button>
-            )}
-          </div>
-
-          {status.hevy.lastSync && (
-            <div className="mt-3 text-[12px] tabular-nums text-[var(--ink-muted)]">
-              Last sync: {status.hevy.lastSync.finishedAt.slice(0, 16).replace("T", " ")} UTC (
-              {status.hevy.lastSync.recordsSynced} workouts)
             </div>
-          )}
 
-          <div className="mt-5 rounded-[5px] bg-[var(--bg-canvas)] p-4 text-[12px] text-[var(--ink-secondary)]">
-            Settings → Developer → API Key in Hevy Web, or set{" "}
-            <code className="font-mono text-[11px] text-[var(--ink-primary)]">HEVY_API_KEY</code>.
-          </div>
-        </div>
-      </section>
+            <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+              <pre tabIndex={0} aria-label="MCP client configuration" className="inset min-w-0 overflow-x-auto p-4 font-mono text-[var(--ink-primary)]">
+                {claudeConfig}
+              </pre>
 
-      {/* Multi-Device Wearable Connectors (Oura, WHOOP, Polar, Strava, Withings, Ultrahuman, Garmin, Amazfit, Samsung, Coros/Suunto + GPX/TCX) */}
-      <DeviceConnectorsGrid
-        status={status}
-        baseUrl={base}
-        onMessage={(msg) => setMessage(msg || null)}
-        onRefreshStatus={refreshStatus}
-      />
-
-      {/* MCP Server Panel */}
-      <section className="glass-card rounded-[7px] p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Cpu className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.6} aria-hidden="true" />
-            <div>
-              <h2 className="text-[17px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-                MCP server
-              </h2>
-              <p className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">
-                <code className="font-mono text-[12px] text-[var(--accent-indigo)]">{mcpUrl}</code>
-                {" · "}
-                {status.mcp.authRequired ? "Bearer auth enabled" : "Set MCP_API_KEY before hosting"}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => handleCopy("mcp", claudeConfig)}
-            className="btn-tactile inline-flex h-9 items-center gap-2 rounded-[5px] bg-[var(--cta-bg)] px-4 text-[12px] font-medium text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)]"
-          >
-            {copied === "mcp" ? (
-              <Check className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
-            ) : (
-              <Copy className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
-            )}
-            {copied === "mcp" ? "Copied" : "Copy config"}
-          </button>
-        </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <pre className="overflow-x-auto rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 font-mono text-[12px] text-[var(--ink-primary)]">
-            {claudeConfig}
-          </pre>
-
-          <div className="space-y-2">
-            {MCP_TOOLS.map((t) => (
-              <div
-                key={t.name}
-                className="rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5"
-              >
-                <code className="font-mono text-[12px] text-[var(--accent-indigo)]">
-                  {t.name}
-                </code>
-                <p className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">{t.desc}</p>
+              <div className="min-w-0 divide-y divide-[var(--border-subtle)]">
+                {MCP_TOOLS.map((t) => (
+                  <div
+                    key={t.name}
+                    className="py-3 first:pt-0 last:pb-0"
+                  >
+                    <code className="font-mono text-[12px] text-[var(--accent-indigo)]">
+                      {t.name}
+                    </code>
+                    <p className="mt-0.5 text-[12px] text-[var(--ink-secondary)]">{t.desc}</p>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            </div>
+          </section>
         </div>
       )}
     </div>

@@ -140,22 +140,22 @@ export function BarcodeScannerModal({
       role="dialog"
       aria-modal="true"
       aria-label="Scan food barcode"
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-[var(--scrim)] p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="glass-popover w-full max-w-[400px] overflow-hidden rounded-[10px] p-4">
+      <div className="glass-popover w-full max-w-[400px] overflow-hidden p-4">
         <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[14px] font-medium text-[var(--ink-primary)]">
+          <div className="card-title flex items-center gap-2">
             <Camera className="h-4 w-4 text-[var(--ink-secondary)]" strokeWidth={1.7} />
-            <span>Scan barcode</span>
+            <h2>Scan barcode</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close scanner"
-            className="btn-tactile inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            className="btn-tactile btn-icon btn-secondary"
           >
             <X className="h-4 w-4" strokeWidth={1.8} />
           </button>
@@ -174,7 +174,7 @@ export function BarcodeScannerModal({
           {!error && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <div className="relative h-28 w-56 rounded-[5px] border-2 border-white/75 shadow-[0_0_0_9999px_rgba(0,0,0,0.42)]">
-                <span className="absolute inset-x-3 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-[#3dd6c8] opacity-85" />
+                <span className="absolute inset-x-3 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-[var(--data-sleep)] opacity-85" />
               </div>
             </div>
           )}
@@ -186,7 +186,7 @@ export function BarcodeScannerModal({
           )}
 
           {error && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/85 p-5 text-center text-[13px] text-[var(--accent-danger)]">
+            <div role="alert" className="absolute inset-0 flex items-center justify-center bg-black/85 p-4 text-center text-[13px] text-white">
               {error}
             </div>
           )}

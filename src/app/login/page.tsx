@@ -2,7 +2,6 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { HeltLogoMark } from "@/components/HeltLogo";
 
 function LoginForm() {
   const router = useRouter();
@@ -44,18 +43,15 @@ function LoginForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="glass-card w-full max-w-[380px] rounded-[7px] p-6 sm:p-8"
+      className="glass-card w-full max-w-[380px] p-4 sm:p-5"
     >
-      <div className="flex items-center gap-3">
-        <HeltLogoMark className="h-8 w-8" />
-        <h1 className="text-[20px] font-medium tracking-[0.06em] uppercase text-[var(--ink-primary)]">
-          Helt
-        </h1>
-      </div>
+      <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[0.02em] text-[var(--ink-primary)] sm:text-[30px]">
+        HELT
+      </h1>
 
-      <div className="mt-6 space-y-3">
+      <div className="mt-5 space-y-4">
         <div>
-          <label htmlFor="baseline-password" className="sr-only">
+          <label htmlFor="baseline-password" className="field-label">
             Password
           </label>
           <input
@@ -65,17 +61,19 @@ function LoginForm() {
             autoComplete="current-password"
             autoFocus
             required
-            placeholder="Password"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "login-error" : undefined}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-4 py-3 text-[15px] text-[var(--ink-primary)] placeholder-[var(--ink-muted)] focus:border-[var(--border-strong)]"
+            className="field mt-2"
           />
         </div>
 
         {error && (
           <div
+            id="login-error"
             role="alert"
-            className="rounded-[5px] bg-[var(--accent-danger-soft)] px-3.5 py-2 text-[13px] text-[var(--accent-danger)]"
+            className="rounded-[5px] bg-[var(--accent-danger-soft)] px-3 py-2 text-[13px] text-[var(--accent-danger)]"
           >
             {error}
           </div>
@@ -84,7 +82,8 @@ function LoginForm() {
         <button
           type="submit"
           disabled={busy}
-          className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--cta-bg)] px-5 text-[14px] font-medium text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)] disabled:opacity-50"
+          aria-busy={busy}
+          className="btn-tactile btn btn-primary w-full"
         >
           {busy ? "Unlocking…" : "Unlock"}
         </button>

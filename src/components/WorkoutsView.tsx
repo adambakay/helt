@@ -12,11 +12,14 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { CHART_TOOLTIP_STYLE } from "@/components/chart-theme";
 import { ChevronDown, ChevronRight, RefreshCw } from "lucide-react";
 import {
   aggregateWeeklyWorkouts,
   buildExerciseProgression,
 } from "@/lib/analytics";
+import { PageHeader } from "@/components/PageHeader";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import type { Workout } from "@/types/health";
 
 type SourceFilter = "all" | "hevy" | "google_health" | "apple_health";
@@ -100,17 +103,14 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
   }
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-[30px]">
-          Workouts
-        </h1>
-
+    <div className="space-y-4">
+      <PageHeader title="Workouts">
         <button
           type="button"
           onClick={handleHevySync}
           disabled={syncing}
-          className="btn-tactile inline-flex h-10 items-center gap-2 rounded-full bg-[var(--cta-bg)] px-5 text-[13px] font-medium text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)] disabled:opacity-50"
+          aria-busy={syncing}
+          className="btn-tactile btn btn-primary"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`}
@@ -119,23 +119,23 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
           />
           {syncing ? "Syncing…" : "Sync Hevy"}
         </button>
-      </header>
+      </PageHeader>
 
       {syncMessage && (
         <div
           role="status"
-          className="rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-cream)] px-4 py-2.5 text-[13px] text-[var(--ink-secondary)]"
+          className="rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-cream)] px-4 py-3 text-[13px] text-[var(--ink-secondary)]"
         >
           {syncMessage}
         </div>
       )}
 
-      <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <div className="rounded-[7px] bg-[var(--bg-surface)] p-6">
-          <h2 className="mb-4 text-[16px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="glass-card p-4 sm:p-5">
+          <h2 className="card-title mb-4">
             Weekly volume (kg)
           </h2>
-          <div className="h-[230px] w-full">
+          <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={weeklySummary}
@@ -156,15 +156,9 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
                   width={52}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--bg-cream)",
-                    borderColor: "var(--border-strong)",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                    color: "var(--ink-primary)",
-                  }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
                   formatter={(v: unknown) => [
-                    `${Number(v).toLocaleString()} kg`,
+                    `${Number(v).toLocaleString("en-US")} kg`,
                     "Volume",
                   ]}
                 />
@@ -172,7 +166,7 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
                   dataKey="totalVolumeKg"
                   fill="var(--ink-primary)"
                   fillOpacity={0.82}
-                  radius={[6, 6, 0, 0]}
+                  radius={[4, 4, 0, 0]}
                   isAnimationActive={false}
                 />
               </BarChart>
@@ -180,9 +174,9 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
           </div>
         </div>
 
-        <div className="rounded-[7px] bg-[var(--bg-surface)] p-6">
+        <div className="glass-card p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[16px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+            <h2 className="card-title">
               Estimated 1RM
             </h2>
             <label className="sr-only" htmlFor="exercise-select">
@@ -192,7 +186,7 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
               id="exercise-select"
               value={selectedExercise}
               onChange={(e) => setSelectedExercise(e.target.value)}
-              className="rounded-full border border-[var(--border-line)] bg-[var(--bg-cream)] px-3.5 py-1 text-[12px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+              className="field w-auto max-w-full"
             >
               {exerciseNames.map((name) => (
                 <option key={name} value={name}>
@@ -202,7 +196,7 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
             </select>
           </div>
 
-          <div className="h-[230px] w-full">
+          <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={progression}
@@ -224,13 +218,7 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
                   width={48}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: "var(--bg-cream)",
-                    borderColor: "var(--border-strong)",
-                    borderRadius: "12px",
-                    fontSize: "12px",
-                    color: "var(--ink-primary)",
-                  }}
+                  contentStyle={CHART_TOOLTIP_STYLE}
                   formatter={(v: unknown, name: string) => [
                     `${v} kg`,
                     name === "bestE1RmKg" ? "Est. 1RM" : "Top set",
@@ -250,43 +238,26 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-[7px] bg-[var(--bg-surface)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-6 py-4">
-          <h2 className="text-[16px] font-medium text-[var(--ink-primary)]">
+      <section className="glass-card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-4 sm:px-5">
+          <h2 className="card-title">
             Sessions{" "}
             <span className="text-[13px] font-normal tabular-nums text-[var(--ink-muted)]">
               ({filteredWorkouts.length})
             </span>
           </h2>
 
-          <div
-            role="group"
-            aria-label="Filter workouts by source"
-            className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-canvas)] p-1"
-          >
-            {(
-              [
-                { key: "all", label: "All" },
-                { key: "hevy", label: "Hevy" },
-                { key: "google_health", label: "Google Health" },
-                { key: "apple_health", label: "Apple Health" },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.key}
-                type="button"
-                aria-pressed={sourceFilter === opt.key}
-                onClick={() => setSourceFilter(opt.key)}
-                className={`btn-tactile rounded-full px-3 py-1 text-[12px] font-medium ${
-                  sourceFilter === opt.key
-                    ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
-                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label="Filter workouts by source"
+            options={[
+              { key: "all", label: "All" },
+              { key: "hevy", label: "Hevy" },
+              { key: "google_health", label: "Google Health" },
+              { key: "apple_health", label: "Apple Health" },
+            ]}
+            value={sourceFilter}
+            onChange={setSourceFilter}
+          />
         </div>
 
         <div className="divide-y divide-[var(--border-subtle)]">
@@ -301,7 +272,7 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
                   onClick={() =>
                     hasExercises && setExpandedId(expanded ? null : w.id)
                   }
-                  className={`row-hover flex w-full items-center gap-4 px-6 py-3.5 text-left ${
+                  className={`row-hover flex w-full items-center min-h-[52px] gap-4 px-4 py-3 text-left sm:px-5 ${
                     hasExercises ? "cursor-pointer" : "cursor-default"
                   }`}
                 >
@@ -317,18 +288,18 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
                   <span className="w-24 shrink-0 text-[12px] tabular-nums text-[var(--ink-muted)]">
                     {w.date}
                   </span>
-                  <span className="flex-1 text-[14px] text-[var(--ink-primary)]">
+                  <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[var(--ink-primary)]">
                     {w.title}
                   </span>
-                  <span className="rounded-full bg-[var(--bg-cream)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
+                  <span className="badge max-md:hidden">
                     {sourceLabel(w.source)}
                   </span>
-                  <span className="w-20 text-right text-[12px] tabular-nums text-[var(--ink-secondary)]">
+                  <span className="w-20 text-right max-sm:hidden text-[12px] tabular-nums text-[var(--ink-secondary)]">
                     {w.durationMin} min
                   </span>
                   <span className="w-24 text-right text-[12px] tabular-nums text-[var(--ink-primary)]">
                     {w.volumeKg
-                      ? `${w.volumeKg.toLocaleString()} kg`
+                      ? `${w.volumeKg.toLocaleString("en-US")} kg`
                       : w.avgHrBpm
                         ? `${w.avgHrBpm} bpm`
                         : "—"}
@@ -336,13 +307,11 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
                 </button>
 
                 {expanded && hasExercises && (
-                  <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-14 py-5">
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                  <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-cream)] p-4 sm:px-12 sm:py-5">
+                    <div className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
                       {w.exercises.map((ex, idx) => (
                         <div
-                          key={`${w.id}-${idx}`}
-                          className="rounded-[5px] bg-[var(--bg-surface)] p-4"
-                        >
+                          key={`${w.id}-${idx}`}>
                           <div className="text-[13px] font-medium text-[var(--ink-primary)]">
                             {ex.title}
                           </div>

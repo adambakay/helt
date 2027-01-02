@@ -18,11 +18,11 @@ export interface HrZoneDefinition {
  * - Z5 (VO2 max):   184+ bpm
  */
 export const HR_ZONES: HrZoneDefinition[] = [
-  { key: "z1", label: "Zone 1", minBpm: null, maxBpm: 135, rangeLabel: "<136 bpm", color: "#5fa8ff" },
-  { key: "z2", label: "Zone 2", minBpm: 136, maxBpm: 154, rangeLabel: "136–154 bpm", color: "#3dd6c8" },
-  { key: "z3", label: "Zone 3", minBpm: 155, maxBpm: 169, rangeLabel: "155–169 bpm", color: "#8fcf5f" },
-  { key: "z4", label: "Zone 4", minBpm: 170, maxBpm: 183, rangeLabel: "170–183 bpm", color: "#f2a93b" },
-  { key: "z5", label: "Zone 5", minBpm: 184, maxBpm: null, rangeLabel: "184+ bpm", color: "#ef5b67" },
+  { key: "z1", label: "Zone 1", minBpm: null, maxBpm: 135, rangeLabel: "<136 bpm", color: "var(--zone-1)" },
+  { key: "z2", label: "Zone 2", minBpm: 136, maxBpm: 154, rangeLabel: "136–154 bpm", color: "var(--zone-2)" },
+  { key: "z3", label: "Zone 3", minBpm: 155, maxBpm: 169, rangeLabel: "155–169 bpm", color: "var(--zone-3)" },
+  { key: "z4", label: "Zone 4", minBpm: 170, maxBpm: 183, rangeLabel: "170–183 bpm", color: "var(--zone-4)" },
+  { key: "z5", label: "Zone 5", minBpm: 184, maxBpm: null, rangeLabel: "184+ bpm", color: "var(--zone-5)" },
 ];
 
 export function classifyHrZone(bpm: number): keyof HrZonesMinutes {
@@ -35,7 +35,7 @@ export function classifyHrZone(bpm: number): keyof HrZonesMinutes {
 
 export function hrZoneColor(bpm: number): string {
   const key = classifyHrZone(bpm);
-  return HR_ZONES.find((z) => z.key === key)?.color ?? "#5fa8ff";
+  return HR_ZONES.find((z) => z.key === key)?.color ?? "var(--zone-1)";
 }
 
 export function computeZonesFromHrSeries(

@@ -25,8 +25,8 @@ const STATUS_META: Record<
   },
   on_break: {
     label: "On Break",
-    color: "#5fa8ff",
-    bgSoft: "color-mix(in oklab, #5fa8ff 16%, transparent)",
+    color: "var(--data-strain)",
+    bgSoft: "color-mix(in oklab, var(--data-strain) 16%, transparent)",
   },
 };
 
@@ -121,8 +121,9 @@ export function HealthStatusBadge({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label="Training status"
-        className="btn-tactile inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[var(--border-line)] px-3 py-1 text-[12px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+        aria-haspopup="dialog"
+        aria-label={`Training status: ${meta.label}`}
+        className="btn-tactile hit-target relative inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-[var(--border-line)] px-3 text-[12px] font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
         style={{ backgroundColor: meta.bgSoft }}
       >
         <span
@@ -143,9 +144,9 @@ export function HealthStatusBadge({
         <div
           role="dialog"
           aria-label="Set health status"
-          className="glass-popover fixed inset-x-4 top-[118px] z-50 origin-top rounded-[10px] p-4 sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:w-[300px] sm:origin-top-right"
+          className="glass-popover fixed inset-x-4 top-[118px] z-50 max-h-[calc(100dvh-190px-env(safe-area-inset-bottom))] origin-top overflow-y-auto p-4 sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:max-h-none sm:w-[300px] sm:origin-top-right sm:overflow-visible"
         >
-          <div className="mb-3 text-[12px] font-medium text-[var(--ink-secondary)]">
+          <div className="card-label mb-3">
             Status
           </div>
 
@@ -164,10 +165,11 @@ export function HealthStatusBadge({
                       setDraftNote("");
                     }
                   }}
-                  className={`btn-tactile flex items-center gap-2 rounded-[5px] border px-3 py-2 text-left text-[12px] font-medium ${
+                  aria-pressed={selected}
+                  className={`btn-tactile btn justify-start px-3 text-left ${
                     selected
                       ? "border-[var(--border-strong)] text-[var(--ink-primary)]"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-cream)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                      : "btn-secondary"
                   }`}
                   style={selected ? { backgroundColor: m.bgSoft } : undefined}
                 >
@@ -185,20 +187,20 @@ export function HealthStatusBadge({
           {draftStatus !== "active" && (
             <div className="mt-4 space-y-3 border-t border-[var(--border-subtle)] pt-3">
               <div>
-                <div className="mb-1.5 flex items-center justify-between text-[11px] text-[var(--ink-secondary)]">
+                <div className="mb-2 flex items-center justify-between text-[12px] text-[var(--ink-secondary)]">
                   <span>Auto-return to Active</span>
                   {draftExpiry && (
                     <button
                       type="button"
                       onClick={() => setDraftExpiry("")}
-                      className="text-[11px] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                      className="hit-target relative rounded-[4px] px-1 text-[12px] text-[var(--ink-secondary)] underline hover:text-[var(--ink-primary)]"
                     >
                       Clear
                     </button>
                   )}
                 </div>
 
-                <div className="mb-2 flex flex-wrap gap-1.5">
+                <div className="mb-2 flex flex-wrap gap-2">
                   {[
                     { label: "3 days", days: 3 },
                     { label: "1 week", days: 7 },
@@ -211,10 +213,11 @@ export function HealthStatusBadge({
                         key={preset.label}
                         type="button"
                         onClick={() => setDraftExpiry(iso)}
-                        className={`btn-tactile rounded-full border px-2.5 py-1 text-[11px] ${
+                        aria-pressed={active}
+                        className={`btn-tactile btn btn-sm flex-1 ${
                           active
-                            ? "border-[var(--border-strong)] bg-[var(--cta-bg)] font-medium text-[var(--cta-text)]"
-                            : "border-[var(--border-line)] bg-[var(--bg-cream)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                            ? "btn-primary"
+                            : "btn-secondary"
                         }`}
                       >
                         {preset.label}
@@ -225,21 +228,23 @@ export function HealthStatusBadge({
 
                 <input
                   type="date"
+                  aria-label="Return to Active on"
                   min={minDate}
                   value={draftExpiry}
                   onChange={(e) => setDraftExpiry(e.target.value)}
-                  className="w-full rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3 py-2 text-[12px] text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                  className="field"
                 />
               </div>
 
               <div>
                 <input
                   type="text"
+                  aria-label="Status note"
                   maxLength={120}
                   value={draftNote}
                   onChange={(e) => setDraftNote(e.target.value)}
                   placeholder="Optional note (e.g. cold, left knee)"
-                  className="w-full rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-canvas)] px-3 py-2 text-[12px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] outline-none focus:border-[var(--border-strong)]"
+                  className="field"
                 />
               </div>
             </div>
@@ -249,15 +254,16 @@ export function HealthStatusBadge({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="btn-tactile rounded-full px-3 py-1.5 text-[12px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              className="btn-tactile btn btn-ghost btn-sm"
             >
               Cancel
             </button>
             <button
               type="button"
               disabled={saving}
+              aria-busy={saving}
               onClick={() => void save(draftStatus, draftExpiry || null, draftNote || null)}
-              className="btn-tactile rounded-full bg-[var(--cta-bg)] px-4 py-1.5 text-[12px] font-medium text-[var(--cta-text)] disabled:opacity-50"
+              className="btn-tactile btn btn-primary btn-sm"
             >
               {saving ? "Saving…" : "Save"}
             </button>

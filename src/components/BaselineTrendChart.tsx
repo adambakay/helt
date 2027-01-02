@@ -11,6 +11,7 @@ import {
   YAxis,
   CartesianGrid,
 } from "recharts";
+import { CHART_TOOLTIP_STYLE } from "@/components/chart-theme";
 import type { RollingPoint } from "@/lib/analytics";
 
 interface BaselineTrendChartProps {
@@ -50,29 +51,29 @@ export function BaselineTrendChart({
   }));
 
   return (
-    <div className="glass-card glass-card-interactive rounded-[7px] p-6">
+    <div className="glass-card p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-[16px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+        <h2 className="card-title">
           {title}
-        </h3>
-        <div className="flex items-center gap-4 text-[11px] text-[var(--ink-muted)]">
-          <span className="flex items-center gap-1.5">
+        </h2>
+        <div className="legend">
+          <span>
             <span
               className="inline-block h-[2px] w-3.5 rounded-full"
               style={{ backgroundColor: color }}
             />
             30d avg
           </span>
-          <span className="flex items-center gap-1.5">
+          <span>
             <span
-              className="inline-block h-2.5 w-3 rounded-full opacity-50"
+              className="inline-block h-2 w-3 rounded-[2px]"
               style={{ backgroundColor: "var(--chart-band)" }}
             />
             p10–p90
           </span>
-          <span className="flex items-center gap-1.5">
+          <span>
             <span
-              className="inline-block h-1.5 w-1.5 rounded-full"
+              className="inline-block h-2 w-2 rounded-full"
               style={{ backgroundColor: "var(--chart-dot)" }}
             />
             Daily
@@ -108,18 +109,9 @@ export function BaselineTrendChart({
               tickFormatter={formatYAxisTick}
             />
             <Tooltip
-              contentStyle={{
-                backgroundColor: "var(--bg-cream)",
-                borderColor: "var(--border-strong)",
-                borderRadius: "12px",
-                fontSize: "12px",
-                color: "var(--ink-primary)",
-              }}
-              labelStyle={{
-                color: "var(--ink-muted)",
-                fontSize: "11px",
-                marginBottom: 4,
-              }}
+              contentStyle={CHART_TOOLTIP_STYLE}
+              itemStyle={{ color: "var(--ink-primary)" }}
+              labelStyle={{ color: "var(--ink-secondary)", marginBottom: 4 }}
               formatter={(value: unknown, name: string) => {
                 if (name === "bandRange" && Array.isArray(value)) {
                   return [`${value[0]} – ${value[1]} ${unit}`, "60d p10–p90"];

@@ -1,10 +1,10 @@
+import { PageHeader } from "@/components/PageHeader";
+
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-[32px] font-light tracking-[-0.025em] text-[var(--ink-primary)]">
-        Privacy Policy
-      </h1>
-      <div className="glass-card space-y-4 rounded-[7px] p-6 text-[14px] leading-relaxed text-[var(--ink-secondary)]">
+    <div className="mx-auto max-w-2xl space-y-4">
+      <PageHeader title="Privacy Policy" />
+      <div className="glass-card space-y-4 p-4 text-[15px] sm:p-5 leading-relaxed text-[var(--ink-secondary)]">
         <p>
           Baseline is a private, single-user personal health dashboard hosted for the sole use of its owner.
         </p>
