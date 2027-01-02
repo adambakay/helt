@@ -7,12 +7,14 @@
     (function () {
       var t = null;
       try { t = localStorage.getItem('helt-landing-theme'); } catch (e) {}
-      if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      if (t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
     })();
   </script>
-  <title>Helt Docs</title>
+  <title>HELT Docs</title>
   <meta name="description" content="Complete documentation for Helt: how every score, peer-reviewed formula, N-of-1 ML model, wearable connector, MCP tool, and self-hosted deployment works." />
-  <meta name="theme-color" content="#060709" />
+  <meta name="theme-color" content="#07080F" id="theme-color-meta" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="canonical" href="https://helt.dev/docs" />
@@ -21,381 +23,622 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <style>
+    /* ═══════════════════════════════════════════════════════════════════════
+       HELT Docs: Dual-Theme Tactile Editorial System
+       Palette: #FFF0DC · #FF8F2B · #E8382C · #1F4BFF · #07080F
+       ═══════════════════════════════════════════════════════════════════════ */
     :root {
-      --fg: 240, 242, 245;
-      --ink: #060709;
-      --header: rgba(6, 7, 9, 0.88);
-      --panel: #0d0f13;
-      --raised: #151820;
-      --rule: rgba(255, 255, 255, 0.08);
-      --edge: rgba(255, 255, 255, 0.16);
-      --highlight: rgba(255, 255, 255, 0.04);
-      --text: rgb(var(--fg));
-      --text-2: rgba(var(--fg), 0.76);
-      --text-3: rgba(var(--fg), 0.56);
-      --cta-bg: #f0f2f5;
-      --cta-text: #060709;
-      --pos: #22a176;
-      --pos-soft: rgba(34, 161, 118, 0.14);
-      --accent: #7c96d6;
-      --warn: #d9ae51;
-      --focus: rgba(240, 242, 245, 0.78);
+      color-scheme: dark;
+      --cream: #FFF0DC;
+      --amber: #FF8F2B;
+      --vermilion: #E8382C;
+      --cobalt: #1F4BFF;
+      --obsidian: #07080F;
+
+      --bg: #07080F;
+      --surface: #0E101A;
+      --surface-2: #151827;
+      --recessed: #0A0C15;
+      --nav-pill: rgba(20, 23, 36, 0.80);
+      --nav-pill-border: rgba(255, 240, 220, 0.12);
+
+      --ink: #FFF0DC;
+      --ink-2: rgba(255, 240, 220, 0.78);
+      --ink-3: rgba(255, 240, 220, 0.56);
+      --rule: rgba(255, 240, 220, 0.09);
+      --edge: rgba(255, 240, 220, 0.18);
+      --highlight: rgba(255, 240, 220, 0.05);
+
+      --cta-bg: #FFF0DC;
+      --cta-ink: #07080F;
+      --cta-ghost-bg: rgba(255, 240, 220, 0.08);
+
+      --accent-amber: #FFA047;
+      --accent-cobalt: #7DA0FF;
+      --accent-vermilion: #FF6B5E;
+      --accent-sage: #45C996;
+      --amber-soft: rgba(255, 143, 43, 0.16);
+      --cobalt-soft: rgba(31, 75, 255, 0.22);
+      --sage-soft: rgba(69, 201, 150, 0.15);
+
+      --focus: rgba(255, 240, 220, 0.86);
       --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
       --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --r-card: 16px;
+      --r-panel: 12px;
+      --r-pill: 999px;
     }
 
     :root[data-theme="light"] {
-      --fg: 24, 26, 30;
-      --ink: #f4f5f7;
-      --header: rgba(244, 245, 247, 0.88);
-      --panel: #ffffff;
-      --raised: #e9ebef;
-      --rule: rgba(24, 26, 30, 0.11);
-      --edge: rgba(24, 26, 30, 0.24);
-      --highlight: rgba(255, 255, 255, 0.95);
-      --text-2: rgba(var(--fg), 0.74);
-      --text-3: rgba(var(--fg), 0.64);
-      --cta-bg: #181a1e;
-      --cta-text: #f4f5f7;
-      --pos: #016f6b;
-      --pos-soft: rgba(1, 111, 107, 0.12);
-      --accent: #1d55d3;
-      --warn: #9a4a08;
-      --focus: rgba(24, 26, 30, 0.72);
+      color-scheme: light;
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-2: #ECE7DC;
+      --recessed: #EFEAE0;
+      --nav-pill: rgba(255, 255, 255, 0.86);
+      --nav-pill-border: rgba(7, 8, 15, 0.11);
+
+      --ink: #07080F;
+      --ink-2: rgba(7, 8, 15, 0.76);
+      --ink-3: rgba(7, 8, 15, 0.58);
+      --rule: rgba(7, 8, 15, 0.10);
+      --edge: rgba(7, 8, 15, 0.22);
+      --highlight: rgba(255, 255, 255, 0.9);
+
+      --cta-bg: #07080F;
+      --cta-ink: #FFF0DC;
+      --cta-ghost-bg: rgba(7, 8, 15, 0.06);
+
+      --accent-amber: #9C4600;
+      --accent-cobalt: #1F4BFF;
+      --accent-vermilion: #C6281E;
+      --accent-sage: #0E7A56;
+      --amber-soft: rgba(255, 143, 43, 0.18);
+      --cobalt-soft: rgba(31, 75, 255, 0.11);
+      --sage-soft: rgba(14, 122, 86, 0.12);
+
+      --focus: #1F4BFF;
     }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
+    }
     body {
       font-family: var(--sans);
-      background: var(--ink);
-      color: var(--text);
-      line-height: 1.62;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.64;
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
-      caret-color: var(--pos);
-    }
-    ::selection {
-      background: color-mix(in oklab, var(--pos) 28%, transparent);
-      color: var(--text);
+      overflow-x: clip;
     }
     a { color: inherit; text-decoration: none; text-underline-offset: 3px; }
+    button { font: inherit; color: inherit; }
     :where(a, button, [tabindex]):focus-visible {
       outline: 2px solid var(--focus);
       outline-offset: 2px;
     }
+    ::selection {
+      background: rgba(255, 143, 43, 0.28);
+      color: var(--ink);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+    .sr-only:focus-visible {
+      clip: auto;
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      margin: 0;
+      width: auto;
+      height: auto;
+      z-index: 60;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--edge);
+    }
 
     .container {
+      width: 100%;
       max-width: 1120px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* Header */
-    header {
-      position: sticky;
+    /* ── Header: matching floating pill bar & text-only HELT ─────────── */
+    .site-header {
+      position: fixed;
       top: 0;
-      z-index: 40;
-      background: var(--header);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--rule);
-      box-shadow: 0 1px 0 var(--highlight);
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding: 14px 0;
+      pointer-events: none;
     }
-    .nav-inner {
-      height: 60px;
+    .nav-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
+      pointer-events: auto;
     }
     .brand {
       display: inline-flex;
       align-items: center;
-      position: relative;
-      min-height: 36px;
-      font-size: 15px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: var(--r-pill);
+      background: var(--nav-pill);
+      border: 1px solid var(--nav-pill-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
+      color: var(--ink);
+      transition: border-color 150ms ease;
     }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .nav-link {
-      position: relative;
+    .brand:hover { border-color: var(--edge); }
+
+    .nav-pill {
       display: inline-flex;
       align-items: center;
-      min-height: 36px;
-      font-size: 13px;
-      color: var(--text-2);
+      gap: 2px;
+      padding: 4px;
+      border-radius: var(--r-pill);
+      background: var(--nav-pill);
+      border: 1px solid var(--nav-pill-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 28px -14px rgba(7, 8, 15, 0.45);
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
       padding: 0 12px;
-      border-radius: 5px;
+      border-radius: var(--r-pill);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      white-space: nowrap;
       transition: background-color 150ms ease, color 150ms ease;
     }
-    .nav-link:hover, .nav-link.active {
-      background: var(--raised);
-      color: var(--text);
+    .nav-link:hover {
+      background: var(--cta-ghost-bg);
+      color: var(--ink);
+    }
+    .nav-link.active {
+      background: var(--cta-bg);
+      color: var(--cta-ink);
     }
     .theme-btn {
-      position: relative;
-      width: 36px;
-      height: 36px;
-      border-radius: 5px;
-      border: 1px solid var(--rule);
-      background: var(--panel);
-      color: var(--text-2);
+      width: 38px;
+      height: 38px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--nav-pill-border);
+      background: var(--nav-pill);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--ink-2);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+      transition: border-color 150ms ease, color 150ms ease, transform 150ms var(--ease);
     }
     .theme-btn:hover {
       border-color: var(--edge);
-      background: var(--raised);
-      color: var(--text);
+      color: var(--ink);
+    }
+    .theme-btn:active { transform: scale(0.95); }
+    .theme-btn .icon-sun { display: none; }
+    :root[data-theme="light"] .theme-btn .icon-sun { display: block; }
+    :root[data-theme="light"] .theme-btn .icon-moon { display: none; }
+
+    /* ── Subtle Atmospheric Docs Masthead ────────────────────────────── */
+    .docs-masthead {
+      position: relative;
+      isolation: isolate;
+      padding: 96px 0 36px;
+      border-bottom: 1px solid var(--rule);
+      overflow: hidden;
+    }
+    .docs-masthead::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(65% 110% at 88% 15%, rgba(31, 75, 255, 0.28) 0%, transparent 62%),
+        radial-gradient(55% 120% at 62% 105%, rgba(255, 143, 43, 0.24) 0%, rgba(232, 56, 44, 0.16) 45%, transparent 72%);
+      pointer-events: none;
+    }
+    :root[data-theme="light"] .docs-masthead::before {
+      background:
+        radial-gradient(62% 110% at 88% 15%, rgba(31, 75, 255, 0.12) 0%, transparent 62%),
+        radial-gradient(55% 120% at 64% 105%, rgba(255, 143, 43, 0.20) 0%, rgba(232, 56, 44, 0.09) 45%, transparent 72%);
+    }
+    .docs-masthead::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image: radial-gradient(circle, rgba(255, 240, 220, 0.20) 1px, transparent 1.15px);
+      background-size: 7px 7px;
+      opacity: 0.24;
+      mask-image: linear-gradient(90deg, transparent 20%, rgba(0, 0, 0, 0.9) 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 20%, rgba(0, 0, 0, 0.9) 100%);
+      pointer-events: none;
+    }
+    :root[data-theme="light"] .docs-masthead::after {
+      background-image: radial-gradient(circle, rgba(7, 8, 15, 0.28) 1px, transparent 1.15px);
+      opacity: 0.18;
+    }
+    .docs-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--accent-amber);
+      margin-bottom: 10px;
+    }
+    .docs-masthead h1 {
+      font-size: clamp(2rem, 4.1vw, 3rem);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.07;
+      text-wrap: balance;
+      max-width: 19ch;
+      color: var(--ink);
+    }
+    .docs-masthead .lede {
+      margin-top: 14px;
+      font-size: 16px;
+      line-height: 1.62;
+      color: var(--ink-2);
+      max-width: 66ch;
+    }
+    .masthead-meta {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .meta-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      color: var(--ink-2);
     }
 
-    /* Docs layout */
+    /* ── Docs Layout ─────────────────────────────────────────────────── */
     .docs-layout {
       display: grid;
-      grid-template-columns: 232px minmax(0, 1fr);
-      gap: 40px;
-      padding: 40px 0 80px;
+      grid-template-columns: 244px minmax(0, 1fr);
+      gap: 48px;
+      padding: 40px 0 88px;
       align-items: start;
     }
 
-    /* Sidebar TOC */
+    /* Sticky Sidebar TOC */
     .toc {
       position: sticky;
-      top: 84px;
+      top: 82px;
       border-right: 1px solid var(--rule);
-      padding-right: 20px;
+      padding-right: 22px;
+      max-height: calc(100vh - 104px);
+      overflow-y: auto;
     }
-    .toc-group {
-      margin-bottom: 20px;
-    }
+    .toc-group { margin-bottom: 22px; }
+    .toc-group:last-child { margin-bottom: 0; }
     .toc-label {
       font-family: var(--mono);
       font-size: 11px;
-      letter-spacing: 0.07em;
-      color: var(--text-3);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
       margin-bottom: 8px;
+      padding-left: 10px;
     }
     .toc a {
+      position: relative;
       display: block;
-      font-size: 13px;
-      color: var(--text-2);
-      padding: 6px 8px;
-      border-radius: 4px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      padding: 6px 10px;
+      border-radius: 8px;
       transition: background-color 140ms ease, color 140ms ease;
     }
     .toc a:hover {
-      background: var(--raised);
-      color: var(--text);
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .toc a.is-current {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 500;
+      box-shadow: inset 2px 0 0 var(--amber);
     }
 
     /* Mobile TOC bar */
     .mobile-toc {
       display: none;
-      flex-wrap: wrap;
       gap: 8px;
+      overflow-x: auto;
+      padding: 0 24px 8px 0;
       margin-bottom: 24px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
     }
+    .mobile-toc::-webkit-scrollbar { display: none; }
     .mobile-toc a {
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      min-height: 44px;
-      font-size: 12px;
+      min-height: 38px;
+      font-size: 12.5px;
       font-weight: 500;
-      padding: 0 12px;
-      border-radius: 5px;
+      padding: 0 13px;
+      border-radius: var(--r-pill);
       border: 1px solid var(--rule);
-      background: var(--panel);
-      color: var(--text-2);
+      background: var(--surface);
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+    .mobile-toc a:hover {
+      border-color: var(--edge);
+      color: var(--ink);
     }
 
-    /* Content */
+    /* Main Reading Column */
     .docs-content { min-width: 0; }
-    .docs-content h1 {
-      font-size: clamp(1.95rem, 3.8vw, 2.7rem);
-      font-weight: 600;
-      letter-spacing: -0.032em;
-      line-height: 1.1;
-      text-wrap: balance;
-    }
-    .docs-content .lede {
-      margin-top: 16px;
-      font-size: 16px;
-      color: var(--text-2);
-      max-width: 680px;
-    }
-
     .doc-section {
-      margin-top: 48px;
-      padding-top: 40px;
+      padding-top: 44px;
+      margin-top: 44px;
       border-top: 1px solid var(--rule);
-      scroll-margin-top: 84px;
+      scroll-margin-top: 86px;
+    }
+    .doc-section:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+    .section-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 6px;
+      display: block;
     }
     .doc-section h2 {
-      font-size: 20px;
+      font-size: clamp(1.32rem, 2.3vw, 1.65rem);
       font-weight: 600;
-      line-height: 1.25;
-      letter-spacing: -0.02em;
-      margin-top: 0;
-      margin-bottom: 12px;
+      line-height: 1.2;
+      letter-spacing: -0.024em;
+      margin-bottom: 14px;
+      color: var(--ink);
+      text-wrap: balance;
     }
     .doc-section h3 {
-      font-size: 15px;
-      font-weight: 500;
-      letter-spacing: -0.01em;
-      margin-top: 24px;
-      margin-bottom: 8px;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.014em;
+      margin-top: 28px;
+      margin-bottom: 10px;
+      color: var(--ink);
     }
     .doc-section p {
       font-size: 15px;
-      color: var(--text-2);
-      margin-bottom: 12px;
-    }
-    .doc-section ul {
-      margin: 12px 0 16px 20px;
-      color: var(--text-2);
-      font-size: 15px;
-    }
-    .doc-section li {
-      margin-bottom: 8px;
+      color: var(--ink-2);
+      margin-bottom: 14px;
+      max-width: 74ch;
     }
     .doc-section strong {
-      color: var(--text);
-      font-weight: 500;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .doc-section em {
+      font-style: italic;
     }
 
-    /* Cards & grids */
+    /* Cards & Grids */
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
-      margin-top: 16px;
+      margin-top: 18px;
     }
     .panel {
-      border-radius: 7px;
+      border-radius: var(--r-card);
       border: 1px solid var(--rule);
-      background: var(--panel);
-      box-shadow: inset 0 1px 0 var(--highlight);
-      padding: 16px 20px;
+      background: var(--surface);
+      padding: 18px 20px;
+      min-width: 0;
     }
     .panel-head {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: 4px 12px;
-      margin-bottom: 8px;
+      gap: 6px 12px;
+      margin-bottom: 10px;
     }
     .panel-title {
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--text);
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.014em;
+      color: var(--ink);
     }
     .badge {
       font-family: var(--mono);
       font-size: 11px;
-      color: var(--text-3);
+      color: var(--ink-2);
       border: 1px solid var(--rule);
-      background: var(--ink);
-      padding: 2px 8px;
-      border-radius: 4px;
+      background: var(--recessed);
+      padding: 2px 9px;
+      border-radius: var(--r-pill);
       max-width: 100%;
       overflow-wrap: anywhere;
     }
     .badge.pos {
-      color: var(--pos);
-      border-color: color-mix(in oklab, var(--pos) 35%, transparent);
-      background: var(--pos-soft);
+      color: var(--accent-sage);
+      border-color: color-mix(in oklab, var(--accent-sage) 36%, transparent);
+      background: var(--sage-soft);
+    }
+    .badge.amber {
+      color: var(--accent-amber);
+      border-color: color-mix(in oklab, var(--amber) 38%, transparent);
+      background: var(--amber-soft);
     }
     .panel p {
-      font-size: 13px;
-      color: var(--text-2);
+      font-size: 14px;
+      line-height: 1.58;
+      color: var(--ink-2);
       margin-bottom: 8px;
     }
     .panel p:last-child { margin-bottom: 0; }
 
-    /* Formula callout */
+    /* Formula Callout Cards */
     .formula-card {
-      border-radius: 7px;
+      position: relative;
+      border-radius: var(--r-card);
       border: 1px solid var(--rule);
-      background: var(--panel);
-      padding: 16px 20px;
-      margin-top: 16px;
+      background: var(--surface);
+      padding: 20px 22px;
+      margin-top: 18px;
+      overflow: hidden;
+    }
+    .formula-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cobalt) 0%, var(--amber) 55%, var(--vermilion) 100%);
+      opacity: 0.72;
     }
     .formula-math {
-      margin: 12px 0;
-      padding: 12px;
-      border-radius: 5px;
-      background: var(--ink);
+      margin: 14px 0;
+      padding: 13px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--rule);
+      background: var(--recessed);
       font-family: var(--mono);
-      font-size: 12px;
-      color: var(--text);
+      font-size: 12.5px;
+      color: var(--ink);
       overflow-x: auto;
-      line-height: 1.55;
+      line-height: 1.62;
+      white-space: pre;
     }
     .doc-section .cite {
       font-family: var(--mono);
       font-size: 12px;
-      color: var(--text-3);
-    }
-    .cite a {
-      color: var(--accent);
-      text-decoration: underline;
-      text-underline-offset: 2px;
+      line-height: 1.58;
+      color: var(--ink-3);
+      margin-bottom: 0;
+      max-width: none;
     }
 
-    /* Code blocks */
-    pre.code {
-      margin: 12px 0 16px;
-      padding: 16px;
-      border-radius: 7px;
+    /* Code Blocks with Copy Action */
+    .code-wrap {
+      position: relative;
+      margin: 14px 0 18px;
+      border-radius: var(--r-panel);
       border: 1px solid var(--rule);
-      background: var(--panel);
+      background: var(--recessed);
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--surface);
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+    .copy-mini {
+      border: 1px solid var(--rule);
+      background: var(--recessed);
+      color: var(--ink-2);
+      border-radius: var(--r-pill);
+      padding: 3px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease;
+    }
+    .copy-mini:hover {
+      border-color: var(--edge);
+      color: var(--ink);
+    }
+    pre.code {
+      margin: 0;
+      padding: 15px 16px;
+      font-family: var(--mono);
+      font-size: 12.5px;
       line-height: 1.65;
-      color: var(--text);
+      color: var(--ink);
       overflow-x: auto;
     }
     code.inline {
       font-family: var(--mono);
       font-size: 12px;
-      padding: 0 4px;
+      padding: 1px 6px;
       overflow-wrap: anywhere;
-      border-radius: 4px;
+      border-radius: 5px;
       border: 1px solid var(--rule);
-      background: var(--panel);
-      color: var(--text);
+      background: var(--recessed);
+      color: var(--ink);
     }
 
-    /* Tables */
+    /* Responsive Scroll Tables */
     .table-wrap {
-      margin-top: 16px;
-      padding: 4px 8px;
-      border-radius: 7px;
+      margin-top: 18px;
+      border-radius: var(--r-card);
       border: 1px solid var(--rule);
-      background: var(--panel);
+      background: var(--surface);
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
-      min-width: 560px;
+      font-size: 13.5px;
+      min-width: 540px;
     }
     th, td {
       text-align: left;
-      padding: 12px;
+      padding: 13px 16px;
       border-bottom: 1px solid var(--rule);
       vertical-align: top;
     }
@@ -403,67 +646,67 @@
       font-family: var(--mono);
       font-size: 11px;
       letter-spacing: 0.06em;
-      color: var(--text-3);
-      background: transparent;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      background: var(--recessed);
     }
     tr:last-child td { border-bottom: none; }
-    td { color: var(--text-2); }
-    td:first-child { color: var(--text); font-weight: 500; }
+    td { color: var(--ink-2); }
+    td:first-child { color: var(--ink); font-weight: 500; }
 
     /* Footer */
     footer {
       border-top: 1px solid var(--rule);
-      padding: 24px 0 40px;
-      font-size: 12px;
-      color: var(--text-3);
+      padding: 28px 0 44px;
+      font-size: 12.5px;
+      color: var(--ink-3);
     }
     .footer-inner {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
+    }
+    .footer-brand {
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-right: 10px;
     }
     .footer-links {
       display: flex;
+      flex-wrap: wrap;
       gap: 20px;
     }
-    .footer-links a {
-      position: relative;
-    }
-    .footer-links a:hover { color: var(--text); }
+    .footer-links a:hover { color: var(--ink); }
 
-    @media (max-width: 900px) {
+    /* ── Responsive Breakpoints (320px → 1440px, zero overflow) ──────── */
+    @media (max-width: 920px) {
       .docs-layout {
         grid-template-columns: 1fr;
         gap: 24px;
-        padding: 32px 0 64px;
+        padding: 28px 0 72px;
       }
       .toc { display: none; }
       .mobile-toc { display: flex; }
       .grid-2 { grid-template-columns: 1fr; }
     }
-    @media (max-width: 640px) {
+    @media (max-width: 720px) {
+      .nav-link.hide-md { display: none; }
+    }
+    @media (max-width: 560px) {
+      .container { padding: 0 16px; }
+      .docs-masthead { padding: 84px 0 28px; }
+      .formula-card { padding: 16px; }
+      .panel { padding: 16px; }
       .nav-link.hide-sm { display: none; }
+      .nav-link { padding: 0 9px; font-size: 12.5px; }
+      .brand { padding: 0 11px; font-size: 13px; }
     }
-    /* Touch: compact controls keep their drawn size, the hit area grows to 44px. */
     @media (pointer: coarse) {
-      .brand::after, .nav-link::after, .theme-btn::after, .footer-links a::after {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: max(100%, 44px);
-        height: 44px;
-        transform: translate(-50%, -50%);
-      }
-    }
-    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-      header {
-        background: var(--ink);
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-      }
+      .mobile-toc a { min-height: 44px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -472,28 +715,54 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="container nav-inner">
-      <a href="/" class="brand">
-        <span>Helt</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="/#data" class="nav-link hide-sm">Data</a>
+  <a class="sr-only" href="#main">Skip to documentation</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="/" class="brand">HELT</a>
+
+      <nav class="nav-pill" aria-label="Primary">
+        <a href="/#live-preview" class="nav-link hide-md">Overview</a>
+        <a href="/#how" class="nav-link hide-md">How it works</a>
         <a href="/#science" class="nav-link hide-sm">Science</a>
-        <a href="/#devices" class="nav-link hide-sm">Devices</a>
-        <a href="/docs" class="nav-link active">Docs</a>
+        <a href="/docs" class="nav-link active" aria-current="page">Docs</a>
         <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub ↗</a>
-        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle theme" title="Toggle theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
       </nav>
+
+      <button type="button" id="theme-toggle" class="theme-btn" aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M13.2 9.8A5.5 5.5 0 0 1 6.2 2.8a5.6 5.6 0 1 0 7 7Z" stroke-linejoin="round"/>
+        </svg>
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="8" cy="8" r="3.2"/>
+          <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
   </header>
 
-  <main class="container">
+  <div class="docs-masthead">
+    <div class="container">
+      <p class="docs-eyebrow">Reference &amp; Formulas</p>
+      <h1>How Helt works under the hood.</h1>
+      <p class="lede">
+        Every score, baseline, adaptive model, wearable connector, and MCP endpoint in Helt is open source. This guide explains what each screen shows, how every metric is calculated, which peer-reviewed papers it comes from, and how to run your own private instance.
+      </p>
+      <div class="masthead-meta">
+        <span class="meta-chip">src/lib/analytics.ts</span>
+        <span class="meta-chip">src/lib/ml-engine.ts</span>
+        <span class="meta-chip">src/lib/nutrition-quality.ts</span>
+        <span class="meta-chip">/api/mcp</span>
+      </div>
+    </div>
+  </div>
+
+  <main id="main" class="container">
     <div class="docs-layout">
       <aside class="toc" aria-label="Documentation sections">
         <div class="toc-group">
           <div class="toc-label">Start</div>
-          <a href="#overview">Architecture &amp; Privacy</a>
+          <a href="#overview" class="is-current">Architecture &amp; Privacy</a>
           <a href="#pages">How to Use Each Tab</a>
         </div>
         <div class="toc-group">
@@ -531,13 +800,9 @@
           <a href="#self-host">Self-Host</a>
         </div>
 
-        <h1>How Helt works under the hood.</h1>
-        <p class="lede">
-          Every score, baseline, adaptive model, wearable connector, and MCP endpoint in Helt is open source. This guide explains what each screen shows, how every metric is calculated, which peer-reviewed papers it comes from, and how to run your own private instance.
-        </p>
-
         <!-- 1. ARCHITECTURE -->
         <section id="overview" class="doc-section">
+          <span class="section-num">01 · Start</span>
           <h2>Self-hosted, single-owner, zero telemetry</h2>
           <p>
             Helt is a full-stack <strong>Next.js 15</strong> application backed by <strong>PostgreSQL</strong>. It runs on your own laptop, home server, or any cloud container host. No data leaves your database unless you explicitly connect a wearable API or query your own MCP endpoint.
@@ -556,9 +821,10 @@
 
         <!-- 2. PAGES -->
         <section id="pages" class="doc-section">
+          <span class="section-num">02 · Interface</span>
           <h2>How to use each tab</h2>
           <p>All time-series pages share a unified lookback window (<code class="inline">30D · 90D · 180D · ALL</code>) so switching between Health, Sleep, and Fitness keeps your exact timeframe in view.</p>
-          <div class="table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
+          <div class="table-wrap" tabindex="0" role="group" aria-label="Dashboard tabs reference">
             <table>
               <thead>
                 <tr><th>Tab</th><th>What it shows</th><th>Best used for</th></tr>
@@ -606,6 +872,7 @@
 
         <!-- 3. SLEEP -->
         <section id="sleep-metrics" class="doc-section">
+          <span class="section-num">03 · Sleep</span>
           <h2>Sleep score, Sleep Regularity Index (SRI) &amp; Social Jetlag</h2>
 
           <div class="formula-card">
@@ -626,6 +893,7 @@ SocialJetlag = |median_midpoint(Sat–Sun) − median_midpoint(Mon–Fri)|</div>
 
         <!-- 4. RECOVERY -->
         <section id="recovery-metrics" class="doc-section">
+          <span class="section-num">04 · Recovery</span>
           <h2>Recovery score, Mahalanobis Dₘ &amp; Stanford NightSignal</h2>
 
           <div class="formula-card">
@@ -647,6 +915,7 @@ Alert = consecutive_elevated_nights ≥ 2   |   Watch = 1 night</div>
 
         <!-- 5. STRAIN & TRAINING BALANCE -->
         <section id="strain-metrics" class="doc-section">
+          <span class="section-num">05 · Strain &amp; Load</span>
           <h2>Daily Strain, EWMA Workload Ratio (ACWR) &amp; Seiler 80/20</h2>
 
           <div class="formula-card">
@@ -677,6 +946,7 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
 
         <!-- 6. NUTRITION -->
         <section id="nutrition-metrics" class="doc-section">
+          <span class="section-num">06 · Nutrition</span>
           <h2>AHEI-2010 Food Quality, Protein g/kg &amp; Daily Fiber Floor</h2>
 
           <div class="formula-card">
@@ -695,6 +965,7 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
 
         <!-- 7. AGEING -->
         <section id="ageing-metrics" class="doc-section">
+          <span class="section-num">07 · Longevity</span>
           <h2>Health Age &amp; Pace of Aging</h2>
           <p>
             Updated once per week to filter out daily noise, <strong>Health Age</strong> estimates your biological age relative to your chronological age using 9 transparent contributors: <strong>VO2 max</strong>, <strong>Resting HR</strong>, <strong>Age-normed HRV</strong>, <strong>Sleep duration</strong>, <strong>Sleep consistency</strong>, <strong>Daily steps</strong>, <strong>Weekly Z1–Z3 volume</strong>, <strong>Weekly Z4–Z5 volume</strong>, and <strong>Strength training</strong>.
@@ -707,25 +978,26 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
 
         <!-- 8. ML MODELS -->
         <section id="ml-models" class="doc-section">
+          <span class="section-num">08 · Personal ML</span>
           <h2>N-of-1 machine learning that learns your habits</h2>
           <p>
             Population averages only go so far. Helt runs four lightweight, interpretable <strong>N-of-1 machine learning models</strong> directly on your own PostgreSQL history in <code class="inline">src/lib/ml-engine.ts</code>. Every model uses shrinkage priors so it works gracefully from week one and becomes increasingly personalized over months of data.
           </p>
           <div class="grid-2">
             <div class="panel">
-              <div class="panel-head"><span class="panel-title">1. Personal Recovery Drivers</span><span class="badge">Ridge Regression</span></div>
+              <div class="panel-head"><span class="panel-title">1. Personal Recovery Drivers</span><span class="badge amber">Ridge Regression</span></div>
               <p>Fits a Bayesian-shrunk Ridge regression predicting next-morning HRV/recovery from your sleep hours, bedtime shift, prior-day strain, late meals, and steps — showing in plain English which habits actually raise or lower <em>your</em> recovery.</p>
             </div>
             <div class="panel">
-              <div class="panel-head"><span class="panel-title">2. Multivariate Anomaly Detection</span><span class="badge">Mahalanobis Dₘ</span></div>
+              <div class="panel-head"><span class="panel-title">2. Multivariate Anomaly Detection</span><span class="badge amber">Mahalanobis Dₘ</span></div>
               <p>Computes the Ledoit-Wolf regularized covariance matrix across 5 overnight vitals (HRV, RHR, skin temp, respiratory rate, SpO2) to measure how unusual today's combined vital signature is compared to your normal cluster.</p>
             </div>
             <div class="panel">
-              <div class="panel-head"><span class="panel-title">3. Adaptive Strain Target</span><span class="badge">Banister Model</span></div>
+              <div class="panel-head"><span class="panel-title">3. Adaptive Strain Target</span><span class="badge amber">Banister Model</span></div>
               <p>Models your personal fitness and fatigue decay curves (Banister impulse-response) and pairs them with your current status (<code class="inline">Active / Sick / Injured / On Break</code>) to display a realistic daily strain target band right on your Strain card.</p>
             </div>
             <div class="panel">
-              <div class="panel-head"><span class="panel-title">4. Adaptive Energy Balance</span><span class="badge">Hall / Kalman</span></div>
+              <div class="panel-head"><span class="panel-title">4. Adaptive Energy Balance</span><span class="badge amber">Hall / Kalman</span></div>
               <p>Combines Kalman-smoothed body weight trends with your logged caloric intake to back-calculate your real Total Daily Energy Expenditure (TDEE) instead of relying on static Mifflin-St Jeor guesses.</p>
             </div>
           </div>
@@ -733,11 +1005,12 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
 
         <!-- 9. DEVICES -->
         <section id="devices" class="doc-section">
+          <span class="section-num">09 · Connectors</span>
           <h2>Connecting wearables &amp; automatic deduplication</h2>
           <p>
             Configure devices in <strong>Settings → Connections</strong>. Helt syncs automatically every 15 minutes in the background and deduplicates overlapping workouts within a <code class="inline">±15 minute</code> window — keeping the richer HR/GPS stream so wearing two devices never double-counts strain.
           </p>
-          <div class="table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
+          <div class="table-wrap" tabindex="0" role="group" aria-label="Supported wearables and sync methods">
             <table>
               <thead>
                 <tr><th>Device / Platform</th><th>Connection method</th><th>Data synced</th></tr>
@@ -760,13 +1033,19 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
 
         <!-- 10. MCP -->
         <section id="mcp" class="doc-section">
+          <span class="section-num">10 · MCP Server</span>
           <h2>Built-in Streamable HTTP MCP server</h2>
           <p>
             Helt exposes a standards-compliant <strong>Model Context Protocol</strong> server at <code class="inline">/api/mcp</code>. Connect Claude Desktop, Cursor, ChatGPT, or mobile AI apps to ask questions about your trends or log meals by voice or photo — even when your laptop is off.
           </p>
 
           <h3>Desktop client config (Claude Desktop / Cursor)</h3>
-<pre class="code">{
+          <div class="code-wrap">
+            <div class="code-head">
+              <span>mcp.json</span>
+              <button type="button" class="copy-mini" data-copy-target="mcp-snippet">Copy</button>
+            </div>
+<pre class="code" id="mcp-snippet">{
   "mcpServers": {
     "helt": {
       "type": "http",
@@ -777,10 +1056,11 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
     }
   }
 }</pre>
+          </div>
           <p>For mobile clients that do not support custom headers, Helt also accepts <code class="inline">https://your-domain.com/api/mcp?key=YOUR_MCP_API_KEY</code> over HTTPS.</p>
 
           <h3>Available MCP tools</h3>
-          <div class="table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
+          <div class="table-wrap" tabindex="0" role="group" aria-label="Available MCP tools">
             <table>
               <thead>
                 <tr><th>Tool</th><th>Purpose</th></tr>
@@ -802,15 +1082,22 @@ Polarized target: ≥75% Easy · &lt;20% Grey Zone · 10–25% Hard</div>
 
         <!-- 11. SELF-HOST -->
         <section id="self-host" class="doc-section">
+          <span class="section-num">11 · Deployment</span>
           <h2>Self-hosting &amp; environment variables</h2>
           <p>Run Helt locally or on any VPS or container host with Docker Compose:</p>
-<pre class="code">git clone https://github.com/adambakay/helt.git
+          <div class="code-wrap">
+            <div class="code-head">
+              <span>shell</span>
+              <button type="button" class="copy-mini" data-copy-target="docker-snippet">Copy</button>
+            </div>
+<pre class="code" id="docker-snippet">git clone https://github.com/adambakay/helt.git
 cd helt
 cp .env.example .env
 # Set APP_PASSWORD, SESSION_SECRET, and MCP_API_KEY in .env
 docker compose up -d</pre>
+          </div>
 
-          <div class="table-wrap" tabindex="0" role="group" aria-label="Scrollable table">
+          <div class="table-wrap" tabindex="0" role="group" aria-label="Environment variables">
             <table>
               <thead>
                 <tr><th>Variable</th><th>Required</th><th>Description</th></tr>
@@ -837,7 +1124,10 @@ docker compose up -d</pre>
 
   <footer>
     <div class="container footer-inner">
-      <span>Helt · PolyForm Noncommercial 1.0.0 — free for personal use, commercial use prohibited.</span>
+      <div>
+        <span class="footer-brand">HELT</span>
+        <span>PolyForm Noncommercial 1.0.0 — free for personal use, commercial use prohibited.</span>
+      </div>
       <div class="footer-links">
         <a href="/">Home</a>
         <a href="https://github.com/adambakay/helt" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -848,7 +1138,21 @@ docker compose up -d</pre>
 
   <script>
     (function () {
+      var themeMeta = document.getElementById('theme-color-meta');
       var btn = document.getElementById('theme-toggle');
+
+      function syncThemeMeta() {
+        var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        if (themeMeta) themeMeta.setAttribute('content', isLight ? '#F6F4EF' : '#07080F');
+        if (btn) {
+          var lbl = isLight ? 'Switch to dark theme' : 'Switch to light theme';
+          btn.setAttribute('aria-label', lbl);
+          btn.setAttribute('title', lbl);
+        }
+      }
+
+      syncThemeMeta();
+
       if (btn) {
         btn.addEventListener('click', function () {
           var isLight = document.documentElement.getAttribute('data-theme') === 'light';
@@ -859,7 +1163,41 @@ docker compose up -d</pre>
             document.documentElement.setAttribute('data-theme', 'light');
             try { localStorage.setItem('helt-landing-theme', 'light'); } catch (e) {}
           }
+          syncThemeMeta();
         });
+      }
+
+      /* Copy buttons for code blocks */
+      var copyBtns = document.querySelectorAll('.copy-mini');
+      copyBtns.forEach(function (cbtn) {
+        cbtn.addEventListener('click', function () {
+          var targetId = cbtn.getAttribute('data-copy-target');
+          var el = targetId ? document.getElementById(targetId) : null;
+          if (!el || !navigator.clipboard || !navigator.clipboard.writeText) return;
+          navigator.clipboard.writeText(el.textContent || '').then(function () {
+            cbtn.textContent = 'Copied';
+            setTimeout(function () { cbtn.textContent = 'Copy'; }, 1500);
+          }).catch(function () {});
+        });
+      });
+
+      /* Scroll-spy highlight for sticky sidebar TOC */
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+      var sections = tocLinks
+        .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+        .filter(Boolean);
+
+      if ('IntersectionObserver' in window && sections.length) {
+        var obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var id = '#' + entry.target.id;
+            tocLinks.forEach(function (a) {
+              a.classList.toggle('is-current', a.getAttribute('href') === id);
+            });
+          });
+        }, { rootMargin: '-18% 0px -70% 0px', threshold: 0 });
+        sections.forEach(function (sec) { obs.observe(sec); });
       }
     })();
   </script>

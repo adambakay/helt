@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CHART_TOOLTIP_STYLE } from "@/components/chart-theme";
+import { CHART_TOOLTIP, CHART_TOOLTIP_BAR } from "@/components/chart-theme";
 import { ChevronDown, ChevronRight, RefreshCw } from "lucide-react";
 import {
   aggregateWeeklyWorkouts,
@@ -124,7 +124,7 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
       {syncMessage && (
         <div
           role="status"
-          className="rounded-[5px] border border-[var(--border-line)] bg-[var(--bg-cream)] px-4 py-3 text-[13px] text-[var(--ink-secondary)]"
+          className="rounded-[10px] border border-[var(--border-line)] bg-[var(--bg-cream)] px-4 py-3 text-[13px] text-[var(--ink-secondary)]"
         >
           {syncMessage}
         </div>
@@ -138,6 +138,7 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
+                accessibilityLayer
                 data={weeklySummary}
                 margin={{ top: 6, right: 8, left: -10, bottom: 0 }}
               >
@@ -156,7 +157,7 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
                   width={52}
                 />
                 <Tooltip
-                  contentStyle={CHART_TOOLTIP_STYLE}
+                  {...CHART_TOOLTIP_BAR}
                   formatter={(v: unknown) => [
                     `${Number(v).toLocaleString("en-US")} kg`,
                     "Volume",
@@ -199,6 +200,7 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
+                accessibilityLayer
                 data={progression}
                 margin={{ top: 6, right: 8, left: -12, bottom: 0 }}
               >
@@ -218,7 +220,7 @@ export function WorkoutsView({ initialWorkouts }: { initialWorkouts: Workout[] }
                   width={48}
                 />
                 <Tooltip
-                  contentStyle={CHART_TOOLTIP_STYLE}
+                  {...CHART_TOOLTIP}
                   formatter={(v: unknown, name: string) => [
                     `${v} kg`,
                     name === "bestE1RmKg" ? "Est. 1RM" : "Top set",

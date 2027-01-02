@@ -112,7 +112,7 @@ export function HealthChartsView({
       </PageHeader>
 
       {/* Personal Recovery Drivers (Bayesian Ridge Regression) */}
-      <section aria-label="Personal recovery drivers" className="glass-card p-4 sm:p-5">
+      <section aria-label="Personal recovery drivers" className="glass-card anchor-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="card-title">
             Personal recovery drivers
@@ -163,7 +163,7 @@ export function HealthChartsView({
         <BaselineTrendChart
           title="Resting heart rate"
           unit="bpm"
-          color="var(--ink-primary)"
+          color="var(--data-heart)"
           data={rhrSeries}
           height={240}
         />
@@ -188,7 +188,7 @@ export function HealthChartsView({
         <BaselineTrendChart
           title="Blood oxygen (SpO2)"
           unit="%"
-          color="var(--accent-olive)"
+          color="var(--data-strain)"
           data={spo2Series}
           height={200}
           domain={[93, 100]}

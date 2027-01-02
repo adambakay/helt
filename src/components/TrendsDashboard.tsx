@@ -5,23 +5,21 @@ import Link from "next/link";
 import {
   Activity,
   BedDouble,
-  Droplets,
   Dumbbell,
   Flame,
   Footprints,
-  Heart,
   Moon,
   Pencil,
-  Thermometer,
   Utensils,
-  Wind,
   X,
 } from "lucide-react";
 import { DayCalendarPicker, type DayScoreDot } from "@/components/DayCalendarPicker";
 import { HealthAgeCard } from "@/components/HealthAgeCard";
 import { HealthStatusBadge } from "@/components/HealthStatusBadge";
 import { PageHeader } from "@/components/PageHeader";
+import { ScoreCard } from "@/components/ScoreCard";
 import { SegmentedControl } from "@/components/SegmentedControl";
+import { WeekMatrix } from "@/components/WeekMatrix";
 import {
   computeAdaptiveSleepNeedHours,
   computeDailyHealthScores,
@@ -138,12 +136,10 @@ function ScoreRing({
       type="button"
       onClick={onClick}
       aria-expanded={active}
-      className="btn-tactile group flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[5px] px-1 py-0.5"
+      className="btn-tactile group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[12px] px-1 py-1"
     >
       <div
-        className={`relative flex h-[88px] w-[88px] items-center justify-center transition-transform duration-200 ${
-          active ? "scale-[1.03]" : ""
-        }`}
+        className="relative flex aspect-square w-full max-w-[92px] items-center justify-center"
       >
         <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90">
           {/* Single clean base track */}
@@ -152,7 +148,7 @@ function ScoreRing({
             cy={size / 2}
             r={r}
             fill="none"
-            stroke="var(--bg-elevated)"
+            stroke="var(--border-strong)"
             strokeWidth={stroke}
           />
 
@@ -164,7 +160,7 @@ function ScoreRing({
               r={r}
               fill="none"
               stroke={targetColor}
-              strokeOpacity={0.34}
+              strokeOpacity={0.45}
               strokeWidth={stroke}
               strokeLinecap="round"
               strokeDasharray={`${(tSpan / 100) * circ} ${circ}`}
@@ -172,7 +168,7 @@ function ScoreRing({
             />
           )}
 
-          {/* Active progress arc with subtle luminous depth */}
+          {/* Progress arc */}
           <circle
             cx={size / 2}
             cy={size / 2}
@@ -183,16 +179,13 @@ function ScoreRing({
             strokeLinecap="round"
             strokeDasharray={circ}
             strokeDashoffset={offset}
-            style={{
-              filter: `drop-shadow(0 0 4px color-mix(in oklab, ${color} 50%, transparent))`,
-            }}
             className="transition-[stroke-dashoffset] duration-300"
           />
         </svg>
 
         <div className="absolute inset-0 flex items-center justify-center tabular-nums">
           <div className="inline-flex items-baseline leading-none">
-            <span className="text-[20px] font-semibold leading-none tracking-[-0.03em] text-[var(--ink-primary)]">
+            <span className="text-[22px] font-medium leading-none tracking-[-0.04em] text-[var(--ink-primary)]">
               {value}
             </span>
             {unit && (
@@ -228,15 +221,7 @@ function OvernightVitalsRow({
     isOutlier: boolean;
   }[];
 }) {
-  const iconMap: Record<string, typeof Activity> = {
-    hrv: Activity,
-    rhr: Heart,
-    temp: Thermometer,
-    rr: Wind,
-    spo2: Droplets,
-  };
-
-  // Phone columns are ~60px wide, so they use a short name in place of the icon.
+  // Phone columns are ~60px wide, so they use a short name.
   const shortLabel: Record<string, string> = {
     rhr: "RHR",
     temp: "Temp",
@@ -246,7 +231,6 @@ function OvernightVitalsRow({
   return (
     <div className="-mx-1.5 grid grid-cols-5 tabular-nums md:mx-0 md:divide-x md:divide-[var(--border-subtle)] lg:flex-1 lg:border-l lg:border-[var(--border-subtle)]">
       {outliers.map((o) => {
-        const Icon = iconMap[o.key] ?? Activity;
         const valStr =
           o.latest === null
             ? "—"
@@ -260,13 +244,16 @@ function OvernightVitalsRow({
             className="flex min-w-0 flex-col items-center gap-1.5 md:items-start md:px-3 md:first:pl-0 md:last:pr-0 lg:first:pl-4 xl:px-4"
           >
             <div className="flex items-center gap-2 text-[11px] leading-none text-[var(--ink-secondary)] md:text-[12px]">
-              <Icon
-                className="hidden h-3.5 w-3.5 shrink-0 md:block"
-                strokeWidth={1.7}
-                style={{
-                  color: o.isOutlier ? "var(--accent-danger)" : "var(--ink-muted)",
-                }}
+              <span
                 aria-hidden="true"
+                className="hidden h-1.5 w-1.5 shrink-0 rounded-full md:block"
+                style={{
+                  backgroundColor: o.isOutlier
+                    ? "var(--vermilion)"
+                    : o.zScore === null
+                      ? "var(--border-strong)"
+                      : "var(--accent-olive)",
+                }}
               />
               <span className="md:hidden">{shortLabel[o.key] ?? o.label}</span>
               <span className="hidden whitespace-nowrap md:inline">{o.label}</span>
@@ -274,7 +261,11 @@ function OvernightVitalsRow({
 
             <div className="flex flex-col items-center gap-1.5 whitespace-nowrap leading-none md:flex-row md:items-baseline md:gap-2">
               <span className="inline-flex items-baseline gap-px min-[360px]:gap-0.5 md:gap-1">
-                <span className="text-[15px] font-medium leading-none text-[var(--ink-primary)] md:text-[16px]">
+                <span
+                  className={`text-[16px] font-medium leading-none tracking-[-0.02em] md:text-[18px] ${
+                    o.isOutlier ? "text-[var(--accent-danger)]" : "text-[var(--ink-primary)]"
+                  }`}
+                >
                   {valStr}
                 </span>
                 <span className="text-[11px] leading-none text-[var(--ink-muted)]">{o.unit}</span>
@@ -358,8 +349,8 @@ function SleepHypnogram({
 
   // Horizontal geometry is in percentages and vertical in px, so the timeline keeps
   // one height and true 12px labels at every card width.
-  const trackH = 16;
-  const svgH = 160;
+  const trackH = 18;
+  const svgH = 162;
 
   // Compute midpoint clock label if bedtime & wake are available
   let midClock: string | null = null;
@@ -388,6 +379,7 @@ function SleepHypnogram({
             height={trackH}
             rx={trackH / 2}
             fill="var(--bg-elevated)"
+            fillOpacity={0.6}
           />
         ))}
 
@@ -499,8 +491,7 @@ function OverviewMacroDots({
               key={idx}
               className="aspect-square w-full rounded-full transition-opacity"
               style={{
-                backgroundColor: lit ? color : "var(--border-strong)",
-                opacity: lit ? 0.92 : 0.22,
+                backgroundColor: lit ? color : "var(--bg-elevated)",
               }}
             />
           );
@@ -575,6 +566,17 @@ export function TrendsDashboard({
     new Date().toISOString().slice(0, 10);
   const earliestDate = sortedVitals[0]?.date ?? latestDate;
   const [selectedDate, setSelectedDate] = useState<string>(latestDate);
+
+  // The reader's own calendar day is only known in the browser, so it is set after mount.
+  const [todayDate, setTodayDate] = useState<string | null>(null);
+  useEffect(() => {
+    const now = new Date();
+    setTodayDate(
+      [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+        .map((n) => String(n).padStart(2, "0"))
+        .join("-"),
+    );
+  }, []);
 
   const scores = useMemo(
     () => computeDailyHealthScores(sortedVitals, workouts),
@@ -693,6 +695,27 @@ export function TrendsDashboard({
       avg7dStrain: avg7Strain !== null ? round1(avg7Strain) : null,
     };
   }, [scores.series, selectedDate]);
+
+  // Two weeks ending on the day being viewed, for the score card bars
+  const spark = useMemo(() => {
+    const window = scores.series.filter((p) => p.date <= selectedDate).slice(-14);
+    return {
+      sleep: window.map((p) => ({ date: p.date, value: p.sleepPct })),
+      recovery: window.map((p) => ({ date: p.date, value: p.recoveryPct })),
+      strain: window.map((p) => ({ date: p.date, value: p.strain })),
+    };
+  }, [scores.series, selectedDate]);
+
+  const weekDays = useMemo(() => {
+    const scoreByDate = new Map(scores.series.map((p) => [p.date, p]));
+    return sortedVitals.slice(-7).map((v) => ({
+      date: v.date,
+      recoveryPct: scoreByDate.get(v.date)?.recoveryPct ?? null,
+      sleepHours: v.sleepDurationMin !== null ? round1(v.sleepDurationMin / 60) : null,
+      strain: scoreByDate.get(v.date)?.strain ?? null,
+      steps: v.steps,
+    }));
+  }, [scores.series, sortedVitals]);
 
   // Tracked workouts for the selected date (sorted chronologically)
   const dayActivities = useMemo(
@@ -927,7 +950,7 @@ export function TrendsDashboard({
     };
   }, [
     vitalsUpToSelected,
-    initialWorkouts,
+    workouts,
     selectedDate,
     selectedVital,
     adaptiveSleepNeedHours,
@@ -977,7 +1000,7 @@ export function TrendsDashboard({
     sleep === null
       ? "var(--ink-muted)"
       : sleep >= 80
-        ? "var(--data-sleep)"
+        ? "var(--accent-olive)"
         : sleep >= 65
           ? "var(--accent-mustard)"
           : "var(--accent-danger)";
@@ -1029,7 +1052,7 @@ export function TrendsDashboard({
       />
       <ScoreRing
         label="Strain"
-        value={strain !== null ? String(strain) : "—"}
+        value={strain !== null ? strain.toFixed(1) : "—"}
         pct={strainPct}
         color={strainColor}
         targetRange={strainTargetRange}
@@ -1043,6 +1066,10 @@ export function TrendsDashboard({
     <div
       role="dialog"
       aria-label={`${activeBreakdown} breakdown`}
+      ref={(el) => {
+        if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }}
+      style={{ scrollMarginBottom: 86 }}
       className="glass-popover absolute left-1/2 top-[calc(100%+10px)] z-50 w-[min(420px,calc(100vw-32px))] -translate-x-1/2 p-4"
     >
       {activeBreakdown === "sleep" && (
@@ -1192,136 +1219,60 @@ export function TrendsDashboard({
         />
       </PageHeader>
 
-      {/* Sleep, Recovery & Strain — 3 circular rings on phone, 3 wide score cards on desktop, floating breakdown popover */}
+      {/* Sleep, Recovery & Strain — rings on phones, cards from 640px, one shared breakdown popover */}
       <section
         ref={mobileRingsRef}
         aria-label="Sleep, recovery, and strain"
         className="relative"
       >
-        {/* Mobile: 3 circular rings side-by-side */}
-        <div className="mx-auto grid max-w-[480px] grid-cols-3 gap-2 sm:hidden">{scoreRings}</div>
+        {/* Phones: three rings on one obsidian card */}
+        <div className="glass-card anchor-card grid grid-cols-3 gap-2 px-3 py-4 sm:hidden">
+          {scoreRings}
+        </div>
 
-        {/* Desktop & Tablet: 3 wide score cards */}
-        <div
-          ref={desktopRingsRef}
-          className="hidden gap-4 sm:grid sm:grid-cols-3"
-        >
-          <button
-            type="button"
+        {/* Tablet & desktop: three score cards */}
+        <div ref={desktopRingsRef} className="hidden gap-4 sm:grid sm:grid-cols-3">
+          <ScoreCard
+            label="Sleep"
+            value={sleep}
+            unit="%"
+            average7d={selectedDayScores.avg7dSleepPct}
+            statusColor={sleepColor}
+            days={spark.sleep}
+            todayDate={todayDate}
+            anchor
+            sheen="var(--accent-olive)"
+            active={activeBreakdown === "sleep"}
             onClick={() => toggleBreakdown("sleep")}
-            aria-expanded={activeBreakdown === "sleep"}
-            className={`glass-card glass-card-interactive btn-tactile overflow-hidden p-4 text-left sm:p-5 ${
-              activeBreakdown === "sleep" ? "ring-1 ring-[var(--border-strong)]" : ""
-            }`}
-            style={{
-              backgroundImage: `radial-gradient(160px 100px at 94% 12%, color-mix(in oklab, ${sleepColor} 16%, transparent), transparent 72%), var(--glass-card-bg)`,
-            }}
-          >
-            <span className="card-label block">Sleep</span>
-            <div className="mt-3 flex items-baseline gap-1 tabular-nums">
-              <span
-                className="kpi"
-                style={{ color: sleep !== null ? sleepColor : "var(--ink-primary)" }}
-              >
-                {sleep ?? "—"}
-              </span>
-              <span className="kpi-unit">%</span>
-              {selectedDayScores.avg7dSleepPct !== null && (
-                <span className="meta ml-auto">
-                  7d avg {selectedDayScores.avg7dSleepPct}%
-                </span>
-              )}
-            </div>
-            <div className="meter mt-3">
-              <div
-                style={{ width: `${sleep ?? 0}%`, backgroundColor: sleepColor }}
-              />
-            </div>
-          </button>
-
-          <button
-            type="button"
+          />
+          <ScoreCard
+            label="Recovery"
+            value={rec}
+            unit="%"
+            average7d={selectedDayScores.avg7dRecoveryPct}
+            statusColor={recColor}
+            days={spark.recovery}
+            todayDate={todayDate}
+            anchor
+            sheen="var(--solar)"
+            active={activeBreakdown === "recovery"}
             onClick={() => toggleBreakdown("recovery")}
-            aria-expanded={activeBreakdown === "recovery"}
-            className={`glass-card glass-card-interactive btn-tactile overflow-hidden p-4 text-left sm:p-5 ${
-              activeBreakdown === "recovery" ? "ring-1 ring-[var(--border-strong)]" : ""
-            }`}
-            style={{
-              backgroundImage: `radial-gradient(160px 100px at 94% 12%, color-mix(in oklab, ${recColor} 16%, transparent), transparent 72%), var(--glass-card-bg)`,
+          />
+          <ScoreCard
+            label="Strain"
+            value={strain}
+            unit="/ 21"
+            average7d={selectedDayScores.avg7dStrain}
+            statusColor={strainColor}
+            days={spark.strain}
+            todayDate={todayDate}
+            target={{
+              min: banisterTarget.recommendedStrainMin,
+              max: banisterTarget.recommendedStrainMax,
             }}
-          >
-            <span className="card-label block">Recovery</span>
-            <div className="mt-3 flex items-baseline gap-1 tabular-nums">
-              <span
-                className="kpi"
-                style={{ color: rec !== null ? recColor : "var(--ink-primary)" }}
-              >
-                {rec ?? "—"}
-              </span>
-              <span className="kpi-unit">%</span>
-              {selectedDayScores.avg7dRecoveryPct !== null && (
-                <span className="meta ml-auto">
-                  7d avg {selectedDayScores.avg7dRecoveryPct}%
-                </span>
-              )}
-            </div>
-            <div className="meter mt-3">
-              <div
-                style={{ width: `${rec ?? 0}%`, backgroundColor: recColor }}
-              />
-            </div>
-          </button>
-
-          <button
-            type="button"
+            active={activeBreakdown === "strain"}
             onClick={() => toggleBreakdown("strain")}
-            aria-expanded={activeBreakdown === "strain"}
-            className={`glass-card glass-card-interactive btn-tactile overflow-hidden p-4 text-left sm:p-5 ${
-              activeBreakdown === "strain" ? "ring-1 ring-[var(--border-strong)]" : ""
-            }`}
-            style={{
-              backgroundImage: `radial-gradient(160px 100px at 94% 12%, color-mix(in oklab, ${strainColor} 16%, transparent), transparent 72%), var(--glass-card-bg)`,
-            }}
-          >
-            <span className="card-label block">Strain</span>
-            <div className="mt-3 flex items-baseline gap-1 tabular-nums">
-              <span
-                className="kpi"
-                style={{ color: strain !== null ? strainColor : "var(--ink-primary)" }}
-              >
-                {strain ?? "—"}
-              </span>
-              <span className="kpi-unit">/ 21</span>
-              {selectedDayScores.avg7dStrain !== null && (
-                <span className="meta ml-auto">
-                  7d avg {selectedDayScores.avg7dStrain}
-                </span>
-              )}
-            </div>
-            <div className="meter relative mt-3">
-              <div
-                className="absolute inset-y-0 bg-[var(--data-strain)]/30"
-                style={{
-                  left: `${(banisterTarget.recommendedStrainMin / 21) * 100}%`,
-                  width: `${((banisterTarget.recommendedStrainMax - banisterTarget.recommendedStrainMin) / 21) * 100}%`,
-                }}
-              />
-              <div
-                className="relative"
-                style={{ width: `${strainPct}%`, backgroundColor: strainColor }}
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 z-10 w-[1.5px] bg-[var(--ink-primary)]/75"
-                style={{ left: `${(banisterTarget.recommendedStrainMin / 21) * 100}%` }}
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 z-10 w-[1.5px] bg-[var(--ink-primary)]/75"
-                style={{ left: `${(banisterTarget.recommendedStrainMax / 21) * 100}%` }}
-              />
-            </div>
-          </button>
+          />
         </div>
 
         {breakdownPopover}
@@ -1379,8 +1330,8 @@ export function TrendsDashboard({
         )}
       </section>
 
-      {/* Daily Tracked Overview: Sleep + Activities with Strain */}
-      <section aria-label="Daily tracked sleep and activities" className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {/* Daily Overview: Sleep + Activities with Strain */}
+      <section aria-label="Daily sleep and activities" className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {/* Sleep */}
         <div className="glass-card min-w-0 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
@@ -1574,7 +1525,7 @@ export function TrendsDashboard({
         <div className="glass-card flex flex-col justify-between p-4 sm:p-5 md:col-span-2 lg:col-span-5 xl:col-span-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="card-label">Macros &amp; calories</h2>
+              <h2 className="card-title">Macros &amp; calories</h2>
               <div className="mt-1 text-[12px] tabular-nums text-[var(--ink-muted)]">
                 {selectedNutrition.calories.toLocaleString("en-US")} /{" "}
                 {selectedNutrition.calTarget.toLocaleString("en-US")} kcal
@@ -1628,7 +1579,7 @@ export function TrendsDashboard({
         <div className="glass-card flex flex-col justify-between p-4 sm:p-5 md:col-span-1 lg:col-span-3 xl:col-span-4">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="card-label">Net energy</h2>
+              <h2 className="card-title">Net energy</h2>
               <span className="text-[11px] tabular-nums text-[var(--ink-muted)]">
                 {adaptiveTdee.stage === "personalized"
                   ? "Personalized"
@@ -1681,6 +1632,14 @@ export function TrendsDashboard({
           />
         </div>
       </section>
+
+      <WeekMatrix
+        days={weekDays}
+        latestDate={latestDate}
+        todayDate={todayDate}
+        selectedDate={selectedDate}
+        onSelectDate={setSelectedDate}
+      />
     </div>
   );
 }

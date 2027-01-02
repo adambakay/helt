@@ -19,6 +19,14 @@ const MUSCLE_TO_SLUGS: Record<MuscleGroupId, Slug[]> = {
   calves: ["calves", "tibialis"],
 };
 
+// The library paints any part it gets no data for in its own hard-coded grey and ignores
+// `defaultFill`, so untrained parts are passed explicitly with the theme's base colour.
+const ALL_SLUGS: Slug[] = [
+  "abs", "adductors", "ankles", "biceps", "calves", "chest", "deltoids", "feet", "forearm",
+  "gluteal", "hamstring", "hands", "head", "knees", "lower-back", "neck", "obliques",
+  "quadriceps", "tibialis", "trapezius", "triceps", "upper-back",
+];
+
 // Warm intensity gradient (Low -> Moderate -> High)
 const INTENSITY_COLORS = ["var(--muscle-low)", "var(--muscle-mid)", "var(--muscle-high)"] as const;
 
@@ -60,10 +68,12 @@ export function MuscleMap({
     }
   }
 
-  const bodyData: ExtendedBodyPart[] = [...slugSets.entries()].map(([slug, sets]) => ({
-    slug,
-    intensity: intensityLevel(sets, maxSets),
-  }));
+  const bodyData: ExtendedBodyPart[] = ALL_SLUGS.map((slug) => {
+    const sets = slugSets.get(slug);
+    return sets
+      ? { slug, intensity: intensityLevel(sets, maxSets) }
+      : { slug, styles: { fill: "var(--muscle-base)" } };
+  });
 
   const scale = compact ? 0.82 : 1.05;
 
@@ -71,7 +81,7 @@ export function MuscleMap({
     <div className="flex flex-col gap-6 md:flex-row md:items-center">
       {/* Front & Back Anatomical Human Models */}
       <div className="flex w-full shrink-0 items-center justify-center gap-3 sm:gap-6 md:w-auto">
-        <div className="flex min-w-0 flex-1 flex-col items-center gap-1 md:flex-none [&_svg]:h-auto [&_svg]:max-w-full">
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-1 md:flex-none [&_path]:!cursor-default [&_svg]:h-auto [&_svg]:max-w-full">
           <Body
             data={bodyData}
             side="front"
@@ -84,12 +94,12 @@ export function MuscleMap({
             border="var(--muscle-outline)"
             hiddenParts={["hair"]}
           />
-          <span className="text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+          <span className="text-[11px] text-[var(--ink-muted)]">
             Front
           </span>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col items-center gap-1 md:flex-none [&_svg]:h-auto [&_svg]:max-w-full">
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-1 md:flex-none [&_path]:!cursor-default [&_svg]:h-auto [&_svg]:max-w-full">
           <Body
             data={bodyData}
             side="back"
@@ -102,7 +112,7 @@ export function MuscleMap({
             border="var(--muscle-outline)"
             hiddenParts={["hair"]}
           />
-          <span className="text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+          <span className="text-[11px] text-[var(--ink-muted)]">
             Back
           </span>
         </div>

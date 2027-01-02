@@ -207,7 +207,7 @@ export function DayCalendarPicker({
                     onSelectDate(cell.iso);
                     setOpen(false);
                   }}
-                  className={`btn-tactile relative flex h-10 flex-col items-center justify-center rounded-[5px] text-[13px] tabular-nums sm:h-9 ${
+                  className={`btn-tactile relative flex h-10 flex-col items-center justify-center rounded-full text-[13px] tabular-nums sm:h-9 ${
                     isSelected
                       ? "bg-[var(--cta-bg)] font-medium text-[var(--cta-text)]"
                       : isFuture

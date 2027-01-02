@@ -161,7 +161,7 @@ export function BarcodeScannerModal({
           </button>
         </div>
 
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[5px] bg-black">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[10px] bg-black">
           <video
             ref={videoRef}
             playsInline
@@ -173,8 +173,8 @@ export function BarcodeScannerModal({
           {/* Viewfinder guide */}
           {!error && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="relative h-28 w-56 rounded-[5px] border-2 border-white/75 shadow-[0_0_0_9999px_rgba(0,0,0,0.42)]">
-                <span className="absolute inset-x-3 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-[var(--data-sleep)] opacity-85" />
+              <div className="relative h-28 w-56 rounded-[10px] border-2 border-white/75 shadow-[0_0_0_9999px_rgba(0,0,0,0.42)]">
+                <span className="absolute inset-x-3 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-[var(--solar)]" />
               </div>
             </div>
           )}

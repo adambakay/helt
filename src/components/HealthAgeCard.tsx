@@ -110,13 +110,10 @@ export function HealthAgeCard({
       <section
         aria-label="Health Age"
         className="glass-card flex h-full flex-col justify-between p-4 sm:p-5"
-        style={{
-          backgroundImage: `radial-gradient(200px 110px at 94% 12%, color-mix(in oklab, ${accent} 16%, transparent), transparent 72%), var(--glass-card-bg)`,
-        }}
       >
         <div>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="card-label">Health Age</h2>
+            <h2 className="card-title">Health Age</h2>
             <span className="text-[11px] tabular-nums text-[var(--ink-muted)]">
               Weekly · {formatShortIso(summary.updatedDate)}
             </span>
@@ -125,7 +122,6 @@ export function HealthAgeCard({
           <div className="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 tabular-nums">
             <span
               className="kpi"
-              style={{ color: accent }}
             >
               {summary.healthAge.toFixed(1)}
             </span>
@@ -183,17 +179,13 @@ export function HealthAgeCard({
     <section
       aria-label="Health Age"
       className="glass-card p-4 sm:p-5"
-      style={{
-        backgroundImage: `radial-gradient(240px 120px at 96% 12%, color-mix(in oklab, ${accent} 16%, transparent), transparent 72%), var(--glass-card-bg)`,
-      }}
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <div className="flex items-baseline gap-2 tabular-nums">
-            <h2 className="card-label">Health Age</h2>
+            <h2 className="card-title">Health Age</h2>
             <span
               className="kpi"
-              style={{ color: accent }}
             >
               {summary.healthAge.toFixed(1)}
             </span>

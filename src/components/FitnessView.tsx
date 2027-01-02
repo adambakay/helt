@@ -5,6 +5,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ComposedChart,
   Line,
   LineChart,
@@ -13,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CHART_TOOLTIP_STYLE } from "@/components/chart-theme";
+import { CHART_TOOLTIP, CHART_TOOLTIP_BAR } from "@/components/chart-theme";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { MuscleMap } from "@/components/MuscleMap";
 import { PageHeader } from "@/components/PageHeader";
@@ -134,10 +135,11 @@ function formatSetValue(s: Workout["exercises"][number]["sets"][number]): string
   return s.rpe ? `${base} · RPE ${s.rpe}` : base;
 }
 
+/** UTC, like the Overview activity list, so server and browser render the same time. */
 function formatClockTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
 }
 
 function formatSwimPace(secPer100m: number): string {
@@ -447,7 +449,7 @@ export function FitnessView({
 
       {/* 4 Fitness KPI Cards */}
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="glass-card p-4 sm:p-5">
+        <div className="glass-card anchor-card p-4 sm:p-5">
           <div className="card-label">
             VO2 max
           </div>
@@ -476,7 +478,7 @@ export function FitnessView({
             Weekly HR zones
           </div>
           <div className="mt-3 flex flex-wrap items-baseline gap-1 tabular-nums">
-            <span className="kpi text-[var(--accent-olive)]">
+            <span className="kpi">
               {cardioStats.zone2MinPerWeek}
             </span>
             <span className="kpi-unit">min Z2</span>
@@ -612,6 +614,9 @@ export function FitnessView({
               <span className="h-2 w-2 rounded-full bg-[var(--chart-neutral)]" /> Weekly training min
             </span>
             <span>
+              <span className="h-2 w-2 rounded-full bg-[var(--today)]" /> Latest week
+            </span>
+            <span>
               <span className="h-[2px] w-3.5 rounded-full bg-[var(--accent-olive)]" /> Weekly avg HRV (ms)
             </span>
           </div>
@@ -620,6 +625,7 @@ export function FitnessView({
         <div className="h-[240px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
+              accessibilityLayer
               data={loadVsRecovery}
               margin={{ top: 6, right: 10, left: 4, bottom: 0 }}
             >
@@ -648,7 +654,7 @@ export function FitnessView({
                 width={44}
               />
               <Tooltip
-                contentStyle={CHART_TOOLTIP_STYLE}
+                {...CHART_TOOLTIP}
                 formatter={(v: unknown, name: string) => {
                   if (name === "trainingMinutes") return [`${v} min`, "Training"];
                   if (name === "avgHrvMs") return [`${v} ms`, "Avg HRV"];
@@ -658,10 +664,18 @@ export function FitnessView({
               <Bar
                 yAxisId="load"
                 dataKey="trainingMinutes"
+                maxBarSize={30}
                 fill="var(--chart-neutral)"
                 radius={[4, 4, 0, 0]}
                 isAnimationActive={false}
-              />
+              >
+                {loadVsRecovery.map((w, i) => (
+                  <Cell
+                    key={w.weekStart}
+                    fill={i === loadVsRecovery.length - 1 ? "var(--today)" : "var(--chart-neutral)"}
+                  />
+                ))}
+              </Bar>
               <Line
                 yAxisId="hrv"
                 type="monotone"
@@ -685,6 +699,7 @@ export function FitnessView({
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
+                accessibilityLayer
                 data={vo2Series}
                 margin={{ top: 6, right: 10, left: 4, bottom: 0 }}
               >
@@ -705,7 +720,7 @@ export function FitnessView({
                   tickFormatter={formatAxisTick}
                 />
                 <Tooltip
-                  contentStyle={CHART_TOOLTIP_STYLE}
+                  {...CHART_TOOLTIP}
                   formatter={(v: unknown, name: string) => [
                     `${v} ml/kg/min`,
                     name === "trend" ? "14d trend" : "Daily",
@@ -745,6 +760,7 @@ export function FitnessView({
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
+                accessibilityLayer
                 data={weeklySummary}
                 margin={{ top: 6, right: 10, left: 4, bottom: 0 }}
               >
@@ -764,8 +780,7 @@ export function FitnessView({
                   tickFormatter={formatAxisTick}
                 />
                 <Tooltip
-                  cursor={{ fill: "var(--chart-grid)", fillOpacity: 0.45 }}
-                  contentStyle={CHART_TOOLTIP_STYLE}
+                  {...CHART_TOOLTIP_BAR}
                 />
                 {HR_ZONES.map((z) => (
                   <Bar
@@ -792,8 +807,9 @@ export function FitnessView({
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
+                accessibilityLayer
                 data={weeklySummary}
-                margin={{ top: 6, right: 8, left: -10, bottom: 0 }}
+                margin={{ top: 6, right: 8, left: 4, bottom: 0 }}
               >
                 <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
                 <XAxis
@@ -807,10 +823,11 @@ export function FitnessView({
                   tick={{ fill: "var(--ink-muted)", fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
-                  width={52}
+                  width={46}
+                  tickFormatter={formatAxisTick}
                 />
                 <Tooltip
-                  contentStyle={CHART_TOOLTIP_STYLE}
+                  {...CHART_TOOLTIP_BAR}
                   formatter={(v: unknown) => [
                     `${Number(v).toLocaleString("en-US")} kg`,
                     "Volume",
@@ -818,11 +835,18 @@ export function FitnessView({
                 />
                 <Bar
                   dataKey="totalVolumeKg"
+                  maxBarSize={18}
                   fill="var(--ink-primary)"
-                  fillOpacity={0.82}
                   radius={[4, 4, 0, 0]}
                   isAnimationActive={false}
-                />
+                >
+                  {weeklySummary.map((w, i) => (
+                    <Cell
+                      key={w.weekStart}
+                      fill={i === weeklySummary.length - 1 ? "var(--today)" : "var(--ink-primary)"}
+                    />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -853,6 +877,7 @@ export function FitnessView({
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
+                accessibilityLayer
                 data={progression}
                 margin={{ top: 6, right: 10, left: 4, bottom: 0 }}
               >
@@ -872,7 +897,7 @@ export function FitnessView({
                   width={48}
                 />
                 <Tooltip
-                  contentStyle={CHART_TOOLTIP_STYLE}
+                  {...CHART_TOOLTIP}
                   formatter={(v: unknown, name: string) => [
                     `${v} kg`,
                     name === "bestE1RmKg" ? "Est. 1RM" : "Top set",
@@ -903,11 +928,11 @@ export function FitnessView({
               Double progression
             </span>
           </div>
-          <div className="grid grid-cols-1 gap-px bg-[var(--border-subtle)] md:grid-cols-2 lg:grid-cols-4">
+          <div className="-ml-px -mt-px grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
             {liftTargets.map((item) => (
               <div
                 key={item.exercise}
-                className="flex flex-col justify-between bg-[var(--bg-surface)] p-4 sm:p-5"
+                className="flex flex-col justify-between border-l border-t border-[var(--border-subtle)] p-4 sm:p-5"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">

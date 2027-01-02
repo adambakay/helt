@@ -3,205 +3,228 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ═══════════════════════════════════════════════════════════════
-   Helt Design System — DESIGN.md is the source of truth.
-   - Layers: canvas → surface → elevated → border → ink → data.
-   - Radii: 4px badges, 5px controls, 7px cards, 10px popovers, full for status/rings.
+   Helt design system. DESIGN.md is the source of truth.
+   - Five source colours: cream, solar, vermilion, cobalt, obsidian.
+   - Layers: canvas → surface → elevated → popover → border → ink → data.
+   - Radii: 6px badges, 10px fields, 18px cards, 16px popovers, pills for controls.
    - Spacing: 4 / 8 / 12 / 16 / 20 / 24 / 32.
-   - DM Sans + IBM Plex Mono, tabular numerals everywhere.
    - Every colour is a token with a light and a dark value.
+   - .anchor-card re-scopes the dark tokens, so anything inside one
+     reads correctly in both themes without its own overrides.
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
-  /* Light Theme — Cool crisp #f4f5f7 ground, #ffffff panels */
-  --bg-canvas: #f4f5f7;
+  /* Source palette: identical in both themes, used for marks only */
+  --cream: #fff0dc;
+  --solar: #ff8f2b;
+  --vermilion: #e8382c;
+  --cobalt: #1f4bff;
+  --obsidian: #07080f;
+
+  /* Light theme: sunlit alabaster ground, matte white cards */
+  --bg-canvas: #f6f4ef;
   --bg-surface: #ffffff;
-  --bg-cream: #fafbfc;
-  --bg-elevated: #e9ebef;
-  --bg-hover: rgba(24, 26, 30, 0.045);
+  --bg-cream: #faf8f3;
+  --bg-elevated: #eeebe3;
+  --bg-popover: #ffffff;
+  --bg-hover: rgba(7, 8, 15, 0.045);
 
-  --border-line: rgba(24, 26, 30, 0.11);
-  --border-strong: rgba(24, 26, 30, 0.24);
-  --border-subtle: rgba(24, 26, 30, 0.07);
-  --border-control: rgba(24, 26, 30, 0.5);
+  --border-line: rgba(7, 8, 15, 0.08);
+  --border-strong: rgba(7, 8, 15, 0.2);
+  --border-subtle: rgba(7, 8, 15, 0.07);
+  --border-control: rgba(7, 8, 15, 0.5);
 
-  --ink-primary: #181a1e;
-  --ink-secondary: rgba(24, 26, 30, 0.74);
-  --ink-muted: rgba(24, 26, 30, 0.64);
+  --ink-primary: #07080f;
+  --ink-secondary: rgba(7, 8, 15, 0.74);
+  --ink-muted: rgba(7, 8, 15, 0.63);
 
-  --cta-bg: #181a1e;
-  --cta-bg-hover: #2a2d34;
-  --cta-text: #f4f5f7;
+  --cta-bg: #07080f;
+  --cta-bg-hover: #23252f;
+  --cta-text: #fff0dc;
 
-  /* Data semantic colours (Helt light palette) */
-  --accent-olive: #016f6b;
-  --accent-mustard: #9a4a08;
-  --accent-indigo: #1d55d3;
-  --accent-danger: #bd2c2c;
-  --accent-olive-soft: rgba(1, 111, 107, 0.12);
-  --accent-mustard-soft: rgba(154, 74, 8, 0.12);
-  --accent-danger-soft: rgba(189, 44, 44, 0.12);
+  /* Today / selected day. --today marks, --today-ink is the text step. */
+  --today: var(--solar);
+  --today-ink: #9c4600;
+  --today-soft: rgba(255, 143, 43, 0.13);
+  --bar-idle: #d3cec2;
+
+  /* Status */
+  --accent-olive: #1b6b4e;
+  --accent-mustard: #9a4c00;
+  --accent-indigo: #1f4bff;
+  --accent-danger: #c8281d;
+  --accent-olive-soft: rgba(27, 107, 78, 0.11);
+  --accent-mustard-soft: rgba(255, 143, 43, 0.16);
+  --accent-danger-soft: rgba(232, 56, 44, 0.1);
   --on-danger: #ffffff;
 
   /* Data colours: one metric, one token, every screen */
-  --data-sleep: #0b6a85;
-  --data-strain: #1d55d3;
-  --data-rest: #5b4fc7;
-  --data-positive: #15703a;
-  --data-burn: #b43c0a;
-  --macro-fat: #4453c4;
-  --macro-carbs: #8a5a00;
-  --macro-protein: #b81a5b;
-  --quality-high: #6d45d9;
-  --quality-mid: #1d55d3;
-  --quality-low: #b81a5b;
-  --energy-deficit: #d9541e;
-  --energy-even: #e3b04b;
-  --energy-surplus: #4c6fe0;
-  --stage-awake: #c02a63;
-  --stage-rem: #0e8fb5;
-  --stage-light: #4d7cf0;
-  --stage-deep: #6d45d9;
-  --zone-1: #2563eb;
-  --zone-2: #0e8f86;
-  --zone-3: #4d8a1f;
-  --zone-4: #b86e00;
-  --zone-5: #c92a3b;
-  --muscle-base: #d5d9e0;
-  --muscle-stroke: #aab1bd;
-  --muscle-outline: #8a92a0;
-  --muscle-low: #d9a066;
-  --muscle-mid: #c06a1c;
-  --muscle-high: #8a3f08;
+  --data-sleep: #2a3fa6;
+  --data-strain: #1f4bff;
+  --data-heart: #e8382c;
+  --data-rest: #4a5d8f;
+  --data-positive: #1b6b4e;
+  --data-burn: #b23c0c;
+  --macro-fat: #1f4bff;
+  --macro-carbs: #1b6b4e;
+  --macro-protein: #b04e00;
+  --quality-high: #1b6b4e;
+  --quality-mid: #9a4c00;
+  --quality-low: #c8281d;
+  --energy-deficit: #ff8f2b;
+  --energy-even: #e6dfd1;
+  --energy-surplus: #1f4bff;
+  /* Sleep depth is ordinal, so it is one hue getting deeper; awake is warm */
+  --stage-awake: #e07a1a;
+  --stage-rem: #1f4bff;
+  --stage-light: #86a0ff;
+  --stage-deep: #16247a;
+  --zone-1: #7c8496;
+  --zone-2: #1f4bff;
+  --zone-3: #2f8a67;
+  --zone-4: #db7412;
+  --zone-5: #e8382c;
+  --muscle-base: #e0dbcf;
+  --muscle-stroke: #bdb6a6;
+  --muscle-outline: #8f887a;
+  --muscle-low: #f5c390;
+  --muscle-mid: #ee8a34;
+  --muscle-high: #c93a1a;
 
-  /* Chart colours (Helt light ring) */
-  --chart-1: #2563eb;
-  --chart-2: #7c3aed;
-  --chart-3: #be185d;
-  --chart-4: #8f6b02;
-  --chart-5: #01827d;
-  --chart-6: #c2410c;
-  --chart-grid: rgba(24, 26, 30, 0.1);
-  --chart-band: rgba(24, 26, 30, 0.12);
-  --chart-dot: rgba(24, 26, 30, 0.45);
-  --chart-neutral: #7d8ba1;
-  --chart-steps: #181a1e;
+  /* Chart scaffolding and series without a metric token */
+  --chart-1: #1f4bff;
+  --chart-2: #1b6b4e;
+  --chart-3: #b04e00;
+  --chart-4: #4a5d8f;
+  --chart-5: #c8281d;
+  --chart-6: #7c8496;
+  --chart-grid: rgba(7, 8, 15, 0.09);
+  --chart-band: rgba(7, 8, 15, 0.13);
+  --chart-dot: rgba(7, 8, 15, 0.45);
+  --chart-neutral: #8f8a7e;
+  --chart-steps: #07080f;
 
-  /* Surface & panel geometry */
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 5px;
-  --radius-xl: 7px;
-  --radius-2xl: 10px;
+  /* Geometry */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 18px;
+  --radius-2xl: 16px;
 
-  --glass-nav-bg: #f4f5f7;
+  --glass-nav-bg: #ffffff;
   --glass-card-bg: #ffffff;
-  --glass-card-light: linear-gradient(180deg, #fdfdfd, transparent 100px);
-  --glass-card-border: rgba(24, 26, 30, 0.11);
-  --glass-card-border-hover: rgba(24, 26, 30, 0.24);
-  --glass-highlight: rgba(255, 255, 255, 0.95);
+  --glass-card-border: rgba(7, 8, 15, 0.08);
+  --glass-card-border-hover: rgba(7, 8, 15, 0.2);
   --glass-card-shadow:
-    0 1px 2px rgba(24, 26, 30, 0.025),
-    0 8px 18px -13px rgba(24, 26, 30, 0.2);
+    0 1px 1px rgba(60, 44, 20, 0.03),
+    0 10px 24px -18px rgba(60, 44, 20, 0.22);
   --glass-card-shadow-hover:
-    0 1px 3px rgba(24, 26, 30, 0.05),
-    0 10px 22px -12px rgba(24, 26, 30, 0.24);
-  --glass-pill-track: #e9ebef;
-  --glass-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 1px 2px rgba(60, 44, 20, 0.05),
+    0 16px 30px -18px rgba(60, 44, 20, 0.3);
+  --popover-shadow:
+    0 2px 6px rgba(60, 44, 20, 0.06),
+    0 24px 56px -16px rgba(40, 28, 10, 0.32);
+  --glass-pill-track: #eeebe3;
 
-  --focus-ring: rgba(24, 26, 30, 0.72);
-  --scrim: rgba(0, 0, 0, 0.6);
+  --focus-ring: rgba(7, 8, 15, 0.78);
+  --scrim: rgba(7, 8, 15, 0.64);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-swap: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Film grain: monochrome noise with its own alpha, tiled at 160px */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .94 0 0 0 0 .86 0 0 0 1.6 -.62'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
-.dark {
-  /* Dark Theme — Helt obsidian #060709 ground, #0d0f13 panels, #151820 raised */
+.dark,
+.anchor-card {
+  /* Dark theme: obsidian ground, charcoal cards, warm ivory ink */
   color-scheme: dark;
-  --bg-canvas: #060709;
-  --bg-surface: #0d0f13;
-  --bg-cream: #0a0c10;
-  --bg-elevated: #151820;
-  --bg-hover: rgba(240, 242, 245, 0.065);
+  --bg-canvas: #07080f;
+  --bg-surface: #0e1019;
+  --bg-cream: #0a0c14;
+  --bg-elevated: #1a1d29;
+  --bg-popover: #161925;
+  --bg-hover: rgba(255, 240, 220, 0.06);
 
-  --border-line: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-control: rgba(255, 255, 255, 0.38);
+  --border-line: rgba(255, 240, 220, 0.08);
+  --border-strong: rgba(255, 240, 220, 0.18);
+  --border-subtle: rgba(255, 240, 220, 0.07);
+  --border-control: rgba(247, 243, 236, 0.18);
 
-  --ink-primary: #f0f2f5;
-  --ink-secondary: rgba(240, 242, 245, 0.76);
-  --ink-muted: rgba(240, 242, 245, 0.56);
+  --ink-primary: #f7f3ec;
+  --ink-secondary: rgba(247, 243, 236, 0.76);
+  --ink-muted: rgba(247, 243, 236, 0.58);
 
-  --cta-bg: #f0f2f5;
+  --cta-bg: #f2efe9;
   --cta-bg-hover: #ffffff;
-  --cta-text: #060709;
+  --cta-text: #07080f;
 
-  /* Data semantic colours (Helt dark palette) */
-  --accent-olive: #22a176;
-  --accent-mustard: #d9ae51;
-  --accent-indigo: #7c96d6;
-  --accent-danger: #ec4f4b;
-  --accent-olive-soft: rgba(34, 161, 118, 0.16);
-  --accent-mustard-soft: rgba(217, 174, 81, 0.16);
-  --accent-danger-soft: rgba(236, 79, 75, 0.15);
-  --on-danger: #060709;
+  --today-ink: #ffa552;
+  --today-soft: rgba(255, 143, 43, 0.14);
+  --bar-idle: rgba(255, 240, 220, 0.2);
 
-  --data-sleep: #3dd6c8;
-  --data-strain: #5fa8ff;
-  --data-rest: #a8a9fc;
-  --data-positive: #43d98d;
-  --data-burn: #f2994a;
-  --macro-fat: #7b8ff7;
-  --macro-carbs: #ebb057;
-  --macro-protein: #eb6fa2;
-  --quality-high: #a898ff;
-  --quality-mid: #6e9bf7;
-  --quality-low: #e8729a;
-  --energy-deficit: #eb6a34;
-  --energy-even: #f2c97d;
-  --energy-surplus: #6e8cf7;
-  --stage-awake: #f085a8;
-  --stage-rem: #7fd4ff;
-  --stage-light: #6d9aff;
-  --stage-deep: #9c7cf8;
-  --zone-1: #5fa8ff;
-  --zone-2: #3dd6c8;
-  --zone-3: #8fcf5f;
-  --zone-4: #f2a93b;
-  --zone-5: #ef5b67;
-  --muscle-base: #2a2f3a;
-  --muscle-stroke: #3f4654;
-  --muscle-outline: #4b5362;
-  --muscle-low: #6e4722;
-  --muscle-mid: #b96d26;
-  --muscle-high: #eb9034;
+  --accent-olive: #62c096;
+  --accent-mustard: #ffb25f;
+  --accent-indigo: #8fa6ff;
+  --accent-danger: #ff7566;
+  --accent-olive-soft: rgba(98, 192, 150, 0.15);
+  --accent-mustard-soft: rgba(255, 143, 43, 0.16);
+  --accent-danger-soft: rgba(232, 56, 44, 0.2);
+  --on-danger: #07080f;
 
-  /* Chart colours (Helt dark pastel ring: periwinkle, lavender, sand, sky, sage, orange) */
-  --chart-1: #7c96d6;
-  --chart-2: #ac9fed;
-  --chart-3: #d8bb88;
-  --chart-4: #4cb5f7;
-  --chart-5: #47b285;
-  --chart-6: #eb8229;
-  --chart-grid: rgba(255, 255, 255, 0.07);
-  --chart-band: rgba(255, 255, 255, 0.14);
-  --chart-dot: rgba(240, 242, 245, 0.48);
-  --chart-neutral: #646e80;
-  --chart-steps: #d8bb88;
+  --data-sleep: #a3b5ff;
+  --data-strain: #7f99ff;
+  --data-heart: #f0503f;
+  --data-rest: #a9b8de;
+  --data-positive: #62c096;
+  --data-burn: #ff9a66;
+  --macro-fat: #7f99ff;
+  --macro-carbs: #62c096;
+  --macro-protein: #ff9f4a;
+  --quality-high: #62c096;
+  --quality-mid: #ffb25f;
+  --quality-low: #ff7566;
+  --energy-deficit: #ff8f2b;
+  --energy-even: #4a4640;
+  --energy-surplus: #4d70ff;
+  --stage-awake: #ff8f2b;
+  --stage-rem: #86a0ff;
+  --stage-light: #cfd8ff;
+  --stage-deep: #3d62ff;
+  --zone-1: #8d96aa;
+  --zone-2: #5b7bff;
+  --zone-3: #4fb389;
+  --zone-4: #ff8f2b;
+  --zone-5: #f0503f;
+  --muscle-base: #262936;
+  --muscle-stroke: #3c4050;
+  --muscle-outline: #575c6e;
+  --muscle-low: #7d4c22;
+  --muscle-mid: #e07c2a;
+  --muscle-high: #ff5a3c;
 
-  /* Precision panels: subtle top-edge hairline */
-  --glass-nav-bg: #060709;
-  --glass-card-bg: #0d0f13;
-  --glass-card-light: none;
-  --glass-card-border: rgba(255, 255, 255, 0.08);
-  --glass-card-border-hover: rgba(255, 255, 255, 0.16);
-  --glass-highlight: rgba(255, 255, 255, 0.04);
-  --glass-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --glass-card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --glass-pill-track: #151820;
-  --glass-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --chart-1: #7f99ff;
+  --chart-2: #62c096;
+  --chart-3: #ff9f4a;
+  --chart-4: #a9b8de;
+  --chart-5: #ff7566;
+  --chart-6: #8d96aa;
+  --chart-grid: rgba(255, 240, 220, 0.08);
+  --chart-band: rgba(255, 240, 220, 0.16);
+  --chart-dot: rgba(247, 243, 236, 0.5);
+  --chart-neutral: #666b7d;
+  --chart-steps: #f7f3ec;
 
-  --focus-ring: rgba(240, 242, 245, 0.78);
+  --glass-nav-bg: #12141e;
+  --glass-card-bg: #0e1019;
+  --glass-card-border: rgba(255, 240, 220, 0.08);
+  --glass-card-border-hover: rgba(255, 240, 220, 0.18);
+  --glass-card-shadow: none;
+  --glass-card-shadow-hover: none;
+  --popover-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.7);
+  --glass-pill-track: #1a1d29;
+
+  --focus-ring: rgba(255, 240, 220, 0.82);
 }
 
 * {
@@ -302,14 +325,15 @@ nav a {
     display: block;
   }
   .kpi {
-    font-size: 1.75rem;
+    font-size: 2rem;
     line-height: 1;
-    font-weight: 500;
-    letter-spacing: -0.03em;
+    font-weight: 400;
+    letter-spacing: -0.045em;
     color: var(--ink-primary);
   }
   .kpi-unit {
     font-size: 0.8125rem;
+    letter-spacing: 0;
     color: var(--ink-muted);
   }
   .stat {
@@ -339,11 +363,15 @@ nav a {
   }
   @media (min-width: 40rem) {
     .kpi {
-      font-size: 2.125rem;
+      font-size: 2.5rem;
+    }
+    .kpi-hero {
+      font-size: 3.25rem;
+      letter-spacing: -0.055em;
     }
   }
 
-  /* ── Buttons: 36px visual height, 5px radius ────────────────── */
+  /* ── Buttons: 36px visual height, pill ────────────────── */
   .btn,
   .btn-icon {
     position: relative;
@@ -354,7 +382,7 @@ nav a {
     gap: 8px;
     min-height: 36px;
     border: 1px solid transparent;
-    border-radius: var(--radius-lg);
+    border-radius: 9999px;
     font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.2;
@@ -412,6 +440,22 @@ nav a {
     background-color: var(--bg-cream);
     font-size: 0.8125rem;
     color: var(--ink-primary);
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .field:hover:not(:disabled) {
+    border-color: var(--border-strong);
+  }
+  select.field {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235a5d66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 14px 14px;
+  }
+  .dark select.field {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b9b5ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
   .field::placeholder {
     color: var(--ink-muted);
@@ -421,21 +465,21 @@ nav a {
     border-color: var(--accent-danger);
   }
 
-  /* ── Segmented control: 7px track, 2px inset, 5px segment ───── */
+  /* ── Segmented control: 18px track (a pill on one row) ──────── */
   .segmented {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 2px;
     max-width: 100%;
-    padding: 2px;
+    padding: 3px;
     border-radius: var(--radius-xl);
   }
   .segmented-item {
     position: relative;
     min-height: 30px;
     padding-inline: 12px;
-    border-radius: var(--radius-lg);
+    border-radius: 9999px;
     font-size: 0.75rem;
     font-weight: 500;
     white-space: nowrap;
@@ -447,7 +491,7 @@ nav a {
     color: var(--cta-text);
   }
 
-  /* ── Badges: 4px, 11px, never interactive ───────────────────── */
+  /* ── Badges: 6px, 11px, never interactive ───────────────────── */
   .badge {
     display: inline-flex;
     flex-shrink: 0;
@@ -584,30 +628,47 @@ nav a {
   color: var(--ink-primary) !important;
 }
 
-/* Chrome Navigation Bar — translucent ground + 1px hairline */
-.glass-nav {
-  background: color-mix(in oklab, var(--glass-nav-bg) 88%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-line);
-  box-shadow: 0 1px 0 var(--glass-highlight);
+/* Top bar: the canvas fades out under a floating pill, so content scrolls beneath it */
+.top-bar {
   padding-top: env(safe-area-inset-top);
+  background: linear-gradient(
+    to bottom,
+    var(--bg-canvas) 62%,
+    color-mix(in oklab, var(--bg-canvas) 70%, transparent) 84%,
+    transparent
+  );
 }
 
-/* Mobile Bottom Tab Bar */
-.glass-bottom-nav {
-  background: color-mix(in oklab, var(--glass-nav-bg) 92%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-top: 1px solid var(--border-line);
-  padding-bottom: env(safe-area-inset-bottom);
+/* Floating translucent pill (desktop navigation) and frosted dock (phones) */
+.nav-pill,
+.nav-dock {
+  background: color-mix(in oklab, var(--glass-nav-bg) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid var(--border-line);
+  box-shadow: var(--glass-card-shadow);
+}
+.nav-pill {
+  border-radius: 9999px;
+  padding: 4px;
+}
+.nav-dock {
+  background: color-mix(in oklab, var(--glass-nav-bg) 94%, transparent);
+  border-radius: 24px;
+  padding: 4px;
+}
+.nav-item {
+  color: var(--ink-secondary);
+}
+.nav-item[aria-current="page"] {
+  background-color: var(--cta-bg);
+  color: var(--cta-text);
 }
 
-/* Primary Panel Surface — sits one step above page, reads by its rule */
+/* Card: matte surface on the canvas, read by its hairline */
 .glass-card {
   position: relative;
   background-color: var(--glass-card-bg);
-  background-image: var(--glass-card-light);
   border: 1px solid var(--glass-card-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--glass-card-shadow);
@@ -617,7 +678,53 @@ nav a {
     box-shadow 200ms var(--ease-out);
 }
 
-/* Floating Popover / Dropdown — lifted surface, 10px radius */
+/* Anchor card: the one or two cards a page is about. Obsidian in both themes,
+   lit from the top corner (--sheen) and finished with film grain. */
+.anchor-card {
+  --glass-card-bg: #0d0f17;
+  --sheen: var(--solar);
+  isolation: isolate;
+  color: var(--ink-primary);
+  background-image: radial-gradient(
+    120% 90% at 100% 0%,
+    color-mix(in oklab, var(--sheen) 24%, transparent),
+    transparent 62%
+  );
+  background-origin: border-box;
+  background-repeat: no-repeat;
+}
+:root:not(.dark) .anchor-card {
+  box-shadow: 0 18px 32px -22px rgba(7, 8, 15, 0.6);
+}
+.anchor-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: var(--grain);
+  opacity: 0.09;
+  pointer-events: none;
+}
+
+/* Selection ring for cards that open a breakdown */
+.glass-card[aria-expanded="true"] {
+  outline: 2px solid var(--today);
+  outline-offset: -1px;
+}
+
+/* "Your week" columns: amber tint marks today, an ink ring marks the day being viewed */
+.week-day {
+  transition: background-color 150ms var(--ease-swap);
+}
+.week-day-today {
+  background-color: var(--today-soft);
+}
+.week-day[aria-pressed="true"]:not(.week-day-today) {
+  box-shadow: inset 0 0 0 1.5px var(--ink-primary);
+}
+
+/* Floating Popover / Dropdown — lifted surface, 16px radius */
 @keyframes popover-in {
   from {
     opacity: 0;
@@ -630,20 +737,16 @@ nav a {
 }
 
 .glass-popover {
-  background-color: var(--bg-elevated);
+  background-color: var(--bg-popover);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-2xl);
-  box-shadow:
-    0 16px 48px rgba(0, 0, 0, 0.36),
-    inset 0 1px 0 var(--glass-highlight);
+  box-shadow: var(--popover-shadow);
   animation: popover-in 150ms var(--ease-out) both;
 }
 
 /* Recessed Control Track / Active Surface */
 .glass-pill-track {
   background-color: var(--glass-pill-track);
-  border: 1px solid var(--glass-card-border);
-  box-shadow: var(--glass-pill-shadow);
 }
 
 /* Tactile button press feedback */
@@ -673,16 +776,33 @@ main:focus-visible {
 
 /* Inside clipped containers and full-width rows the ring is drawn inwards. */
 .row-hover:focus-visible,
+.week-day:focus-visible,
 .row-hover :focus-visible,
-.glass-bottom-nav a:focus-visible {
+.nav-dock a:focus-visible {
   outline-offset: -2px;
+}
+
+:root:not(.dark) button.anchor-card:focus-visible {
+  outline-color: var(--obsidian);
+}
+
+.nav-dock a[aria-current]:focus-visible {
+  outline-color: var(--cta-text);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .glass-card-interactive:hover {
-    background-color: var(--bg-elevated);
     border-color: var(--glass-card-border-hover);
     box-shadow: var(--glass-card-shadow-hover);
+  }
+
+  .nav-item:not([aria-current="page"]):hover {
+    background-color: var(--bg-hover);
+    color: var(--ink-primary);
+  }
+
+  .week-day:not(.week-day-today):hover {
+    background-color: var(--bg-hover);
   }
 
   .row-hover:hover {
@@ -692,8 +812,11 @@ main:focus-visible {
 
 /* Accessibility */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass-nav,
-  .glass-bottom-nav {
+  .top-bar {
+    background: var(--bg-canvas);
+  }
+  .nav-pill,
+  .nav-dock {
     background: var(--glass-nav-bg);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -702,7 +825,8 @@ main:focus-visible {
 
 @media (prefers-contrast: more) {
   :root,
-  .dark {
+  .dark,
+  .anchor-card {
     --ink-muted: var(--ink-secondary);
     --border-line: var(--border-control);
     --border-subtle: var(--border-strong);
@@ -721,14 +845,10 @@ main:focus-visible {
   }
 }
 
-/* Subtle theme-aware scrollbar matching Helt */
+/* Quiet scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(236, 236, 236, 0.2) transparent;
-}
-
-:root:not(.dark) * {
-  scrollbar-color: rgba(24, 26, 30, 0.2) transparent;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -739,19 +859,12 @@ main:focus-visible {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(236, 236, 236, 0.2);
-  border-radius: var(--radius-md);
+  background: var(--border-strong);
+  border-radius: 9999px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
-:root:not(.dark) ::-webkit-scrollbar-thumb {
-  background: rgba(24, 26, 30, 0.2);
-}
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(236, 236, 236, 0.34);
-  background-clip: padding-box;
-}
-:root:not(.dark) ::-webkit-scrollbar-thumb:hover {
-  background: rgba(24, 26, 30, 0.34);
+  background: var(--ink-muted);
   background-clip: padding-box;
 }

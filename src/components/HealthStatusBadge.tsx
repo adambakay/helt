@@ -193,7 +193,7 @@ export function HealthStatusBadge({
                     <button
                       type="button"
                       onClick={() => setDraftExpiry("")}
-                      className="hit-target relative rounded-[4px] px-1 text-[12px] text-[var(--ink-secondary)] underline hover:text-[var(--ink-primary)]"
+                      className="hit-target relative rounded-[6px] px-1 text-[12px] text-[var(--ink-secondary)] underline hover:text-[var(--ink-primary)]"
                     >
                       Clear
                     </button>

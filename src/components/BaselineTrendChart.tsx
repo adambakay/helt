@@ -4,6 +4,8 @@ import {
   Area,
   ComposedChart,
   Line,
+  ReferenceDot,
+  ReferenceLine,
   ResponsiveContainer,
   Scatter,
   Tooltip,
@@ -11,8 +13,8 @@ import {
   YAxis,
   CartesianGrid,
 } from "recharts";
-import { CHART_TOOLTIP_STYLE } from "@/components/chart-theme";
-import type { RollingPoint } from "@/lib/analytics";
+import { CHART_TOOLTIP } from "@/components/chart-theme";
+import { mean, round1, type RollingPoint } from "@/lib/analytics";
 
 interface BaselineTrendChartProps {
   title: string;
@@ -50,12 +52,26 @@ export function BaselineTrendChart({
         : null,
   }));
 
+  const average = mean(data.map((d) => d.value).filter((v): v is number => v !== null));
+  const averageLabel =
+    average === null
+      ? ""
+      : Math.abs(average) >= 1000
+        ? Math.round(average).toLocaleString("en-US")
+        : String(round1(average));
+  const latest = [...data].reverse().find((d) => d.value !== null);
+
   return (
     <div className="glass-card p-4 sm:p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="card-title">
-          {title}
-        </h2>
+      <div className="mb-4 space-y-1.5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="card-title">{title}</h2>
+          {averageLabel && (
+            <span className="shrink-0 text-[12px] tabular-nums text-[var(--ink-secondary)]">
+              avg {averageLabel} {unit}
+            </span>
+          )}
+        </div>
         <div className="legend">
           <span>
             <span
@@ -82,8 +98,14 @@ export function BaselineTrendChart({
       </div>
 
       <div style={{ height }} className="w-full">
+        {average === null ? (
+          <div className="empty-state flex h-full items-center justify-center">
+            No {title.toLowerCase()} recorded in this range.
+          </div>
+        ) : (
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
+            accessibilityLayer
             data={chartData}
             margin={{ top: 6, right: 10, left: 4, bottom: 0 }}
           >
@@ -109,9 +131,7 @@ export function BaselineTrendChart({
               tickFormatter={formatYAxisTick}
             />
             <Tooltip
-              contentStyle={CHART_TOOLTIP_STYLE}
-              itemStyle={{ color: "var(--ink-primary)" }}
-              labelStyle={{ color: "var(--ink-secondary)", marginBottom: 4 }}
+              {...CHART_TOOLTIP}
               formatter={(value: unknown, name: string) => {
                 if (name === "bandRange" && Array.isArray(value)) {
                   return [`${value[0]} – ${value[1]} ${unit}`, "60d p10–p90"];
@@ -139,6 +159,7 @@ export function BaselineTrendChart({
             <Scatter
               dataKey="value"
               fill="var(--chart-dot)"
+              aria-hidden="true"
               fillOpacity={0.5}
               isAnimationActive={false}
             />
@@ -159,9 +180,53 @@ export function BaselineTrendChart({
               dot={false}
               isAnimationActive={false}
             />
+            <ReferenceLine y={average} stroke="var(--ink-muted)" strokeDasharray="4 4" />
+            {latest && (
+              <ReferenceDot
+                x={latest.date}
+                y={latest.value!}
+                r={4.5}
+                fill="var(--today)"
+                stroke="var(--bg-surface)"
+                strokeWidth={2}
+              />
+            )}
           </ComposedChart>
         </ResponsiveContainer>
+        )}
       </div>
+
+      {average !== null && (
+        <details className="mt-2">
+          <summary className="cursor-pointer select-none text-[11px] text-[var(--ink-muted)] hover:text-[var(--ink-secondary)]">
+            View {title} data table
+          </summary>
+          <div className="mt-2 max-h-[180px] overflow-y-auto rounded-[6px] border border-[var(--border-subtle)]">
+            <table className="w-full text-left text-[11px] tabular-nums">
+              <thead className="sticky top-0 bg-[var(--bg-surface)] text-[var(--ink-muted)]">
+                <tr className="border-b border-[var(--border-subtle)]">
+                  <th className="px-2.5 py-1.5 font-medium">Date</th>
+                  <th className="px-2.5 py-1.5 font-medium text-right">Daily ({unit})</th>
+                  <th className="px-2.5 py-1.5 font-medium text-right">30d avg</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {[...chartData].reverse().slice(0, 30).map((row) => (
+                  <tr key={row.date}>
+                    <td className="px-2.5 py-1 text-[var(--ink-secondary)]">{row.date}</td>
+                    <td className="px-2.5 py-1 text-right text-[var(--ink-primary)]">
+                      {row.value !== null ? row.value : "—"}
+                    </td>
+                    <td className="px-2.5 py-1 text-right text-[var(--ink-muted)]">
+                      {row.rolling30d !== null ? row.rolling30d : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
     </div>
   );
 }

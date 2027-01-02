@@ -107,21 +107,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
-      <header className="glass-nav sticky top-0 z-50">
-        <div className="mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-6 md:h-16">
+      <header className="top-bar sticky top-0 z-50">
+        <div className="mx-auto grid h-14 max-w-[1380px] grid-cols-[1fr_auto] items-center gap-3 px-4 sm:h-[76px] sm:grid-cols-[1fr_auto_1fr] sm:px-6">
           <Link
             href="/"
-            className="hit-target relative flex shrink-0 items-center rounded-[5px] py-1 text-[var(--ink-primary)]"
+            className="hit-target relative inline-flex items-center justify-self-start rounded-full py-1 text-[17px] font-semibold tracking-[0.1em] text-[var(--ink-primary)]"
           >
-            <span className="text-[15px] font-medium tracking-[0.08em] uppercase text-[var(--ink-primary)]">
-              Helt
-            </span>
+            HELT
           </Link>
 
-          {/* Tablet & Desktop top navigation */}
+          {/* Tablet & desktop: floating pill */}
           <nav
             aria-label="Main navigation"
-            className="hidden items-center gap-0.5 sm:flex lg:gap-1"
+            className="nav-pill hidden items-center gap-0.5 sm:flex"
           >
             {NAV_ITEMS.map(({ href, label, shortLabel }) => {
               const active =
@@ -133,12 +131,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`btn-tactile hit-target relative inline-flex h-9 shrink-0 items-center rounded-[5px] px-2 text-[13px] md:px-3 ${
+                  className={`nav-item btn-tactile hit-target relative inline-flex h-9 shrink-0 items-center rounded-full px-2 text-[13px] font-medium md:px-3 lg:px-4 ${
                     href === "/settings" ? "max-md:hidden" : ""
-                  } ${
-                    active
-                      ? "glass-pill-track font-medium text-[var(--ink-primary)]"
-                      : "font-normal text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
                   }`}
                 >
                   <span className="hidden lg:inline">{label}</span>
@@ -148,7 +142,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 justify-self-end md:gap-2">
             <Link
               href="/settings"
               aria-label="Settings"
@@ -206,16 +200,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1380px] px-4 outline-none pt-5 pb-28 sm:px-6 sm:pt-6 sm:pb-10">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1380px] px-4 outline-none pt-3 pb-32 sm:px-6 sm:pt-4 sm:pb-12">
         {children}
       </main>
 
-      {/* Mobile native bottom tab bar */}
+      {/* Phones: frosted dock */}
       <nav
         aria-label="Mobile navigation"
-        className="glass-bottom-nav fixed inset-x-0 bottom-0 z-50 sm:hidden"
+        className="nav-dock fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 sm:hidden"
       >
-        <div className="grid grid-cols-6 px-1 py-1">
+        <div className="grid grid-cols-6 gap-0.5">
           {MOBILE_NAV_ITEMS.map(({ href, shortLabel, icon: Icon }) => {
             const active =
               href === "/"
@@ -226,20 +220,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`btn-tactile flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-[5px] px-1 text-[11px] font-medium ${
-                  active
-                    ? "text-[var(--ink-primary)]"
-                    : "text-[var(--ink-muted)]"
-                }`}
+                className="nav-item btn-tactile flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-[20px] text-[11px] font-medium"
               >
-                <span
-                  className={`flex h-7 w-11 items-center justify-center rounded-full ${
-                    active ? "glass-pill-track" : ""
-                  }`}
-                >
-                  <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 1.9 : 1.5} aria-hidden="true" />
-                </span>
-                <span className="truncate">{shortLabel}</span>
+                <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 1.9 : 1.6} aria-hidden="true" />
+                <span>{shortLabel}</span>
               </Link>
             );
           })}

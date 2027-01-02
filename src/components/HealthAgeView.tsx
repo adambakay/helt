@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import {
   CartesianGrid,
   Line,
@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CHART_TOOLTIP_STYLE } from "@/components/chart-theme";
+import { CHART_TOOLTIP } from "@/components/chart-theme";
 import { SlidersHorizontal } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { SegmentedControl } from "@/components/SegmentedControl";
@@ -104,7 +104,7 @@ function SegmentedMetricCard({ metric }: { metric: HealthAgeMetricDetail }) {
             return (
               <div
                 key={i}
-                className="h-1.5 rounded-[2px] transition-opacity"
+                className="h-1.5 rounded-full transition-opacity"
                 style={{
                   backgroundColor: segmentColor(i),
                   opacity: active ? 0.95 : 0.25,
@@ -185,10 +185,8 @@ export function HealthAgeView({
   const isOlder = summary.deltaYears >= 0.1;
   const accent = isYounger ? "var(--data-positive)" : isOlder ? "var(--accent-mustard)" : "var(--data-sleep)";
 
-  // Pace of Aging tick gauge (-1.0x to 3.0x -> 41 ticks)
-  const totalTicks = 41;
+  // Pace of Aging normalized position (-1.0x to 3.0x)
   const paceNorm = (summary.paceOfAging - -1.0) / 4.0;
-  const activeTickIdx = Math.round(Math.max(0, Math.min(1, paceNorm)) * (totalTicks - 1));
 
   const sleepMetrics = summary.metrics.filter((m) => m.category === "sleep");
   const strainMetrics = summary.metrics.filter((m) => m.category === "strain");
@@ -269,86 +267,181 @@ export function HealthAgeView({
         </div>
       )}
 
-      {/* Hero Health Age Orb + Pace of Aging Gauge */}
+      {/* Hero Health Age Biometric Dial + Flanking Metrics + Pace Gauge */}
       <section
-        className="glass-card p-4 sm:p-5 sm:py-8"
-        style={{
-          backgroundImage: `radial-gradient(320px 180px at 50% 35%, color-mix(in oklab, ${accent} 18%, transparent), transparent 72%), var(--glass-card-bg)`,
-        }}
+        className="glass-card anchor-card p-5 sm:px-8 sm:py-8"
+        style={{ "--sheen": accent } as CSSProperties}
       >
-        <div className="grid grid-cols-1 items-center gap-6 sm:grid-cols-3">
-          <div className="text-center sm:text-left">
-            <div
-              className="kpi tabular-nums"
-              style={{ color: accent }}
-            >
-              {Math.abs(summary.deltaYears).toFixed(1)}
-            </div>
-            <div className="card-label mt-2">
-              {isYounger
-                ? "Years younger"
-                : isOlder
-                  ? "Years older"
-                  : "On chronological age"}
-            </div>
-          </div>
-
-          <div className="flex justify-center">
-            <div
-              className="flex h-36 w-36 flex-col items-center justify-center rounded-full border-2"
-              style={{
-                borderColor: `color-mix(in oklab, ${accent} 65%, transparent)`,
-                background: `radial-gradient(circle at 50% 42%, color-mix(in oklab, ${accent} 24%, var(--bg-surface)), var(--bg-canvas) 78%)`,
-                boxShadow: `0 0 42px -10px color-mix(in oklab, ${accent} 45%, transparent)`,
-              }}
-            >
-              <span className="kpi tabular-nums">
-                {summary.healthAge.toFixed(1)}
-              </span>
-              <span className="card-label mt-2">
-                Health Age
-              </span>
-            </div>
-          </div>
-
-          <div className="text-center sm:text-right">
-            <div className="kpi tabular-nums">
-              {summary.paceOfAging.toFixed(1)}×
-            </div>
-            <div className="card-label mt-2">
-              Pace of aging
-            </div>
-          </div>
-        </div>
-
-        {/* Pace of Aging horizontal tick gauge (-1.0x -> 1.0x -> 3.0x) */}
-        <div className="mx-auto mt-8 max-w-[560px]">
-          <div className="flex items-end justify-between">
-            {Array.from({ length: totalTicks }).map((_, i) => {
-              const dist = Math.abs(i - activeTickIdx);
-              const isPointer = dist === 0;
-              const isNear = dist <= 2;
-              return (
+        <div className="mx-auto max-w-[560px]">
+          <div className="grid grid-cols-2 items-center gap-x-4 gap-y-5 sm:grid-cols-[1fr_auto_1fr] sm:gap-x-7">
+            {/* Left metric: Years younger/older — right-aligned next to the dial on desktop */}
+            <div className="order-2 border-r border-[var(--border-subtle)] pr-4 text-right sm:order-1 sm:border-r-0 sm:pr-0">
+              <div className="flex items-center justify-end gap-3">
+                <div>
+                  <div
+                    className="kpi tabular-nums leading-none"
+                    style={{ color: accent }}
+                  >
+                    {Math.abs(summary.deltaYears).toFixed(1)}
+                  </div>
+                  <div className="card-label mt-2">
+                    {isYounger
+                      ? "Years younger"
+                      : isOlder
+                        ? "Years older"
+                        : "On chronological age"}
+                  </div>
+                </div>
                 <span
-                  key={i}
-                  className="block w-0.5 rounded-full"
-                  style={{
-                    height: isPointer ? 22 : isNear ? 16 : 12,
-                    backgroundColor: isPointer
-                      ? "var(--ink-primary)"
-                      : isNear
-                        ? accent
-                        : "var(--border-strong)",
-                    opacity: isPointer ? 1 : isNear ? 0.85 : 0.45,
-                  }}
+                  aria-hidden="true"
+                  className="hidden h-px w-5 shrink-0 sm:block"
+                  style={{ backgroundColor: "var(--border-strong)" }}
                 />
-              );
-            })}
+              </div>
+            </div>
+
+            {/* Centerpiece: Precision Biometric Health Age Dial */}
+            <div className="order-1 col-span-2 flex justify-center sm:order-2 sm:col-span-1">
+              {(() => {
+                const size = 168;
+                const cx = size / 2;
+                const cy = size / 2;
+                const ringR = 68;
+                const circumference = 2 * Math.PI * ringR;
+                // Map deltaYears (-12 younger -> +8 older) into a clean 18%–92% arc
+                const vitalityRatio = Math.max(
+                  0.18,
+                  Math.min(0.92, 0.55 - summary.deltaYears / 24),
+                );
+                const dashOffset = circumference * (1 - vitalityRatio);
+                const dialTicks = 48;
+
+                return (
+                  <div className="relative flex h-[168px] w-[168px] items-center justify-center">
+                    <svg
+                      width={size}
+                      height={size}
+                      viewBox={`0 0 ${size} ${size}`}
+                      aria-hidden="true"
+                      className="absolute inset-0"
+                    >
+                      {/* Radial chronometer ticks */}
+                      {Array.from({ length: dialTicks }).map((_, i) => {
+                        const angle = (i / dialTicks) * 2 * Math.PI - Math.PI / 2;
+                        const major = i % 4 === 0;
+                        const rOuter = 81;
+                        const rInner = major ? 75.5 : 77.5;
+                        const x1 = Number((cx + rInner * Math.cos(angle)).toFixed(2));
+                        const y1 = Number((cy + rInner * Math.sin(angle)).toFixed(2));
+                        const x2 = Number((cx + rOuter * Math.cos(angle)).toFixed(2));
+                        const y2 = Number((cy + rOuter * Math.sin(angle)).toFixed(2));
+                        return (
+                          <line
+                            key={i}
+                            x1={x1}
+                            y1={y1}
+                            x2={x2}
+                            y2={y2}
+                            stroke="var(--ink-muted)"
+                            strokeWidth={major ? 1.25 : 0.85}
+                            strokeOpacity={major ? 0.55 : 0.25}
+                            strokeLinecap="round"
+                          />
+                        );
+                      })}
+                      {/* Track ring — transparent interior so card atmosphere shows through */}
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={ringR}
+                        fill="none"
+                        stroke="var(--border-line)"
+                        strokeWidth={4}
+                      />
+                      {/* Active vitality arc */}
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={ringR}
+                        fill="none"
+                        stroke={accent}
+                        strokeWidth={4}
+                        strokeLinecap="round"
+                        strokeDasharray={circumference.toFixed(2)}
+                        strokeDashoffset={dashOffset.toFixed(2)}
+                        transform={`rotate(-90 ${cx} ${cy})`}
+                      />
+                      {/* Subtle inner hairline ring */}
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={59}
+                        fill="none"
+                        stroke="var(--border-subtle)"
+                        strokeWidth={1}
+                      />
+                    </svg>
+
+                    <div className="relative z-10 flex flex-col items-center text-center">
+                      <span className="kpi tabular-nums leading-none">
+                        {summary.healthAge.toFixed(1)}
+                      </span>
+                      <span className="card-label mt-1.5">
+                        Health Age
+                      </span>
+                      <span className="meta mt-0.5 tabular-nums">
+                        vs {profile.chronologicalAge.toFixed(1)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
+            {/* Right metric: Pace of aging — left-aligned next to the dial on desktop */}
+            <div className="order-3 pl-4 text-left sm:pl-0">
+              <div className="flex items-center justify-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className="hidden h-px w-5 shrink-0 sm:block"
+                  style={{ backgroundColor: "var(--border-strong)" }}
+                />
+                <div>
+                  <div className="kpi tabular-nums leading-none">
+                    {summary.paceOfAging.toFixed(1)}×
+                  </div>
+                  <div className="card-label mt-2">
+                    Pace of aging
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="mt-2 flex items-center justify-between text-[11px] tabular-nums text-[var(--ink-muted)]">
-            <span>−1.0×</span>
-            <span>1.0×</span>
-            <span>3.0×</span>
+
+          {/* Pace of Aging spectrum bar (-1.0x -> 3.0x), clean & label-free */}
+          <div className="mx-auto mt-8 w-full max-w-[640px]">
+            <div
+              role="meter"
+              aria-label="Pace of aging"
+              aria-valuemin={-1}
+              aria-valuemax={3}
+              aria-valuenow={Number(summary.paceOfAging.toFixed(2))}
+              className="relative h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+            >
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 rounded-full opacity-90"
+                style={{
+                  background:
+                    "linear-gradient(90deg, var(--cobalt) 0%, var(--data-positive) 42%, var(--solar) 74%, var(--vermilion) 100%)",
+                }}
+              />
+              <span
+                aria-hidden="true"
+                className="absolute top-0 bottom-0 w-1.5 -translate-x-1/2 rounded-full bg-[var(--ink-primary)] shadow-[0_0_8px_rgba(0,0,0,0.65)]"
+                style={{ left: `${(Math.max(0.02, Math.min(0.98, paceNorm)) * 100).toFixed(1)}%` }}
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -366,7 +459,7 @@ export function HealthAgeView({
                 Health Age
               </span>
               <span>
-                <span className="h-2 w-2 rounded-full bg-[var(--ink-primary)]" />
+                <span className="h-0 w-3.5 border-t-2 border-dashed border-[var(--ink-muted)]" />
                 Chronological
               </span>
             </div>
@@ -375,6 +468,7 @@ export function HealthAgeView({
           <div className="mt-4 h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
+                accessibilityLayer
                 data={summary.weeklyHistory}
                 margin={{ top: 8, right: 12, left: 4, bottom: 0 }}
               >
@@ -399,15 +493,16 @@ export function HealthAgeView({
                   tickLine={false}
                 />
                 <Tooltip
-                  contentStyle={CHART_TOOLTIP_STYLE}
+                  {...CHART_TOOLTIP}
                   labelFormatter={(l) => `Week of ${formatMonthLabel(String(l))}`}
                 />
                 <Line
                   type="monotone"
                   dataKey="chronologicalAge"
                   name="Chronological age"
-                  stroke="var(--ink-primary)"
-                  strokeWidth={2}
+                  stroke="var(--ink-muted)"
+                  strokeWidth={1.75}
+                  strokeDasharray="4 4"
                   dot={false}
                   isAnimationActive={false}
                 />
@@ -438,6 +533,7 @@ export function HealthAgeView({
           <div className="mt-4 h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
+                accessibilityLayer
                 data={summary.weeklyHistory}
                 margin={{ top: 8, right: 12, left: 4, bottom: 0 }}
               >
@@ -463,9 +559,9 @@ export function HealthAgeView({
                   axisLine={false}
                   tickLine={false}
                 />
-                <ReferenceLine y={1} stroke="var(--ink-primary)" strokeOpacity={0.55} />
+                <ReferenceLine y={1} stroke="var(--ink-muted)" strokeDasharray="4 4" />
                 <Tooltip
-                  contentStyle={CHART_TOOLTIP_STYLE}
+                  {...CHART_TOOLTIP}
                   formatter={(v: number) => [`${v.toFixed(1)}×`, "Pace of aging"]}
                   labelFormatter={(l) => `Week of ${formatMonthLabel(String(l))}`}
                 />

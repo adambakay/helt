@@ -16,7 +16,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CHART_TOOLTIP_STYLE } from "@/components/chart-theme";
+import { CHART_TOOLTIP } from "@/components/chart-theme";
 import {
   buildRollingSeries,
   computeSleepAnalytics,
@@ -163,7 +163,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
 
       {/* 4 Sleep Summary Cards */}
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="glass-card p-4 sm:p-5">
+        <div className="glass-card anchor-card p-4 [--sheen:var(--accent-olive)] sm:p-5">
           <div className="card-label">
             Duration (30d avg)
           </div>
@@ -251,7 +251,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
               <span className="h-2 w-2 rounded-full bg-[var(--stage-light)]" /> Light
             </span>
             <span>
-              <span className="h-[2px] w-3.5 rounded-full bg-[var(--accent-mustard)]" /> 30d avg
+              <span className="h-[2px] w-3.5 rounded-full bg-[var(--today)]" /> 30d avg
             </span>
           </div>
         </div>
@@ -259,6 +259,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
         <div className="h-[240px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
+              accessibilityLayer
               data={stageChartData}
               margin={{ top: 6, right: 8, left: -14, bottom: 0 }}
             >
@@ -285,7 +286,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
                 strokeOpacity={0.5}
               />
               <Tooltip
-                contentStyle={CHART_TOOLTIP_STYLE}
+                {...CHART_TOOLTIP}
                 formatter={(value: unknown, name: string) => {
                   const labels: Record<string, string> = {
                     deepH: "Deep",
@@ -296,13 +297,13 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
                   return [`${value} h`, labels[name] ?? name];
                 }}
               />
-              <Bar dataKey="deepH" stackId="sleep" fill="var(--stage-deep)" fillOpacity={0.82} isAnimationActive={false} />
-              <Bar dataKey="remH" stackId="sleep" fill="var(--stage-rem)" fillOpacity={0.78} isAnimationActive={false} />
-              <Bar dataKey="lightH" stackId="sleep" fill="var(--stage-light)" fillOpacity={0.85} isAnimationActive={false} />
+              <Bar dataKey="deepH" stackId="sleep" fill="var(--stage-deep)" isAnimationActive={false} />
+              <Bar dataKey="remH" stackId="sleep" fill="var(--stage-rem)" isAnimationActive={false} />
+              <Bar dataKey="lightH" stackId="sleep" fill="var(--stage-light)" radius={[3, 3, 0, 0]} isAnimationActive={false} />
               <Line
                 type="monotone"
                 dataKey="rolling30dH"
-                stroke="var(--accent-mustard)"
+                stroke="var(--today)"
                 strokeWidth={2.25}
                 dot={false}
                 isAnimationActive={false}
@@ -330,6 +331,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
+                accessibilityLayer
                 data={consistencyData}
                 margin={{ top: 6, right: 8, left: -8, bottom: 0 }}
               >
@@ -369,7 +371,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
                   />
                 )}
                 <Tooltip
-                  contentStyle={CHART_TOOLTIP_STYLE}
+                  {...CHART_TOOLTIP}
                   formatter={(value: unknown) => {
                     if (Array.isArray(value) && value.length === 2) {
                       return [
@@ -382,8 +384,8 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
                 />
                 <Bar
                   dataKey="sleepWindow"
-                  fill="var(--accent-indigo)"
-                  fillOpacity={0.58}
+                  fill="var(--data-strain)"
+                  fillOpacity={0.62}
                   radius={[4, 4, 4, 4]}
                   isAnimationActive={false}
                 />
@@ -412,6 +414,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
+                accessibilityLayer
                 data={hoursVsNeedData}
                 margin={{ top: 8, right: 10, left: -12, bottom: 0 }}
               >
@@ -433,7 +436,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
                   width={44}
                 />
                 <Tooltip
-                  contentStyle={CHART_TOOLTIP_STYLE}
+                  {...CHART_TOOLTIP}
                   formatter={(value: unknown, name: string) => [
                     typeof value === "number" ? formatHoursHM(value) : "—",
                     name === "actualH" ? "Hours of sleep" : "Sleep needed",
@@ -448,7 +451,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
                     showNodes
                       ? {
                           r: 4,
-                          fill: "var(--bg-canvas)",
+                          fill: "var(--bg-surface)",
                           stroke: "var(--ink-secondary)",
                           strokeWidth: 2,
                         }
@@ -456,7 +459,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
                   }
                   activeDot={{
                     r: 5,
-                    fill: "var(--bg-canvas)",
+                    fill: "var(--bg-surface)",
                     stroke: "var(--ink-primary)",
                     strokeWidth: 2,
                   }}
@@ -471,7 +474,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
                     showNodes
                       ? {
                           r: 4,
-                          fill: "var(--bg-canvas)",
+                          fill: "var(--bg-surface)",
                           stroke: "var(--accent-olive)",
                           strokeWidth: 2,
                         }
@@ -479,7 +482,7 @@ export function SleepView({ initialVitals }: { initialVitals: DailyVital[] }) {
                   }
                   activeDot={{
                     r: 5,
-                    fill: "var(--bg-canvas)",
+                    fill: "var(--bg-surface)",
                     stroke: "var(--accent-olive)",
                     strokeWidth: 2,
                   }}

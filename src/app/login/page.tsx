@@ -2,6 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { HalftoneArc } from "@/components/HalftoneArc";
 
 function LoginForm() {
   const router = useRouter();
@@ -43,13 +44,13 @@ function LoginForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="glass-card w-full max-w-[380px] p-4 sm:p-5"
+      className="flex flex-col justify-between gap-10 p-6 sm:p-10"
     >
-      <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[0.02em] text-[var(--ink-primary)] sm:text-[30px]">
+      <h1 className="text-[40px] font-semibold leading-none tracking-[0.04em] text-[var(--ink-primary)] sm:text-[52px]">
         HELT
       </h1>
 
-      <div className="mt-5 space-y-4">
+      <div className="space-y-4">
         <div>
           <label htmlFor="baseline-password" className="field-label">
             Password
@@ -73,7 +74,7 @@ function LoginForm() {
           <div
             id="login-error"
             role="alert"
-            className="rounded-[5px] bg-[var(--accent-danger-soft)] px-3 py-2 text-[13px] text-[var(--accent-danger)]"
+            className="rounded-[10px] bg-[var(--accent-danger-soft)] px-3 py-2 text-[13px] text-[var(--accent-danger)]"
           >
             {error}
           </div>
@@ -94,10 +95,15 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-[70dvh] items-center justify-center px-2">
-      <Suspense fallback={null}>
-        <LoginForm />
-      </Suspense>
+    <div className="flex min-h-[calc(100dvh-64px)] items-center justify-center">
+      <div className="glass-card grid w-full max-w-[400px] overflow-hidden md:min-h-[520px] md:max-w-[880px] md:grid-cols-2">
+        <Suspense fallback={<div />}>
+          <LoginForm />
+        </Suspense>
+        <div className="relative h-40 bg-[var(--obsidian)] max-md:order-first md:h-auto">
+          <HalftoneArc className="absolute inset-0 h-full w-full" />
+        </div>
+      </div>
     </div>
   );
 }

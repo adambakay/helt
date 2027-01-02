@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Line,
   LineChart,
   ReferenceLine,
@@ -13,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CHART_TOOLTIP_STYLE } from "@/components/chart-theme";
+import { CHART_TOOLTIP, CHART_TOOLTIP_BAR } from "@/components/chart-theme";
 import {
   Camera,
   Flame,
@@ -74,7 +75,7 @@ function NutritionQualityGauge({
     tier === "optimal"
       ? "var(--quality-high)"
       : tier === "fair"
-        ? "var(--data-strain)"
+        ? "var(--quality-mid)"
         : tier === "low"
           ? "var(--quality-low)"
           : "var(--ink-muted)";
@@ -166,8 +167,7 @@ function MacroDotMatrix({
               key={idx}
               className="aspect-square w-full rounded-full transition-opacity"
               style={{
-                backgroundColor: lit ? color : "var(--border-strong)",
-                opacity: lit ? 0.92 : 0.22,
+                backgroundColor: lit ? color : "var(--bg-elevated)",
               }}
             />
           );
@@ -709,14 +709,11 @@ export function NutritionView({
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
         {/* 1. Food Quality Radial Gauge (AHEI-2010) */}
         <div
-          className="glass-card flex flex-col justify-between p-4 sm:p-5 md:col-span-1 lg:col-span-4"
-          style={{
-            backgroundImage:
-              "radial-gradient(220px 140px at 50% 30%, color-mix(in oklab, var(--quality-high) 14%, transparent), transparent 72%), var(--glass-card-bg)",
-          }}
+          className="glass-card anchor-card flex flex-col justify-between p-4 sm:p-5 md:col-span-1 lg:col-span-4"
+          style={{ "--sheen": "var(--accent-olive)" } as CSSProperties}
         >
           <div className="flex items-center justify-between">
-            <h2 className="card-label">Food quality (AHEI)</h2>
+            <h2 className="card-title">Food quality (AHEI)</h2>
             <span className="meta tabular-nums">
               {selectedDate.slice(5)}
             </span>
@@ -742,7 +739,7 @@ export function NutritionView({
         <div className="glass-card flex flex-col justify-between p-4 sm:p-5 md:col-span-2 lg:col-span-5">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="card-label">Macros &amp; calories</h2>
+              <h2 className="card-title">Macros &amp; calories</h2>
               <div className="mt-0.5 text-[12px] tabular-nums text-[var(--ink-muted)]">
                 {selectedTotals.calories.toLocaleString("en-US")} / {targets.calories.toLocaleString("en-US")} kcal
                 {" · "}
@@ -795,7 +792,7 @@ export function NutritionView({
         <div className="glass-card flex flex-col justify-between p-4 sm:p-5 md:col-span-1 lg:col-span-3">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="card-label">Net energy</h2>
+              <h2 className="card-title">Net energy</h2>
               <span className="meta tabular-nums">
                 {adaptiveTdee.stage === "personalized"
                   ? "Personalized"
@@ -888,7 +885,7 @@ export function NutritionView({
           <div className="h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               {chartTab === "quality" ? (
-                <LineChart data={daily} margin={{ top: 8, right: 10, left: 4, bottom: 0 }}>
+                <LineChart accessibilityLayer data={daily} margin={{ top: 8, right: 10, left: 4, bottom: 0 }}>
                   <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
                   <XAxis
                     dataKey="date"
@@ -914,7 +911,7 @@ export function NutritionView({
                     />
                   )}
                   <Tooltip
-                    contentStyle={CHART_TOOLTIP_STYLE}
+                    {...CHART_TOOLTIP}
                   />
                   <Line
                     type="monotone"
@@ -923,11 +920,12 @@ export function NutritionView({
                     stroke="var(--quality-high)"
                     strokeWidth={2.2}
                     connectNulls
-                    dot={{ r: 3.5, fill: "var(--bg-canvas)", stroke: "var(--quality-high)", strokeWidth: 2 }}
+                    isAnimationActive={false}
+                    dot={{ r: 3.5, fill: "var(--bg-surface)", stroke: "var(--quality-high)", strokeWidth: 2 }}
                   />
                 </LineChart>
               ) : (
-                <BarChart data={daily} margin={{ top: 8, right: 10, left: 4, bottom: 0 }}>
+                <BarChart accessibilityLayer data={daily} margin={{ top: 8, right: 10, left: 4, bottom: 0 }}>
                   <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
                   <XAxis
                     dataKey="date"
@@ -952,16 +950,22 @@ export function NutritionView({
                     strokeOpacity={0.75}
                   />
                   <Tooltip
-                    contentStyle={CHART_TOOLTIP_STYLE}
+                    {...CHART_TOOLTIP_BAR}
                   />
                   <Bar
                     dataKey={chartTab === "calories" ? "calories" : "netEnergy"}
                     name={chartTab === "calories" ? "Calories" : "Net energy"}
-                    fill={chartTab === "calories" ? "var(--accent-mustard)" : "var(--data-strain)"}
-                    fillOpacity={0.85}
+                    fill="var(--chart-neutral)"
                     radius={[4, 4, 0, 0]}
                     isAnimationActive={false}
-                  />
+                  >
+                    {daily.map((d) => (
+                      <Cell
+                        key={d.date}
+                        fill={d.date === selectedDate ? "var(--today)" : "var(--chart-neutral)"}
+                      />
+                    ))}
+                  </Bar>
                 </BarChart>
               )}
             </ResponsiveContainer>
@@ -1014,7 +1018,7 @@ export function NutritionView({
                 disabled={searchingFood}
                 aria-busy={searchingFood}
                 aria-label="Search food"
-                className="btn-tactile btn-icon btn-primary shrink-0"
+                className="btn-tactile btn-icon btn-secondary shrink-0"
               >
                 <Search className="h-4 w-4" strokeWidth={1.8} />
               </button>
@@ -1057,7 +1061,7 @@ export function NutritionView({
                   <img
                     src={photoPreview}
                     alt="Meal preview"
-                    className="h-9 w-9 rounded-[4px] object-cover"
+                    className="h-9 w-9 rounded-[6px] object-cover"
                   />
                   <span>
                     Photo attached
@@ -1130,7 +1134,7 @@ export function NutritionView({
                 {aiEstimating ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--quality-high)]" strokeWidth={1.7} />
+                  <Sparkles className="h-3.5 w-3.5 text-[var(--today)]" strokeWidth={1.7} />
                 )}
                 <span>AI</span>
               </button>
