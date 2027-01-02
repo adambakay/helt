@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -203,5 +204,164 @@ export function ScoreCard({
         />
       </span>
     </button>
+  );
+}
+
+/** Compact 14-day sparkline card (HRV, Resting HR) matching the helt.dev hero bento. */
+export function SparklineCard({
+  label,
+  value,
+  unit,
+  subtitle,
+  pipColor,
+  dotColor,
+  days,
+  todayDate,
+  href = "/health",
+  invertDelta = false,
+}: {
+  label: string;
+  value: number | null;
+  unit: string;
+  subtitle: string;
+  pipColor: string;
+  dotColor: string;
+  days: SparkDay[];
+  todayDate: string | null;
+  href?: string;
+  invertDelta?: boolean;
+}) {
+  const valid = days.map((d) => d.value).filter((v): v is number => v !== null);
+  const avg = valid.length > 0 ? valid.reduce((s, v) => s + v, 0) / valid.length : null;
+  const shownValue =
+    value === null ? "—" : Number.isInteger(value) ? String(value) : value.toFixed(1);
+  const avgLabel = avg === null ? "" : `avg ${Math.round(avg)}`;
+
+  // Build normalized SVG polyline coordinates (180x56)
+  const w = 180;
+  const h = 56;
+  const padY = 8;
+  const minVal = valid.length > 0 ? Math.min(...valid) : 0;
+  const maxVal = valid.length > 0 ? Math.max(...valid) : 1;
+  const span = Math.max(1, maxVal - minVal);
+  const toY = (v: number) =>
+    Number((h - padY - ((v - minVal) / span) * (h - padY * 2)).toFixed(1));
+  const pts = days
+    .map((d, i) => {
+      if (d.value === null) return null;
+      const x = days.length > 1 ? Number(((i / (days.length - 1)) * (w - 8) + 4).toFixed(1)) : w / 2;
+      return { x, y: toY(d.value), date: d.date };
+    })
+    .filter((p): p is { x: number; y: number; date: string } => p !== null);
+
+  const avgY = avg !== null ? toY(avg) : h / 2;
+  const lastPt = pts[pts.length - 1];
+  const firstDate = days[0]?.date;
+  const lastDate = days[days.length - 1]?.date;
+
+  const pctDelta =
+    value !== null && avg !== null && avg !== 0
+      ? Math.round(((value - avg) / avg) * 100)
+      : null;
+
+  return (
+    <Link
+      href={href}
+      className="glass-card glass-card-interactive btn-tactile flex min-w-0 flex-col justify-between p-4 text-left lg:p-5"
+    >
+      <div>
+        <div className="flex min-h-6 items-center justify-between gap-2">
+          <span className="card-title inline-flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="h-2.5 w-2.5 rounded-[3px]"
+              style={{ backgroundColor: pipColor }}
+            />
+            {label}
+          </span>
+          {pctDelta !== null ? (
+            Math.abs(pctDelta) < 3 ? (
+              <span className="badge">Steady</span>
+            ) : (
+              <span className="badge" title="Against 14-day average">
+                {pctDelta > 0 ? (
+                  <ArrowUp
+                    className="h-3 w-3"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                    style={invertDelta ? { color: "var(--accent-danger)" } : undefined}
+                  />
+                ) : (
+                  <ArrowDown className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+                )}
+                {Math.abs(pctDelta)}%
+              </span>
+            )
+          ) : null}
+        </div>
+
+        <div className="mt-4 flex items-baseline gap-1 tabular-nums">
+          <span className="kpi kpi-hero">{shownValue}</span>
+          <span className="kpi-unit">{unit}</span>
+        </div>
+        <div className="mt-1 text-[12px] text-[var(--ink-muted)]">{subtitle}</div>
+      </div>
+
+      <div className="mt-4">
+        {pts.length >= 2 ? (
+          <svg
+            viewBox={`0 0 ${w} ${h}`}
+            className="block h-[56px] w-full overflow-visible"
+            aria-hidden="true"
+          >
+            {avg !== null && (
+              <>
+                <line
+                  x1={0}
+                  y1={avgY}
+                  x2={w}
+                  y2={avgY}
+                  stroke="var(--ink-muted)"
+                  strokeOpacity={0.35}
+                  strokeDasharray="3 3"
+                  strokeWidth={1}
+                />
+                <text
+                  x={0}
+                  y={Math.max(10, avgY - 4)}
+                  fill="var(--ink-muted)"
+                  fontSize={10}
+                  fontFamily="var(--font-helt-mono), monospace"
+                >
+                  {avgLabel}
+                </text>
+              </>
+            )}
+            <polyline
+              fill="none"
+              stroke="var(--ink-primary)"
+              strokeOpacity={0.85}
+              strokeWidth={1.6}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              points={pts.map((p) => `${p.x},${p.y}`).join(" ")}
+            />
+            {lastPt && <circle cx={lastPt.x} cy={lastPt.y} r={3.8} fill={dotColor} />}
+          </svg>
+        ) : (
+          <div className="flex h-[56px] items-center text-[11px] text-[var(--ink-muted)]">
+            Not enough history
+          </div>
+        )}
+        {firstDate && lastDate && (
+          <div className="mt-2 flex items-center justify-between text-[11px] leading-none text-[var(--ink-muted)] tabular-nums">
+            <span>{formatDayMonth(firstDate)}</span>
+            <span className="text-[var(--ink-secondary)]">
+              {lastDate === todayDate ? "Today" : formatDayMonth(lastDate)}
+            </span>
+          </div>
+        )}
+      </div>
+    </Link>
   );
 }

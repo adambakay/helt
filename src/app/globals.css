@@ -707,6 +707,46 @@ nav a {
   pointer-events: none;
 }
 
+/* Vermilion alert card (Overnight Vitals when illness/outlier warning is active) */
+.vermilion-card {
+  --glass-card-bg: #1a0d10;
+  isolation: isolate;
+  color: #fff0dc;
+  background:
+    radial-gradient(100% 80% at 88% 12%, rgba(255, 143, 43, 0.32) 0%, transparent 62%),
+    linear-gradient(160deg, #e8382c 0%, #bd261c 100%);
+  box-shadow: inset 0 0 0 100vmax rgba(7, 8, 15, 0.68);
+  border-color: rgba(255, 240, 220, 0.18);
+}
+
+/* Thermal halftone anchor card (Overview Health Age column, matching helt.dev) */
+.thermal-card {
+  --glass-card-bg: #0b0d16;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff0dc;
+  background:
+    radial-gradient(90% 60% at 18% 12%, rgba(31, 75, 255, 0.45) 0%, transparent 62%),
+    radial-gradient(100% 72% at 85% 42%, rgba(255, 143, 43, 0.92) 0%, rgba(232, 56, 44, 0.84) 55%, #0b0d16 100%);
+  box-shadow: inset 0 0 0 100vmax rgba(7, 8, 15, 0.64);
+  border-color: rgba(255, 240, 220, 0.2);
+}
+.thermal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background-image: radial-gradient(circle, rgba(255, 240, 220, 0.24) 1px, transparent 1.1px);
+  background-size: 6px 6px;
+  opacity: 0.34;
+  pointer-events: none;
+}
+.thermal-card > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* Selection ring for cards that open a breakdown */
 .glass-card[aria-expanded="true"] {
   outline: 2px solid var(--today);

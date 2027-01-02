@@ -14,10 +14,9 @@ import {
   X,
 } from "lucide-react";
 import { DayCalendarPicker, type DayScoreDot } from "@/components/DayCalendarPicker";
-import { HealthAgeCard } from "@/components/HealthAgeCard";
 import { HealthStatusBadge } from "@/components/HealthStatusBadge";
 import { PageHeader } from "@/components/PageHeader";
-import { ScoreCard } from "@/components/ScoreCard";
+import { ScoreCard, SparklineCard } from "@/components/ScoreCard";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { WeekMatrix } from "@/components/WeekMatrix";
 import {
@@ -527,7 +526,7 @@ export function TrendsDashboard({
   initialProfile: UserProfile;
   storageMode: "postgres" | "local_demo";
 }) {
-  const [profile, setProfile] = useState<UserProfile>(initialProfile);
+  const profile = initialProfile;
   const [macroUnitMode, setMacroUnitMode] = useState<"g" | "%">("g");
   const [workouts, setWorkouts] = useState<Workout[]>(initialWorkouts);
   const [reclassifyingId, setReclassifyingId] = useState<string | null>(null);
@@ -699,12 +698,15 @@ export function TrendsDashboard({
   // Two weeks ending on the day being viewed, for the score card bars
   const spark = useMemo(() => {
     const window = scores.series.filter((p) => p.date <= selectedDate).slice(-14);
+    const vitalsWindow = vitalsUpToSelected.slice(-14);
     return {
       sleep: window.map((p) => ({ date: p.date, value: p.sleepPct })),
       recovery: window.map((p) => ({ date: p.date, value: p.recoveryPct })),
       strain: window.map((p) => ({ date: p.date, value: p.strain })),
+      hrv: vitalsWindow.map((v) => ({ date: v.date, value: v.hrvRmssdMs })),
+      rhr: vitalsWindow.map((v) => ({ date: v.date, value: v.restingHrBpm })),
     };
-  }, [scores.series, selectedDate]);
+  }, [scores.series, selectedDate, vitalsUpToSelected]);
 
   const weekDays = useMemo(() => {
     const scoreByDate = new Map(scores.series.map((p) => [p.date, p]));
@@ -1219,10 +1221,10 @@ export function TrendsDashboard({
         />
       </PageHeader>
 
-      {/* Sleep, Recovery & Strain — rings on phones, cards from 640px, one shared breakdown popover */}
+      {/* Hero Bento — rings on phones; homepage-matched 3×2 metric grid + tall Thermal Health Age card from sm+ */}
       <section
         ref={mobileRingsRef}
-        aria-label="Sleep, recovery, and strain"
+        aria-label="Daily readiness, vitals, and Health Age"
         className="relative"
       >
         {/* Phones: three rings on one obsidian card */}
@@ -1230,60 +1232,328 @@ export function TrendsDashboard({
           {scoreRings}
         </div>
 
-        {/* Tablet & desktop: three score cards */}
-        <div ref={desktopRingsRef} className="hidden gap-4 sm:grid sm:grid-cols-3">
-          <ScoreCard
-            label="Sleep"
-            value={sleep}
-            unit="%"
-            average7d={selectedDayScores.avg7dSleepPct}
-            statusColor={sleepColor}
-            days={spark.sleep}
-            todayDate={todayDate}
-            anchor
-            sheen="var(--accent-olive)"
-            active={activeBreakdown === "sleep"}
-            onClick={() => toggleBreakdown("sleep")}
-          />
-          <ScoreCard
-            label="Recovery"
-            value={rec}
-            unit="%"
-            average7d={selectedDayScores.avg7dRecoveryPct}
-            statusColor={recColor}
-            days={spark.recovery}
-            todayDate={todayDate}
-            anchor
-            sheen="var(--solar)"
-            active={activeBreakdown === "recovery"}
-            onClick={() => toggleBreakdown("recovery")}
-          />
-          <ScoreCard
-            label="Strain"
-            value={strain}
-            unit="/ 21"
-            average7d={selectedDayScores.avg7dStrain}
-            statusColor={strainColor}
-            days={spark.strain}
-            todayDate={todayDate}
-            target={{
-              min: banisterTarget.recommendedStrainMin,
-              max: banisterTarget.recommendedStrainMax,
-            }}
-            active={activeBreakdown === "strain"}
-            onClick={() => toggleBreakdown("strain")}
-          />
+        {/* Tablet & desktop: homepage-matched 3×2 metric bento + right Thermal Health Age column */}
+        <div
+          ref={desktopRingsRef}
+          className="hidden gap-4 sm:grid xl:grid-cols-[minmax(0,1fr)_272px]"
+        >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {/* 1. Recovery (Amber-sheen Obsidian Anchor Card) */}
+            <ScoreCard
+              label="Recovery"
+              value={rec}
+              unit="%"
+              average7d={selectedDayScores.avg7dRecoveryPct}
+              statusColor={recColor}
+              days={spark.recovery}
+              todayDate={todayDate}
+              anchor
+              sheen="var(--solar)"
+              active={activeBreakdown === "recovery"}
+              onClick={() => toggleBreakdown("recovery")}
+            />
+
+            {/* 2. HRV (14-day Sparkline Card) */}
+            <SparklineCard
+              label="HRV"
+              value={selectedVital?.hrvRmssdMs ?? null}
+              unit="ms"
+              subtitle="Overnight · 14d trend"
+              pipColor="var(--cobalt)"
+              dotColor="var(--solar)"
+              days={spark.hrv}
+              todayDate={todayDate}
+              href="/health"
+            />
+
+            {/* 3. Resting HR (14-day Sparkline Card) */}
+            <SparklineCard
+              label="Resting HR"
+              value={selectedVital?.restingHrBpm ?? null}
+              unit="bpm"
+              subtitle="Overnight · 14d trend"
+              pipColor="var(--vermilion)"
+              dotColor="var(--vermilion)"
+              days={spark.rhr}
+              todayDate={todayDate}
+              href="/health"
+              invertDelta
+            />
+
+            {/* 4. Sleep (Cobalt-sheen Obsidian Anchor Card) */}
+            <ScoreCard
+              label="Sleep"
+              value={sleep}
+              unit="%"
+              average7d={selectedDayScores.avg7dSleepPct}
+              statusColor={sleepColor}
+              days={spark.sleep}
+              todayDate={todayDate}
+              anchor
+              sheen="var(--cobalt)"
+              active={activeBreakdown === "sleep"}
+              onClick={() => toggleBreakdown("sleep")}
+            />
+
+            {/* 5. Strain (Banister Target Band Card) */}
+            <ScoreCard
+              label="Strain"
+              value={strain}
+              unit="/ 21"
+              average7d={selectedDayScores.avg7dStrain}
+              statusColor={strainColor}
+              days={spark.strain}
+              todayDate={todayDate}
+              target={{
+                min: banisterTarget.recommendedStrainMin,
+                max: banisterTarget.recommendedStrainMax,
+              }}
+              active={activeBreakdown === "strain"}
+              onClick={() => toggleBreakdown("strain")}
+            />
+
+            {/* 6. Overnight Vitals + Illness Warning (Vermilion alert card when warning/watch/outliers active) */}
+            {(() => {
+              const hasIllnessAlert =
+                earlyWarning.alertLevel !== "normal" ||
+                earlyWarning.nightSignalStatus === "alert" ||
+                earlyWarning.nightSignalStatus === "watch" ||
+                earlyWarning.outlierCount > 0;
+              const statusPill =
+                earlyWarning.nightSignalStatus === "alert"
+                  ? `${earlyWarning.consecutiveElevatedRhrNights}n RHR ↑`
+                  : earlyWarning.nightSignalStatus === "watch"
+                    ? "1n RHR ↑"
+                    : earlyWarning.outlierCount > 0
+                      ? `${earlyWarning.outlierCount} outside 60d`
+                      : "All clear";
+
+              return (
+                <Link
+                  href="/health"
+                  className={`glass-card glass-card-interactive btn-tactile flex min-w-0 flex-col justify-between p-4 text-left lg:p-5 ${
+                    hasIllnessAlert ? "vermilion-card" : ""
+                  }`}
+                >
+                  <div>
+                    <div className="flex min-h-6 items-center justify-between gap-2">
+                      <span className="card-title inline-flex items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="h-2.5 w-2.5 rounded-[3px]"
+                          style={{
+                            backgroundColor: hasIllnessAlert
+                              ? "#fff0dc"
+                              : "var(--accent-olive)",
+                          }}
+                        />
+                        Overnight Vitals
+                      </span>
+                      <span
+                        className={`badge ${
+                          hasIllnessAlert
+                            ? "border border-[rgba(255,240,220,0.25)] bg-[rgba(255,240,220,0.14)] text-[#fff0dc]"
+                            : "badge-positive"
+                        }`}
+                      >
+                        {statusPill}
+                      </span>
+                    </div>
+
+                    <div
+                      className={`mt-2 text-[12px] ${
+                        hasIllnessAlert
+                          ? "text-[rgba(255,240,220,0.8)]"
+                          : "text-[var(--ink-muted)]"
+                      }`}
+                    >
+                      {earlyWarning.nightSignalStatus === "alert"
+                        ? "Illness warning · sustained RHR elevation"
+                        : earlyWarning.outlierCount > 0
+                          ? "Outside personal 60d baseline"
+                          : "All 5 overnight signals in range"}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2.5 tabular-nums">
+                    {earlyWarning.outliers.map((o) => {
+                      const labelMap: Record<string, string> = {
+                        hrv: "HRV",
+                        rhr: "RHR",
+                        temp: "Temp",
+                        rr: "Resp",
+                        spo2: "SpO2",
+                      };
+                      const shortLabel = labelMap[o.key] ?? o.label;
+                      const formatted =
+                        o.latest === null
+                          ? "—"
+                          : o.key === "temp"
+                            ? `${o.latest >= 0 ? "+" : ""}${o.latest.toFixed(1)}`
+                            : Number.isInteger(o.latest)
+                              ? String(o.latest)
+                              : o.latest.toFixed(1);
+                      return (
+                        <div key={o.key} className="min-w-0">
+                          <div
+                            className={`flex items-center gap-1.5 text-[11px] leading-none ${
+                              hasIllnessAlert
+                                ? "text-[rgba(255,240,220,0.72)]"
+                                : "text-[var(--ink-muted)]"
+                            }`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="h-1.5 w-1.5 shrink-0 rounded-full"
+                              style={{
+                                backgroundColor: o.isOutlier
+                                  ? "#ff8f2b"
+                                  : hasIllnessAlert
+                                    ? "rgba(255,240,220,0.45)"
+                                    : "var(--accent-olive)",
+                              }}
+                            />
+                            {shortLabel}
+                          </div>
+                          <div className="mt-1 flex items-baseline gap-1">
+                            <span
+                              className={`text-[14px] font-semibold leading-none ${
+                                o.isOutlier && !hasIllnessAlert
+                                  ? "text-[var(--accent-danger)]"
+                                  : hasIllnessAlert
+                                    ? "text-[#fff0dc]"
+                                    : "text-[var(--ink-primary)]"
+                              }`}
+                            >
+                              {formatted}
+                            </span>
+                            <span
+                              className={`text-[11px] leading-none ${
+                                hasIllnessAlert
+                                  ? "text-[rgba(255,240,220,0.68)]"
+                                  : "text-[var(--ink-muted)]"
+                              }`}
+                            >
+                              {o.unit}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Link>
+              );
+            })()}
+          </div>
+
+          {/* Right Tall Thermal-Halftone Health Age Column */}
+          <div className="glass-card thermal-card flex flex-col justify-between p-5">
+            <Link href="/health-age" className="block">
+              <div className="flex items-center justify-between gap-2">
+                <span className="card-title inline-flex items-center gap-2 text-[#fff0dc]">
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 rounded-[3px] bg-[#fff0dc]"
+                  />
+                  Health Age
+                </span>
+                <span className="badge border border-[rgba(255,240,220,0.22)] bg-[rgba(255,240,220,0.14)] text-[#fff0dc]">
+                  Weekly
+                </span>
+              </div>
+              <div className="mt-5 tabular-nums">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-[36px] font-semibold leading-none tracking-[-0.03em] text-[#fff0dc]">
+                    {healthAge.healthAge.toFixed(1)}
+                  </span>
+                  <span className="text-[13px] text-[rgba(255,240,220,0.75)]">yrs</span>
+                </div>
+                <div className="mt-2 text-[12px] text-[rgba(255,240,220,0.82)]">
+                  {healthAge.deltaYears <= -0.1
+                    ? `${Math.abs(healthAge.deltaYears).toFixed(1)} yrs younger`
+                    : healthAge.deltaYears >= 0.1
+                      ? `${healthAge.deltaYears.toFixed(1)} yrs older`
+                      : "On chronological age"}
+                  {" · "}Pace {healthAge.paceOfAging.toFixed(1)}×
+                </div>
+              </div>
+            </Link>
+
+            <div className="mt-6 rounded-[12px] border border-[rgba(255,240,220,0.18)] bg-[rgba(7,8,15,0.44)] p-3.5 backdrop-blur-md">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[14px] font-semibold tracking-[-0.02em] text-[#fff0dc]">
+                  {(() => {
+                    const [y, m] = selectedDate.split("-").map(Number);
+                    const names = [
+                      "January", "February", "March", "April", "May", "June",
+                      "July", "August", "September", "October", "November", "December",
+                    ];
+                    return (
+                      <>
+                        {names[(m ?? 1) - 1]}{" "}
+                        <span className="font-normal opacity-70">{y}</span>
+                      </>
+                    );
+                  })()}
+                </span>
+                <span className="font-mono text-[11px] text-[rgba(255,240,220,0.75)]">
+                  {selectedVital?.steps
+                    ? `${(selectedVital.steps / 1000).toFixed(1)}k steps`
+                    : "Synced"}
+                </span>
+              </div>
+
+              <div className="mt-2.5 grid grid-cols-7 gap-1 text-center tabular-nums">
+                {weekDays.map((d) => {
+                  const isSel = d.date === selectedDate;
+                  return (
+                    <button
+                      key={d.date}
+                      type="button"
+                      onClick={() => setSelectedDate(d.date)}
+                      aria-pressed={isSel}
+                      className={`flex h-7 items-center justify-center rounded-[7px] text-[11px] font-medium transition-colors ${
+                        isSel
+                          ? "bg-[#fff0dc] font-semibold text-[#07080f]"
+                          : "text-[rgba(255,240,220,0.75)] hover:bg-[rgba(255,240,220,0.12)]"
+                      }`}
+                    >
+                      {Number(d.date.slice(8))}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {selectedVital?.sleepEfficiencyPct !== null &&
+                  selectedVital?.sleepEfficiencyPct !== undefined && (
+                    <span className="rounded-full border border-[rgba(255,240,220,0.2)] bg-[rgba(255,240,220,0.1)] px-2.5 py-0.5 font-mono text-[11px] text-[#fff0dc]">
+                      Eff {Math.round(selectedVital.sleepEfficiencyPct)}%
+                    </span>
+                  )}
+                {selectedNutrition.calories > 0 && (
+                  <span className="rounded-full border border-[rgba(255,240,220,0.2)] bg-[rgba(255,240,220,0.1)] px-2.5 py-0.5 font-mono text-[11px] text-[#fff0dc]">
+                    {selectedNutrition.calories.toLocaleString("en-US")} kcal
+                  </span>
+                )}
+                <span className="rounded-full border border-[rgba(255,240,220,0.2)] bg-[rgba(255,240,220,0.1)] px-2.5 py-0.5 font-mono text-[11px] text-[#fff0dc]">
+                  {dayActivities.length}{" "}
+                  {dayActivities.length === 1 ? "activity" : "activities"}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
 
         {breakdownPopover}
       </section>
 
-      {/* Overnight Vitals: one-row telemetry strip on desktop, title over five columns below lg */}
+      {/* Mobile-only Overnight Vitals compact strip (desktop has it inside the 3×2 bento above) */}
       <section
         aria-label="Overnight vitals"
-        className="glass-card flex flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center lg:gap-4"
+        className="glass-card flex flex-col gap-3 px-4 py-3 sm:hidden"
       >
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 lg:shrink-0 lg:flex-col lg:items-start lg:justify-center lg:gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex items-center gap-2">
             <span
               className="h-2 w-2 shrink-0 rounded-full"
@@ -1294,7 +1564,7 @@ export function TrendsDashboard({
               Overnight Vitals
             </h2>
           </div>
-          <div className="flex items-center gap-2 whitespace-nowrap text-[11px] leading-none lg:pl-4">
+          <div className="flex items-center gap-2 whitespace-nowrap text-[11px] leading-none">
             <span
               className="font-medium tabular-nums"
               style={{
@@ -1308,18 +1578,7 @@ export function TrendsDashboard({
             </span>
             {earlyWarning.nightSignalStatus === "alert" && (
               <span className="badge badge-danger -my-1">
-                <span className="sm:hidden lg:inline xl:hidden">
-                  {earlyWarning.consecutiveElevatedRhrNights}n RHR ↑
-                </span>
-                <span className="hidden sm:inline lg:hidden xl:inline">
-                  {earlyWarning.consecutiveElevatedRhrNights} nights elevated RHR
-                </span>
-              </span>
-            )}
-            {earlyWarning.nightSignalStatus === "watch" && (
-              <span className="badge badge-warning -my-1 max-sm:hidden">
-                <span className="hidden lg:inline xl:hidden">1n RHR ↑</span>
-                <span className="lg:hidden xl:inline">1 night elevated RHR</span>
+                {earlyWarning.consecutiveElevatedRhrNights}n RHR ↑
               </span>
             )}
           </div>
@@ -1516,13 +1775,13 @@ export function TrendsDashboard({
         </div>
       </section>
 
-      {/* Nutrition Snapshot (Macros & Net Energy) + Compact Health Age */}
+      {/* Nutrition Snapshot (Macros & Net Energy) */}
       <section
-        aria-label="Nutrition summary and Health Age"
-        className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12"
+        aria-label="Nutrition summary"
+        className="grid grid-cols-1 gap-4 md:grid-cols-2"
       >
         {/* 1. Macros & Calories Dot Matrix */}
-        <div className="glass-card flex flex-col justify-between p-4 sm:p-5 md:col-span-2 lg:col-span-5 xl:col-span-4">
+        <div className="glass-card flex flex-col justify-between p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="card-title">Macros &amp; calories</h2>
@@ -1576,7 +1835,7 @@ export function TrendsDashboard({
         </div>
 
         {/* 2. Net Energy Balance */}
-        <div className="glass-card flex flex-col justify-between p-4 sm:p-5 md:col-span-1 lg:col-span-3 xl:col-span-4">
+        <div className="glass-card flex flex-col justify-between p-4 sm:p-5">
           <div>
             <div className="flex items-center justify-between gap-2">
               <h2 className="card-title">Net energy</h2>
@@ -1620,16 +1879,6 @@ export function TrendsDashboard({
               </div>
             </div>
           </div>
-        </div>
-
-        {/* 3. Compact Weekly Health Age */}
-        <div className="md:col-span-1 lg:col-span-4">
-          <HealthAgeCard
-            summary={healthAge}
-            profile={profile}
-            onProfileChange={setProfile}
-            compact
-          />
         </div>
       </section>
 
