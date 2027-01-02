@@ -167,15 +167,20 @@ interface GoogleDataPoint {
 function extractDateKey(obj: unknown): string | null {
   if (!obj || typeof obj !== "object") return null;
   const pt = obj as Record<string, unknown>;
-  const dateObj = pt.date as { year?: number; month?: number; day?: number } | string | undefined;
-  if (typeof dateObj === "string" && /^\d{4}-\d{2}-\d{2}/.test(dateObj)) {
-    return dateObj.slice(0, 10);
-  }
-  if (dateObj && typeof dateObj === "object" && dateObj.year && dateObj.month && dateObj.day) {
-    const y = String(dateObj.year).padStart(4, "0");
-    const m = String(dateObj.month).padStart(2, "0");
-    const d = String(dateObj.day).padStart(2, "0");
-    return `${y}-${m}-${d}`;
+  for (const key of ["date", "start", "civilStartTime"] as const) {
+    const dateObj = pt[key] as
+      | { year?: number; month?: number; day?: number }
+      | string
+      | undefined;
+    if (typeof dateObj === "string" && /^\d{4}-\d{2}-\d{2}/.test(dateObj)) {
+      return dateObj.slice(0, 10);
+    }
+    if (dateObj && typeof dateObj === "object" && dateObj.year && dateObj.month && dateObj.day) {
+      const y = String(dateObj.year).padStart(4, "0");
+      const m = String(dateObj.month).padStart(2, "0");
+      const d = String(dateObj.day).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
   }
   const interval = pt.interval as { startTime?: string; civilStartTime?: string } | undefined;
   const instant = pt.instant as { time?: string } | undefined;
@@ -330,8 +335,35 @@ async function tryFetchDataType(
     lastStatus = res.status;
 
     if (res.ok) {
-      const body = (await res.json()) as { dataPoints?: GoogleDataPoint[] };
-      const rawPoints = body.dataPoints ?? [];
+      const body = (await res.json()) as {
+        dataPoints?: GoogleDataPoint[];
+        nextPageToken?: string;
+      };
+      const rawPoints: GoogleDataPoint[] = [...(body.dataPoints ?? [])];
+      let nextPageToken = body.nextPageToken;
+      let pages = 1;
+      const maxPages = dataType === "steps" || dataType === "active-zone-minutes" ? 25 : 8;
+
+      while (nextPageToken && pages < maxPages) {
+        const nextUrl = `${url}&pageToken=${encodeURIComponent(nextPageToken)}`;
+        const nextRes = await fetch(nextUrl, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Accept: "application/json",
+          },
+        });
+        if (!nextRes.ok) break;
+        const nextBody = (await nextRes.json()) as {
+          dataPoints?: GoogleDataPoint[];
+          nextPageToken?: string;
+        };
+        if (nextBody.dataPoints?.length) {
+          rawPoints.push(...nextBody.dataPoints);
+        }
+        nextPageToken = nextBody.nextPageToken;
+        pages += 1;
+      }
+
       const points = rawPoints.filter((pt) => {
         const d = extractDateKey(pt);
         return !d || (d >= startDate && d <= endDate);
@@ -340,7 +372,7 @@ async function tryFetchDataType(
         supported: true,
         points,
         status: res.status,
-        detail: `filter=${filter ?? "none"}, raw=${rawPoints.length}, filtered=${points.length}${rawPoints[0] ? `, sample=${JSON.stringify(rawPoints[0]).slice(0, 200)}` : ""}`,
+        detail: `filter=${filter ?? "none"}, pages=${pages}, raw=${rawPoints.length}, filtered=${points.length}${rawPoints[0] ? `, sample=${JSON.stringify(rawPoints[0]).slice(0, 200)}` : ""}`,
       };
     }
 
@@ -367,6 +399,109 @@ async function tryFetchDataType(
   }
 
   return { supported: true, points: [], status: lastStatus, detail: tried.join(" | ") };
+}
+
+function isoToCivilDate(iso: string): { year: number; month: number; day: number } {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return { year: y, month: m, day: d };
+}
+
+/**
+ * Fetches reconciled calendar-day rollups via Google Health v4 `:dailyRollUp`.
+ * Automatically deduplicates wearable + phone sources and avoids 1-minute raw pagination caps.
+ */
+async function tryFetchDailyRollup(
+  accessToken: string,
+  dataType: string,
+  startIso: string,
+  endIso: string,
+): Promise<{
+  supported: boolean;
+  points: GoogleDataPoint[];
+  status?: number;
+  detail?: string;
+}> {
+  const endPlusOne = new Date(Date.parse(endIso) + 86_400_000).toISOString();
+  const url = `${GOOGLE_HEALTH_BASE}/dataTypes/${encodeURIComponent(dataType)}/dataPoints:dailyRollUp`;
+  const allPoints: GoogleDataPoint[] = [];
+  let pageToken: string | undefined;
+  let pages = 0;
+
+  while (pages < 10) {
+    const payload: Record<string, unknown> = {
+      range: {
+        start: isoToCivilDate(startIso),
+        end: isoToCivilDate(endPlusOne),
+      },
+      windowSizeDays: 1,
+    };
+    if (pageToken) payload.pageToken = pageToken;
+
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (res.status === 401) {
+      const text = await res.text();
+      throw new Error(`Google Health API auth error (401): ${text}`);
+    }
+
+    if (!res.ok) {
+      const text = await res.text();
+      return {
+        supported: false,
+        points: [],
+        status: res.status,
+        detail: `dailyRollUp=>${res.status}:${text.replace(/\s+/g, " ").slice(0, 140)}`,
+      };
+    }
+
+    const body = (await res.json()) as {
+      rollupDataPoints?: GoogleDataPoint[];
+      dataPoints?: GoogleDataPoint[];
+      nextPageToken?: string;
+    };
+    const batch = body.rollupDataPoints ?? body.dataPoints ?? [];
+    allPoints.push(...batch);
+    pages += 1;
+    if (!body.nextPageToken || batch.length === 0) break;
+    pageToken = body.nextPageToken;
+  }
+
+  return {
+    supported: true,
+    points: allPoints,
+    status: 200,
+    detail: `dailyRollUp pages=${pages}, count=${allPoints.length}${allPoints[0] ? `, sample=${JSON.stringify(allPoints[0]).slice(0, 200)}` : ""}`,
+  };
+}
+
+async function fetchDailyRollupOrRaw(
+  accessToken: string,
+  dataType: string,
+  startIso: string,
+  endIso: string,
+): Promise<{ slug: string; points: GoogleDataPoint[]; status?: number; detail?: string }> {
+  const rollup = await tryFetchDailyRollup(accessToken, dataType, startIso, endIso);
+  if (rollup.supported && rollup.points.length > 0) {
+    return {
+      slug: `${dataType}:dailyRollUp`,
+      points: rollup.points,
+      status: rollup.status,
+      detail: rollup.detail,
+    };
+  }
+  const raw = await fetchFirstSupportedDataType(accessToken, [dataType], startIso, endIso);
+  return {
+    ...raw,
+    detail: `${rollup.detail ?? "no-rollup"} | fallback: ${raw.detail ?? ""}`,
+  };
 }
 
 async function fetchFirstSupportedDataType(
@@ -438,8 +573,8 @@ export async function syncGoogleHealth(
         startIso,
         endIso,
       ),
-      fetchFirstSupportedDataType(accessToken, ["steps"], startIso, endIso),
-      fetchFirstSupportedDataType(accessToken, ["active-zone-minutes"], startIso, endIso),
+      fetchDailyRollupOrRaw(accessToken, "steps", startIso, endIso),
+      fetchDailyRollupOrRaw(accessToken, "active-zone-minutes", startIso, endIso),
       fetchFirstSupportedDataType(accessToken, ["daily-vo2-max", "vo2-max"], startIso, endIso),
       fetchFirstSupportedDataType(accessToken, ["exercise"], startIso, endIso),
     ]);
@@ -696,20 +831,31 @@ export async function syncGoogleHealth(
         ensureDay(d).skinTempDeltaC = Math.round(directDelta * 100) / 100;
       }
     }
+    const isStepsRollup = stepRes.slug.endsWith(":dailyRollUp");
     for (const pt of stepPts) {
       const d = extractDateKey(pt);
-      const v = extractNumeric(pt, ["count", "steps", "value"]);
+      const v = extractNumeric(pt, ["countSum", "sum", "count", "steps", "value"]);
       if (d && v !== null) {
         const day = ensureDay(d);
-        day.steps = (day.steps ?? 0) + Math.round(v);
+        day.steps = isStepsRollup ? Math.round(v) : (day.steps ?? 0) + Math.round(v);
       }
     }
+    const isAzmRollup = azmRes.slug.endsWith(":dailyRollUp");
     for (const pt of azmPts) {
       const d = extractDateKey(pt);
-      const v = extractNumeric(pt, ["activeZoneMinutes", "minutes", "value"]);
+      const v = extractNumeric(pt, [
+        "activeZoneMinutesSum",
+        "minutesSum",
+        "sum",
+        "activeZoneMinutes",
+        "minutes",
+        "value",
+      ]);
       if (d && v !== null) {
         const day = ensureDay(d);
-        day.activeZoneMin = (day.activeZoneMin ?? 0) + Math.round(v);
+        day.activeZoneMin = isAzmRollup
+          ? Math.round(v)
+          : (day.activeZoneMin ?? 0) + Math.round(v);
       }
     }
     for (const pt of vo2Pts) {
